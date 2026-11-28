@@ -29,6 +29,7 @@ export const FR_TOPICS: TopicCluster[] = [
       shell(frSprigId(1, 1), "Hidden Twins: Places & Colors", "Direct cognates gym: la maison, l'hôtel, le cœur, bleu, rouge — recognition drills with gender colors."),
       shell(frSprigId(1, 2), "First Sentences Gym", "Je veux le… pattern drills: assemble 6 simple sentences from the first conversions."),
       shell(frSprigId(1, 3), "The Register Ladder", "want→desire, ask→demand, go in→enter: climb to the formal English word and the French verb is waiting."),
+      shell(frSprigId(1, 4), "Pouvoir, Devoir & Quelque Chose", "je peux (power), je dois (debt/must/owe), quelque chose, plus tard, maintenant, à temps, juste, and tout le monde."),
     ],
   },
   {
@@ -50,6 +51,7 @@ export const FR_TOPICS: TopicCluster[] = [
       shell(frSprigId(3, 1), "The Célébrer Trap", "Not *célébrater: the whole -ation goes before -er arrives. Discrimination drills."),
       shell(frSprigId(3, 2), "Je veux + Infinitive Gym", "je veux visiter, je veux organiser — build 8 sentences with newly converted verbs."),
       shell(frSprigId(3, 3), "The -ir & -re Verb Bridges", "finir (English finish), choisir (choose), vendre (vendor), répondre (respond) — French's other two verb classes."),
+      shell(frSprigId(3, 4), "Word Dissection: Fermer, Mander, Pliquer & Parer", "Strip and swap prefixes to unlock fermer à clé, commander, plier, comparer, séparer, invoquer, and révoquer."),
     ],
   },
   {
@@ -82,6 +84,7 @@ export const FR_TOPICS: TopicCluster[] = [
       shell(frSprigId(6, 1), "The Feminine Squad", "-ion, -ité, -ance: convert 12 nouns and read their gender straight off the ending."),
       shell(frSprigId(6, 2), "Liberté & Society Sentences", "La liberté est… — build sentences converting -ité and -ance nouns into the wild."),
       shell(frSprigId(6, 3), "The -ment & -able Twin Bridges", "Adverbs in -ment (exactement, naturellement) and adjectives in -able/-ible (possible, capable)."),
+      shell(frSprigId(6, 4), "-aire, -ette, -age & -ent/-al Bridges", "Decode -ary→-aire, feminine -ette, masculine -age (and strip -age for mari, avant, colle), plus -ent/-ant/-al and -ement."),
     ],
   },
   {
@@ -92,6 +95,7 @@ export const FR_TOPICS: TopicCluster[] = [
     sprigs: [
       shell(frSprigId(7, 1), "Est-ce que Drills", "'Is it that': turn statements into questions without moving a single word."),
       shell(frSprigId(7, 2), "Question-Word Twins", "où ↔ ubiquitous, pourquoi ↔ wherefore, quand, comment, combien — the cognate question words."),
+      shell(frSprigId(7, 3), "Que, Quoi, Qu'est-ce que & Puis-je", "All six jobs of que, end-position quoi, non-question ce que, de quoi, ne...que, and formal puis-je."),
     ],
   },
   {
@@ -123,6 +127,7 @@ export const FR_TOPICS: TopicCluster[] = [
       shell(frSprigId(10, 1), "The H-Drop Doublets", "hôtel/hospital, homme/human, hiver/hibernate — French's silent H as an etymological fingerprint."),
       shell(frSprigId(10, 2), "J'ai Gym", "J'ai un gâteau, j'ai trente ans — have-sentences including age as possession."),
       shell(frSprigId(10, 3), "Liaison & Silent Consonants: CaReFuL", "Why final consonants go silent except C, R, F, L — and wake up before a vowel in liaison (vous avez, les amis)."),
+      shell(frSprigId(10, 4), "Aller & Avoir: The V-Drop Twins", "French's two time-bending irregulars share one pattern: drop the V from vais/vas/va/vont to get ai/as/a/ont."),
     ],
   },
   {
@@ -134,6 +139,7 @@ export const FR_TOPICS: TopicCluster[] = [
       shell(frSprigId(11, 1), "The e and the s", "Feminine -e wakes the sleeping final consonant (grand → grande); plural -s stays silent."),
       shell(frSprigId(11, 2), "Color & Size Gym", "Le jardin vert, la maison blanche — adjective placement after the noun."),
       shell(frSprigId(11, 3), "BAGS: Adjectives Before the Noun", "Beauty, Age, Goodness, Size (beau, jeune, bon, petit, grand, nouveau) — the high-frequency rebels that step in front."),
+      shell(frSprigId(11, 4), "C'est vs Il/Elle est & Participles as Adjectives", "C'est for situations vs il/elle est for named nouns, trop grand/grande, and perdu/vendu/recommandé as adjectives."),
     ],
   },
   {
@@ -197,6 +203,7 @@ export const FR_TOPICS: TopicCluster[] = [
     sprigs: [
       shell(frSprigId(17, 1), "Participle Twins", "mangé, décidé, parlé, trouvé, donné, aimé, fini, compris, pris, vu — the -é/-i/-u participle system."),
       shell(frSprigId(17, 2), "Hier j'ai… Story Drills", "Narrate a past day in passé composé sentences with avoir."),
+      shell(frSprigId(17, 3), "Fondue & the -u Past: Perdre, Vendre, Fondre", "Unlock -re past participles via fondue (fondu, perdu, vendu), place pronouns before avoir, and use pas encore."),
     ],
   },
   {
@@ -258,6 +265,7 @@ export const FR_TOPICS: TopicCluster[] = [
       shell(frSprigId(23, 1), "The Full Left-Walk", "je te vois, tu me comprends, il nous écoute — direct object pronouns walking before the verb."),
       shell(frSprigId(23, 2), "lui & leur", "je lui parle ('I speak to him OR to her'), je leur donne — gender-neutral indirect objects."),
       shell(frSprigId(23, 3), "The Double-Pronoun Highway", "Stacking two pronouns before the verb in strict order: me le, le lui, and y/en last."),
+      shell(frSprigId(23, 4), "The L-Word Trigger: Lui, Leur & Pour", "Why only le/la/les change to lui/leur for 'to/for', why de le won't fuse in impossible de le faire, and pour = 'in order to'."),
     ],
   },
   {
@@ -484,6 +492,36 @@ export const FR_TRAIL_BRANCHES: TrailBranch[] = [
     lessons: [
       shell(5151, "La Tête, La Main & Le Cœur", "Expressing aches with avoir mal à la tête and definite articles with body parts."),
       shell(5152, "Le Manteau & La Robe", "Clothing doublets (manteau/mantle, robe/wardrobe) and adjective placement with colors."),
+    ],
+  },
+  {
+    id: 5160,
+    attach: 10,
+    title: "The Missing-S Hat (^)",
+    blurb: "forêt, fête, bête, école, étudier, arrêter, goûter — spotting the ghost S behind French's circumflex.",
+    lessons: [
+      shell(5161, "The Vanished S: Forêt, Fête & Bête", "Reinsert the vanished S before P/T/L to decode forêt, fête, bête, côte, coût, pâtes, crêpe, île, tempête, and bientôt."),
+      shell(5162, "Arrêter, Goûter, École & Étudier", "Missing-S verbs and initial é- words: école, étudier, arrêter de fumer, goûter (food) vs essayer de (actions), and près de."),
+    ],
+  },
+  {
+    id: 5170,
+    attach: 3,
+    title: "The F → P Shift & Word Families",
+    blurb: "for/pour, foot/pied, father/père, fish/poisson — plus the porter dynasty and false friend supporter.",
+    lessons: [
+      shell(5171, "From Father to Père: The F → P Shift", "Flip English F to French P to unlock pour, peu, pied, père, poisson, pêcher, plume, parler, and perdre."),
+      shell(5172, "The Porter Dynasty & False Friends", "One root (porter) builds exporter, importer, emporter, transporter, se comporter, opportunité — and false friend supporter."),
+    ],
+  },
+  {
+    id: 5180,
+    attach: 11,
+    title: "The Present-Tense Sound System",
+    blurb: "-er vs -re singular/plural sound split, silent verb -ent, 1-2-3 phonics, and syllable reading.",
+    lessons: [
+      shell(5181, "One Sound, Four Spellings: -er vs -re", "How -er and -re split in singular, reunite in plural (-ons / silent -ent waking D), and why verb -ent is silent."),
+      shell(5182, "Syllables, Clusters & Pronunciation Cheats", "Count 1-2-3 (un/une, deux, trois) to decode French vowels, double-consonant E, stem-changing acheter, and les lunettes."),
     ],
   },
 ];

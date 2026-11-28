@@ -86,7 +86,7 @@ describe("Sentence-Level SRS Deck across German, French, and Spanish", () => {
     const frSentences = getSentenceEntities("fr");
     const esSentences = getSentenceEntities("es");
     expect(deSentences.length).toBeGreaterThanOrEqual(120);
-    expect(frSentences.length).toBe(133);
+    expect(frSentences.length).toBe(147);
     expect(esSentences.length).toBe(133);
   });
 

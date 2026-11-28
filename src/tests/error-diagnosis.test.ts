@@ -452,15 +452,15 @@ function buildWrongAttemptForExercise(ex: ExerciseItem): string {
   return "xyz_wrong_answer";
 }
 
-describe("100% coverage across all 2,650 exercises (DE, FR, ES, NL)", () => {
+describe("100% coverage across all 2,720 exercises (DE, FR, ES, NL)", () => {
   const expectedCounts: Record<string, number> = {
     de: 895,
-    fr: 665,
+    fr: 735,
     es: 665,
     nl: 425,
   };
 
-  it("verifies exact exercise counts across all 4 languages total 2,650", () => {
+  it("verifies exact exercise counts across all 4 languages total 2,720", () => {
     let total = 0;
     for (const [langId, expectedCount] of Object.entries(expectedCounts)) {
       const { lessons } = getLanguageContent(langId);
@@ -468,7 +468,7 @@ describe("100% coverage across all 2,650 exercises (DE, FR, ES, NL)", () => {
       expect(count).toBe(expectedCount);
       total += count;
     }
-    expect(total).toBe(2650);
+    expect(total).toBe(2720);
   });
 
   for (const langId of ["de", "fr", "es", "nl"] as const) {
