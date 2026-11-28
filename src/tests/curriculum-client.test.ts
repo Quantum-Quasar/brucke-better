@@ -27,7 +27,7 @@ describe("lazy curriculum client", () => {
     const first = await loadCurriculum("fr");
     expect(first.topics.length).toBe(30);
     expect(first.totalTopics).toBe(30);
-    expect(first.lessonCount).toBe(147);
+    expect(first.lessonCount).toBe(169);
     expect(peekCurriculum("fr")).toBe(first);
 
     const second = await loadCurriculum("fr");

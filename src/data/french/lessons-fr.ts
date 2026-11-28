@@ -146,6 +146,28 @@ import lesson5171 from "./lessons/5171";
 import lesson5172 from "./lessons/5172";
 import lesson5181 from "./lessons/5181";
 import lesson5182 from "./lessons/5182";
+import lesson404 from "./lessons/404";
+import lesson803 from "./lessons/803";
+import lesson1105 from "./lessons/1105";
+import lesson1203 from "./lessons/1203";
+import lesson1304 from "./lessons/1304";
+import lesson1404 from "./lessons/1404";
+import lesson1604 from "./lessons/1604";
+import lesson1803 from "./lessons/1803";
+import lesson1903 from "./lessons/1903";
+import lesson2003 from "./lessons/2003";
+import lesson2103 from "./lessons/2103";
+import lesson2305 from "./lessons/2305";
+import lesson5191 from "./lessons/5191";
+import lesson5192 from "./lessons/5192";
+import lesson5201 from "./lessons/5201";
+import lesson5202 from "./lessons/5202";
+import lesson5211 from "./lessons/5211";
+import lesson5212 from "./lessons/5212";
+import lesson5221 from "./lessons/5221";
+import lesson5222 from "./lessons/5222";
+import lesson5231 from "./lessons/5231";
+import lesson5232 from "./lessons/5232";
 
 // Build-time aggregate only. Browsers fetch individual /data/<lang>/lessons/<id>.json payloads.
 export const FR_LESSONS: Lesson[] = [
@@ -296,4 +318,26 @@ export const FR_LESSONS: Lesson[] = [
   lesson5172,
   lesson5181,
   lesson5182,
+  lesson404,
+  lesson803,
+  lesson1105,
+  lesson1203,
+  lesson1304,
+  lesson1404,
+  lesson1604,
+  lesson1803,
+  lesson1903,
+  lesson2003,
+  lesson2103,
+  lesson2305,
+  lesson5191,
+  lesson5192,
+  lesson5201,
+  lesson5202,
+  lesson5211,
+  lesson5212,
+  lesson5221,
+  lesson5222,
+  lesson5231,
+  lesson5232,
 ];

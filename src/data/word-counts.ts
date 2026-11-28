@@ -4,7 +4,7 @@
 // pinned to the compendia by `src/tests/languages.test.ts`; update them together.
 export const WORD_COUNTS: Readonly<Record<string, number>> = {
   de: 1227,
-  fr: 464,
+  fr: 668,
   es: 293,
   nl: 390,
 };
@@ -20,7 +20,7 @@ export interface CourseCounts {
  *  to the real content by `src/tests/languages.test.ts`. */
 export const COURSE_COUNTS: Readonly<Record<string, CourseCounts>> = {
   de: { topics: 30, lessons: 179, families: 10, words: 1227 },
-  fr: { topics: 30, lessons: 147, families: 10, words: 464 },
+  fr: { topics: 30, lessons: 169, families: 10, words: 668 },
   es: { topics: 30, lessons: 133, families: 10, words: 293 },
   nl: { topics: 30, lessons: 85, families: 10, words: 390 },
 };

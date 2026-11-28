@@ -3,7 +3,7 @@ import type { CurriculumData } from "../curriculum-core";
 
 // ---------------------------------------------------------------------------
 // Le Pont — the French trail. 30 topics on one spine, plus cluster sprigs
-// and 15 support branches. Every core, sprig, and branch lesson is authored.
+// and 23 support branches. Every core, sprig, and branch lesson is authored.
 // ---------------------------------------------------------------------------
 
 const FR_TOTAL_TOPICS = 30;
@@ -63,6 +63,7 @@ export const FR_TOPICS: TopicCluster[] = [
       shell(frSprigId(4, 1), "Pas Un Pas", "The etymology gym: ne vais pas un pas — negation as refusing to take a step."),
       shell(frSprigId(4, 2), "Negation in the Wild", "Flip 10 sentences to the negative without changing anything else."),
       shell(frSprigId(4, 3), "The Extended Sandwich", "jamais, rien and plus: three new fillings for the ne...pas sandwich, drilled in place."),
+      shell(frSprigId(4, 4), "Negation Beyond Pas: Personne, Aucun & Ni...Ni", "Swap pas for personne (nobody), aucun(e) (not a single), or ni...ni (neither...nor) inside the same ne... sandwich."),
     ],
   },
   {
@@ -106,6 +107,7 @@ export const FR_TOPICS: TopicCluster[] = [
     sprigs: [
       shell(frSprigId(8, 1), "Couleur: The Famous Rebel", "la couleur, l'erreur, la peur, la chaleur: why abstract Latin -or nouns stayed feminine in French."),
       shell(frSprigId(8, 2), "-eur Discrimination Drills", "Convert -or/-er nouns to -eur and decide le vs la using the agent vs quality rule."),
+      shell(frSprigId(8, 3), "Four Free Suffixes: -ique, -ie, -eux & -if", "Convert English -ic, -y, -ous, and -ive words into French on sight: pratique, énergie, délicieux, créatif."),
     ],
   },
   {
@@ -140,6 +142,7 @@ export const FR_TOPICS: TopicCluster[] = [
       shell(frSprigId(11, 2), "Color & Size Gym", "Le jardin vert, la maison blanche — adjective placement after the noun."),
       shell(frSprigId(11, 3), "BAGS: Adjectives Before the Noun", "Beauty, Age, Goodness, Size (beau, jeune, bon, petit, grand, nouveau) — the high-frequency rebels that step in front."),
       shell(frSprigId(11, 4), "C'est vs Il/Elle est & Participles as Adjectives", "C'est for situations vs il/elle est for named nouns, trop grand/grande, and perdu/vendu/recommandé as adjectives."),
+      shell(frSprigId(11, 5), "Describing People & Personality", "Avoir + les cheveux/les yeux for appearance, être for character (sympa, drôle, timide, heureux), and nouvel/bel."),
     ],
   },
   {
@@ -150,6 +153,7 @@ export const FR_TOPICS: TopicCluster[] = [
     sprigs: [
       shell(frSprigId(12, 1), "Amble & Go", "The ambulāre etymology; vais, vas, va, allons, allez in motion drills."),
       shell(frSprigId(12, 2), "Future Gym", "Near-future sentences chaining je vais / tu vas / on va with converted verbs."),
+      shell(frSprigId(12, 3), "Just Did & Right Now: Venir de & Être en train de", "Mirror the near future backward with venir de (just did) and zoom into the present with être en train de."),
     ],
   },
   {
@@ -161,6 +165,7 @@ export const FR_TOPICS: TopicCluster[] = [
       shell(frSprigId(13, 1), "au & du Fusions", "à + le = au, de + le = du, de + les = des: mandatory contractions as word-glue."),
       shell(frSprigId(13, 2), "Chez, the House Word", "chez Marie, chez le docteur, chez moi — the Latin casa preposition with no English twin."),
       shell(frSprigId(13, 3), "The Partitive: du, de la & Negative de", "Why French says 'some bread' (du pain, de la soupe) and collapses it to bare de after negation (pas de pain)."),
+      shell(frSprigId(13, 4), "Space, Countries & Quantities", "Sur/sous/devant/derrière/entre/loin de, countries (en/au/aux), and bare de after containers and quantities."),
     ],
   },
   {
@@ -172,6 +177,7 @@ export const FR_TOPICS: TopicCluster[] = [
       shell(frSprigId(14, 1), "The Trap Named", "mon frère / ma sœur, son frère ('his OR her brother'), and mon before feminine vowels (mon opinion)."),
       shell(frSprigId(14, 2), "Famille Gym", "Drills across père, mère, frère, sœur, famille with mon/ma/mes, ton/ta/tes, son/sa/ses."),
       shell(frSprigId(14, 3), "Demonstratives & Stressed Pronouns", "Pointing with ce/cet/cette/ces and standing alone after prepositions with moi, toi, lui, elle, nous, vous."),
+      shell(frSprigId(14, 4), "Pointing & Owning: Celui-ci & Le Mien", "Replace repeated nouns with celui-ci/celle-là/ceux-là and le mien/la tienne/le sien."),
     ],
   },
   {
@@ -193,6 +199,7 @@ export const FR_TOPICS: TopicCluster[] = [
       shell(frSprigId(16, 1), "The Sky Calendar", "lundi, mardi, mercredi, jeudi, vendredi, samedi, dimanche — the Roman planetary week."),
       shell(frSprigId(16, 2), "En janvier Gym", "Months with en (en janvier, en juillet), dates with le, and aujourd'hui / demain / hier."),
       shell(frSprigId(16, 3), "The Full Date: le 14 juillet", "le + number + month for any date — and le premier, the one ordinal that survives."),
+      shell(frSprigId(16, 4), "Parts of the Day, Clock & Frequency", "Tick vs. stretch (jour/journée, matin/matinée, soir/soirée, an/année), midi/minuit, tôt, toujours, souvent, parfois."),
     ],
   },
   {
@@ -214,6 +221,7 @@ export const FR_TOPICS: TopicCluster[] = [
     sprigs: [
       shell(frSprigId(18, 1), "The être House", "allé, arrivé, venu, parti, sorti, monté, descendu, resté, tombé, né — the doorway-and-motion verb house."),
       shell(frSprigId(18, 2), "Agreement Drills", "allée, allés, allées: why participles wear gender and plural agreements only inside the être house."),
+      shell(frSprigId(18, 3), "The Core Irregular Verb Families", "Three compact families covering dire/vous dites, lire, écrire, mettre, boire, croire, ouvrir/offrir, dormir/servir, suivre."),
     ],
   },
   {
@@ -224,6 +232,7 @@ export const FR_TOPICS: TopicCluster[] = [
     sprigs: [
       shell(frSprigId(19, 1), "Was & Was-Ing", "The -ais/-ait imparfait camera lens: c'était, il y avait, j'avais, je voulais."),
       shell(frSprigId(19, 2), "Imparfait vs Composé", "Background canvas (imparfait) interrupted by the event dot (passé composé)."),
+      shell(frSprigId(19, 3), "Storytelling Craft & The Flashback Past", "Pair imparfait (d'habitude, pendant que) with passé composé (soudain) and step back further with plus-que-parfait."),
     ],
   },
   {
@@ -234,6 +243,7 @@ export const FR_TOPICS: TopicCluster[] = [
     sprigs: [
       shell(frSprigId(20, 1), "The Trap Lesson", "depuis + present tense: why ongoing actions stay in the present in French."),
       shell(frSprigId(20, 2), "Since & For Gym", "depuis quand ? — building duration sentences across work, study, and residence."),
+      shell(frSprigId(20, 3), "Time Boxes: Depuis, Pendant, Pour, Dans & En", "Solve English 'for/in' traps with depuis, pendant, pour, dans, en, and jusqu'à."),
     ],
   },
   {
@@ -244,6 +254,7 @@ export const FR_TOPICS: TopicCluster[] = [
     sprigs: [
       shell(frSprigId(21, 1), "The Twin Suppletions", "bon → meilleur (ameliorate) and mauvais → pire (pejorative): frozen Latin comparatives."),
       shell(frSprigId(21, 2), "Comparison Gym", "plus… que, moins… que, aussi… que across cities, food, and ideas."),
+      shell(frSprigId(21, 3), "Superlatives & The Bon/Bien — Meilleur/Mieux Split", "Build le/la/les plus... de superlatives and lock in bon→meilleur vs. bien→mieux and pire."),
     ],
   },
   {
@@ -266,6 +277,7 @@ export const FR_TOPICS: TopicCluster[] = [
       shell(frSprigId(23, 2), "lui & leur", "je lui parle ('I speak to him OR to her'), je leur donne — gender-neutral indirect objects."),
       shell(frSprigId(23, 3), "The Double-Pronoun Highway", "Stacking two pronouns before the verb in strict order: me le, le lui, and y/en last."),
       shell(frSprigId(23, 4), "The L-Word Trigger: Lui, Leur & Pour", "Why only le/la/les change to lui/leur for 'to/for', why de le won't fuse in impossible de le faire, and pour = 'in order to'."),
+      shell(frSprigId(23, 5), "The Imperative: Commands & Pronouns Bouncing Right", "Drop tu/nous/vous, drop -s on tu -er commands, three irregulars (sois/aie/sache), and pronoun bounce-right vs. snap-left."),
     ],
   },
   {
@@ -522,6 +534,56 @@ export const FR_TRAIL_BRANCHES: TrailBranch[] = [
     lessons: [
       shell(5181, "One Sound, Four Spellings: -er vs -re", "How -er and -re split in singular, reunite in plural (-ons / silent -ent waking D), and why verb -ent is silent."),
       shell(5182, "Syllables, Clusters & Pronunciation Cheats", "Count 1-2-3 (un/une, deux, trois) to decode French vowels, double-consonant E, stem-changing acheter, and les lunettes."),
+    ],
+  },
+  {
+    id: 5190,
+    attach: 11,
+    title: "Weather, Seasons & Home Life",
+    blurb: "Talk about the forecast, the four seasons, nature trips, and describing apartments and rooms.",
+    lessons: [
+      shell(5191, "Weather, Seasons & Nature", "Il fait beau/chaud/froid, il pleut/neige, il y a du vent/nuages, au printemps vs. en été/automne/hiver, plage & montagne."),
+      shell(5192, "Around the Home & Rooms", "Pièce, cuisine, salon, salle de bain, fenêtre, balcon, French floor numbering (l'étage), loyer/louer, furniture & ranger."),
+    ],
+  },
+  {
+    id: 5200,
+    attach: 16,
+    title: "Market, Shops & Travel Logistics",
+    blurb: "Groceries, daily meals, paying by card or cash, flights, hotels, rescheduling, and polite complaints.",
+    lessons: [
+      shell(5201, "At the Market, Bakery & Shops", "Marché, boulangerie, fruits, légumes, poulet, œufs, three daily meals, and paying par carte bancaire or en espèces."),
+      shell(5202, "Airport, Hotel, Appointments & Polite Complaints", "Avion, aéroport, vol en retard, passeport, valise, chambre, annuler, déplacer un rendez-vous, échanger une taille."),
+    ],
+  },
+  {
+    id: 5210,
+    attach: 20,
+    title: "Health, Hobbies & Everyday Work",
+    blurb: "Visit the doctor and pharmacy with avoir mal à, plus sports/music verbs and modern office French.",
+    lessons: [
+      shell(5211, "At the Doctor & Pharmacy", "Avoir mal au dos/ventre/à la gorge, fièvre, rhume, médecin vs. médicament, ordonnance, rester vs. se reposer."),
+      shell(5212, "Sports, Hobbies & Work/Digital Life", "Faire du (natation, vélo) vs. jouer à (games) vs. jouer de (music), plus bureau, ordinateur, fichier, mot de passe, réunion."),
+    ],
+  },
+  {
+    id: 5220,
+    attach: 26,
+    title: "If-Worlds, Reverse Verbs & A2 Traps",
+    blurb: "Master si-clauses, plaire & manquer ('Tu me manques'), and the big carry/visit/watch/exam traps.",
+    lessons: [
+      shell(5221, "If-Clauses & Reverse-Direction Verbs (Plaire & Manquer)", "Si + present→future vs. si + imparfait→conditional, plus reverse-subject plaire (Ça me plaît) and manquer (Tu me manques)."),
+      shell(5222, "The Big A2 Traps: Visit, Return, Carry & Watch/Listen", "Visiter vs. rendre visite à, revenir/rentrer, apporter/amener/emporter/emmener, regarder/voir, écouter/entendre, réussir/rater."),
+    ],
+  },
+  {
+    id: 5230,
+    attach: 28,
+    title: "Connectors, Spoken French & Sound Twins",
+    blurb: "Glue clauses with à/de, ce qui/ce que, discourse connectors, modern spoken French, and W↔G / C↔CH twins.",
+    lessons: [
+      shell(5231, "Verb Glue, Reported Speech & Discourse Connectors", "Commencer à / aider à vs. décider de / oublier de, ce qui vs. ce que, donc, pourtant, par contre, d'abord/ensuite/enfin."),
+      shell(5232, "Real Spoken French, Etiquette & Norman Sound Twins", "En fait, du coup, quand même, ça marche, phone/email etiquette, plus W↔G (guerre/garder/gagner) and C↔CH (chat/chien/cheval)."),
     ],
   },
 ];
