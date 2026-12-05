@@ -92,7 +92,7 @@ To reproduce a GitHub browser failure locally, build first, then run the affecte
 against `next start` rather than Next dev:
 
 ```bash
-NEXT_PUBLIC_SITE_URL=https://brucke-ten.vercel.app taskset -c 1 nice -n 19 bun run build
+NEXT_PUBLIC_SITE_URL=https://brucke-better.vercel.app taskset -c 1 nice -n 19 bun run build
 PLAYWRIGHT_WEB_SERVER='bun run start' PLAYWRIGHT_PRODUCTION=1 \
   taskset -c 1 nice -n 19 bun run test:e2e tests/e2e/local-first.spec.ts --workers=1
 ```
@@ -112,7 +112,7 @@ word alone correctly opens recognition-first review, not the selected production
 
 ### Production Build
 
-Pre-renders 50 static routes: `/`, `/atlas`, `/panorama`, `/review`, `/read`, `/practice`, `/cando`, `/mistakes`, `/settings`, `/about`, plus the experimental interfaces `/exp-ui`, `/exp-ui2`, `/exp-ui3`, `/exp-ui4` and `/exp-ui5` (each with `/review`, `/words`, `/settings`), and the `/taste` and `/design` variants of the classic routes (same progress and engine; `/exp-ui?lesson=1&lang=de`, `/exp-ui2?lesson=1&lang=de` or `/exp-ui3?lesson=1&lang=de` opens a lesson in them) — plus canonical lesson reference pages at `/trail/<lang>/<id>`. There are 206 unique ids (179 German plus 27 French/Spanish-only ids; Dutch reuses the shared lesson-id space), 566 per-lesson payloads, and 37 atlas families. Practice and atlas details still open as instant overlays: opening, changing or closing one replaces the current history entry with a language-explicit query URL (`/?lesson=1&lang=de`, `/atlas?family=th_to_d&lang=de`, `/atlas?master=1&lang=de`). Reload restores that view; Back follows top-level tab history. Canonical lesson pages render introductions, patterns, vocabulary and outcomes for readers and search engines, with `LearningResource` structured data, `sitemap.xml` and `robots.txt`. `bun run build` regenerates ignored `public/data/` payloads before `next build`; these distribution copies are not committed.
+Pre-renders 58 static routes: `/`, `/atlas`, `/panorama`, `/review`, `/read`, `/practice`, `/cando`, `/mistakes`, `/settings`, `/about`, plus the experimental interfaces `/exp-ui`, `/exp-ui2`, `/exp-ui3`, `/exp-ui4`, `/exp-ui5`, `/exp-ui6` and `/exp-ui7` (each with `/review`, `/words`, `/settings`), and the `/taste` and `/design` variants of the classic routes (same progress and engine; `/exp-ui?lesson=1&lang=de`, `/exp-ui2?lesson=1&lang=de` or `/exp-ui3?lesson=1&lang=de` opens a lesson in them) — plus canonical lesson reference pages at `/trail/<lang>/<id>`. There are 206 unique ids (179 German plus 27 French/Spanish-only ids; Dutch reuses the shared lesson-id space), 566 per-lesson payloads, and 37 atlas families. Practice and atlas details still open as instant overlays: opening, changing or closing one replaces the current history entry with a language-explicit query URL (`/?lesson=1&lang=de`, `/atlas?family=th_to_d&lang=de`, `/atlas?master=1&lang=de`). Reload restores that view; Back follows top-level tab history. Canonical lesson pages render introductions, patterns, vocabulary and outcomes for readers and search engines, with `LearningResource` structured data, `sitemap.xml` and `robots.txt`. `bun run build` regenerates ignored `public/data/` payloads before `next build`; these distribution copies are not committed.
 
 ```bash
 NEXT_PUBLIC_SITE_URL=https://your-public-origin.example bun run build
