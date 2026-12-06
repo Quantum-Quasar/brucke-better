@@ -135,9 +135,9 @@ const lesson: Lesson = {
       "id": "fr1604_e4",
       "type": "transcribe",
       "prompt": "Build this everyday habit sentence:",
-      "idea": "'Usually I prepare lunch at noon'",
+      "idea": "'I always prepare lunch at noon'",
       "cues": [
-        "Always → Toujours? No, let's use 'I always prepare lunch at noon': Je prépare toujours",
+        "I always prepare → Je prépare toujours",
         "lunch → le déjeuner",
         "at noon → à midi"
       ],

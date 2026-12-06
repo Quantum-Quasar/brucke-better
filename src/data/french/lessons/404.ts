@@ -109,7 +109,7 @@ const lesson: Lesson = {
       "cues": [
         "Nobody (subject) → Personne",
         "has not → n'a",
-        "an invitation → d'invitation or une invitation → here: Personne n'a d'invitation? Wait: let's use 'Personne n'a mon invitation'"
+        "my invitation → mon invitation"
       ],
       "idea_parts": [
         "Nobody → Personne",

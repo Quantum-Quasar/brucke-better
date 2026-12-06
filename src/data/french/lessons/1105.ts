@@ -62,7 +62,7 @@ const lesson: Lesson = {
     "title": "Avoir + les cheveux / les yeux + Adjective | Être + Personality",
     "content": "Because les cheveux and les yeux are masculine plural, their adjectives take -s: les cheveux blonds, les cheveux courts, les yeux verts. Meanwhile, adjectives ending in -e (drôle, timide, calme, triste, adorable) stay identical for masculine and feminine, while heureux flips to heureuse and long adds -ue (longue).",
     "linguist_note": "In French, you can say Elle est blonde (with être) OR Elle a les cheveux blonds (with avoir) — both are completely natural.",
-    "trap_note": "Never say *Elle a des yeux verts or *Elle a cheveux longs — always use the definite article les: Elle a les yeux verts, Elle a les cheveux longs."
+    "trap_note": "Never drop the article: *Elle a cheveux longs is wrong. For a specific feature, use les: Elle a les cheveux longs, les yeux verts. Des also occurs with avoir for hair and eyes: Elle a des cheveux longs, des yeux verts."
   },
   "exercises": [
     {

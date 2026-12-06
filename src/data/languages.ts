@@ -368,7 +368,7 @@ export const LANGUAGES: LanguageDefinition[] = [
     },
     status: "available",
     courseTier: "starter course",
-    blurb: "The Norman doublet engine: 30 topics, 133 lessons, 306 words.",
+    blurb: "The Norman doublet engine: 30 topics, 169 lessons, 668 words.",
     decoChars: ["é", "à", "ç", "œ", "è", "ê"],
     onboarding: FRENCH_ONBOARDING,
   },
