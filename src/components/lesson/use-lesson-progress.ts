@@ -41,6 +41,7 @@ export function useLessonProgress(options: LessonProgressOptions) {
         const restoredQueue = restoreRetries(lesson, persisted);
         const restoredRetryPhase = Boolean(persisted.inRetryPhase && restoredQueue.length);
         const restoredRetryIndex = Math.min(persisted.retryIndex ?? 0, Math.max(0, restoredQueue.length - 1));
+        const restoredPracticeIndex = Math.min(persisted.practiceIndex, Math.max(0, lesson.exercises.length - 1));
         const samePosition =
           persisted.segment === currentSegment &&
           persisted.practiceIndex === practiceIndex &&
@@ -52,7 +53,7 @@ export function useLessonProgress(options: LessonProgressOptions) {
           restoredQueue.every((exercise, index) => exercise.id === retryQueue[index].id);
         if (!samePosition) {
           setCurrentSegment(persisted.segment);
-          setPracticeIndex(persisted.practiceIndex);
+          setPracticeIndex(restoredPracticeIndex);
           setCompletedSegments(persisted.completedSegments);
           setEverQueued(persisted.everQueued ?? false);
           setRetryQueue(restoredQueue);

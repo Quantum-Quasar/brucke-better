@@ -11,7 +11,7 @@ import { useLesson, useLessonIndex } from "@/lib/content-client";
 import { useCurriculum } from "@/data/curriculum-client";
 import { useCourseRecommendation } from "@/lib/use-course-recommendation";
 import { useAppNavigation } from "@/lib/app-navigation";
-import type { CompendiumData, LessonIndexEntry } from "@/lib/types";
+import type { CompendiumData, LessonIndexEntry, LessonPayload } from "@/lib/types";
 import type { CurriculumData } from "@/data/curriculum-core";
 
 interface LessonViewProps {
@@ -48,20 +48,14 @@ function ErrorPanel({ message, onRetry }: { message: string; onRetry: () => void
 export function LessonView({ languageId, lessonId }: LessonViewProps) {
   const lessonIndex = useLessonIndex(languageId);
   const curriculum = useCurriculum(languageId);
+  const payload = useLesson(languageId, lessonId);
   const { closeLesson } = useAppNavigation();
 
-  if (lessonIndex.error) {
-    return <ErrorPanel message="the lesson list could not be loaded." onRetry={lessonIndex.retry} />;
-  }
   if (curriculum.error) {
     return <ErrorPanel message="the course could not be loaded." onRetry={curriculum.retry} />;
   }
-  if (!lessonIndex.data) {
-    return <LoadingPanel message="loading the lesson…" />;
-  }
-
-  const known = lessonIndex.data.some((entry) => entry.id === lessonId);
-  if (!known) {
+  const known = lessonIndex.data?.some((entry) => entry.id === lessonId);
+  if (known === false) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-20 text-center space-y-4 font-mono">
         <h2 className="text-2xl font-bold text-[var(--text-color)]">
@@ -69,7 +63,7 @@ export function LessonView({ languageId, lessonId }: LessonViewProps) {
         </h2>
         <p className="text-[var(--sub-color)] text-sm">
           This lesson isn&apos;t part of the authored curriculum yet — the trail map currently has{" "}
-          {lessonIndex.data.length} interactive lessons.
+          {lessonIndex.data?.length ?? 0} interactive lessons.
         </p>
         <button
           type="button"
@@ -90,7 +84,8 @@ export function LessonView({ languageId, lessonId }: LessonViewProps) {
     <LessonContent
       languageId={languageId}
       lessonId={lessonId}
-      entries={lessonIndex.data}
+      payload={payload}
+      entries={lessonIndex.data ?? []}
       curriculum={curriculum.curriculum}
     />
   );
@@ -100,11 +95,11 @@ interface LessonContentProps {
   languageId: string;
   lessonId: number;
   entries: LessonIndexEntry[];
+  payload: { data: LessonPayload | null; loading: boolean; error: Error | null; retry: () => void };
   curriculum: CurriculumData;
 }
 
-function LessonContent({ languageId, lessonId, entries, curriculum }: LessonContentProps) {
-  const payload = useLesson(languageId, lessonId);
+function LessonContent({ languageId, lessonId, entries, curriculum, payload }: LessonContentProps) {
   const entry = payload.data?.lesson ?? null;
   const { nextLesson: recommended } = useCourseRecommendation(languageId, entry?.id);
   const nextLessonId = recommended?.id ?? null;

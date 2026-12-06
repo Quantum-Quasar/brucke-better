@@ -190,6 +190,7 @@ export default function PracticeSegment({ session }: { session: LessonSession })
                     ? `Reinforcement exercise ${retryIndex + 1} of ${retryQueue.length}`
                     : `Exercise ${practiceIndex + 1} of ${lesson.exercises.length}`}
                 </span>
+              {currentExercise && (
               <ExerciseWidget
                 key={inRetryPhase ? `retry_${currentExercise.id}_${retryIndex}` : `init_${currentExercise.id}_${practiceIndex}`}
                 exercise={currentExercise}
@@ -206,6 +207,7 @@ export default function PracticeSegment({ session }: { session: LessonSession })
                   flagGuessed(exerciseWordIds(currentExercise, [...lesson.word_ids, ...(lesson.table_word_ids ?? [])]))
                 }
               />
+              )}
               </div>
 
               {/* TM-4c queue mercy: after a second miss on the same item, offer a guided re-learn */}

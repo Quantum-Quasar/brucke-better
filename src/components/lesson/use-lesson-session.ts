@@ -41,7 +41,9 @@ export const useLessonSession = ({
   }, [activeLanguageId, closeLesson, nextLessonId, openLesson]);
   const savedProgress = useAppStore((s) => s.lessonProgress[lesson.id]);
   const [currentSegment, setCurrentSegment] = useState<LessonSegment>(savedProgress?.segment || "hook");
-  const [practiceIndex, setPracticeIndex] = useState(savedProgress?.practiceIndex || 0);
+  const [practiceIndex, setPracticeIndex] = useState(() =>
+    Math.min(savedProgress?.practiceIndex ?? 0, Math.max(0, lesson.exercises.length - 1))
+  );
   const [retryQueue, setRetryQueue] = useState<ExerciseItem[]>(() => restoreRetries(lesson, savedProgress));
   const [retryIndex, setRetryIndex] = useState(() =>
     Math.min(savedProgress?.retryIndex ?? 0, Math.max(0, retryQueue.length - 1))
@@ -303,7 +305,7 @@ export const useLessonSession = ({
   })();
 
   const currentExercise = React.useMemo(() => {
-    if (!inRetryPhase) return lesson.exercises[practiceIndex];
+    if (!inRetryPhase) return lesson.exercises[Math.min(practiceIndex, Math.max(0, lesson.exercises.length - 1))];
     const queued = retryQueue[retryIndex] as ExerciseItem;
     return retryVariant(queued, queued ? retryAttempts[queued.id] ?? 0 : 0);
   }, [inRetryPhase, retryQueue, retryIndex, retryAttempts, practiceIndex, lesson.exercises]);

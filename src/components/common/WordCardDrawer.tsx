@@ -49,7 +49,7 @@ const WordCardDrawerContent: React.FC<{ activeWordId: string }> = ({ activeWordI
   useBackDismiss(true, closeDrawer);
 
 
-  if (compendium.error || lessonIndex.error) {
+  if (compendium.error) {
     return (
       <ModalDialog onClose={closeDrawer} aria-label="Word details unavailable" className="open:flex items-center justify-center bg-black/80 p-4">
         <div className="bg-[var(--bg-color)] border border-[var(--sub-color)]/30 p-6 rounded-lg max-w-sm w-full text-center space-y-3">
@@ -65,7 +65,7 @@ const WordCardDrawerContent: React.FC<{ activeWordId: string }> = ({ activeWordI
     );
   }
 
-  if (!compendium.data || !lessonIndex.data || !wordEntityMaps) {
+  if (!compendium.data || !wordEntityMaps) {
     return (
       <ModalDialog onClose={closeDrawer} aria-label="Loading word details" className="open:flex items-center justify-center bg-black/80 p-4">
         <div className="bg-[var(--bg-color)] border border-[var(--sub-color)]/30 p-6 rounded-lg max-w-sm w-full text-center space-y-3">
@@ -108,7 +108,7 @@ const WordCardDrawerContent: React.FC<{ activeWordId: string }> = ({ activeWordI
   const shiftFamily = word.sound_shift_ids[0] ? data.shifts[word.sound_shift_ids[0]] : null;
   const lessonId = wordEntityMaps.wordLesson[word.id];
   const sourceLesson = lessonId
-    ? lessonIndex.data.find((lesson) => lesson.id === lessonId)
+    ? lessonIndex.data?.find((lesson) => lesson.id === lessonId)
     : undefined;
   const plural = pluralForWord(activeLanguageId, word);
   const sourceMeta = sourceLesson ? getLessonMetadata(sourceLesson) : null;
