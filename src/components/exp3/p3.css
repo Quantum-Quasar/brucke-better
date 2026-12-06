@@ -13,21 +13,21 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("/exp-ui3/GeneralSans-400.woff2") format("woff2");
+  src: url("/exp-ui2/GeneralSans-400.woff2") format("woff2");
 }
 @font-face {
   font-family: "General Sans";
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url("/exp-ui3/GeneralSans-500.woff2") format("woff2");
+  src: url("/exp-ui2/GeneralSans-500.woff2") format("woff2");
 }
 @font-face {
   font-family: "General Sans";
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url("/exp-ui3/GeneralSans-700.woff2") format("woff2");
+  src: url("/exp-ui2/GeneralSans-700.woff2") format("woff2");
 }
 
 /* ------------------------------------------------------------------ tokens */

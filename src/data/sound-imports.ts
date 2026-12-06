@@ -304,7 +304,7 @@ const SOUND_IMPORTS_BY_LANG: Record<string, SoundImport[]> = {
   nl: DUTCH_SOUND_IMPORTS,
 };
 
-export function getSoundImportsForLanguage(languageId: string): SoundImport[] {
+function getSoundImportsForLanguage(languageId: string): SoundImport[] {
   return SOUND_IMPORTS_BY_LANG[languageId] ?? SOUND_IMPORTS;
 }
 

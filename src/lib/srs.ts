@@ -80,7 +80,7 @@ function nextDifficulty(d: number, rating: 1 | 2 | 3 | 4): number {
   return clamp(FSRS_WEIGHTS[7] * d0Good + (1 - FSRS_WEIGHTS[7]) * delta, 1, 10);
 }
 
-export function retrievability(elapsedDays: number, stability: number): number {
+function retrievability(elapsedDays: number, stability: number): number {
   if (stability <= 0) return 0;
   if (elapsedDays <= 0) return 1;
   return Math.pow(1 + (FSRS_FACTOR * elapsedDays) / stability, FSRS_DECAY);

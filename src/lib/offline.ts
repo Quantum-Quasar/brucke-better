@@ -3,7 +3,6 @@ import { dataUrl } from "@/lib/content-client";
 let registration: Promise<ServiceWorkerRegistration> | undefined;
 
 export const OFFLINE_COURSES_CACHE = "brucke-offline-courses";
-export const SHARED_COURSE_CACHE = OFFLINE_COURSES_CACHE;
 
 export function registerOfflineSupport() {
   if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return null;
