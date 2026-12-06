@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from
 import fs from "fs";
 import path from "path";
 import { THEMES, THEME_LIST, POPULAR_THEMES, applyTheme, isColorDark, filterThemes } from "@/data/themes";
+import { POPULAR_THEMES_META } from "@/data/popular-themes";
 import {
   DEFAULT_THEME,
   THEME_COUNT,
@@ -334,6 +335,17 @@ describe("Theme Contrast Guarantees", () => {
         expect(wcagContrast(t.sub, surface), `${id}: sub on ${surface}`).toBeGreaterThanOrEqual(4.2);
         expect(wcagContrast(t.main, surface), `${id}: main on ${surface}`).toBeGreaterThanOrEqual(2.5);
       }
+    }
+  });
+  it("keeps the curated popular-theme subset in sync with THEMES", () => {
+    expect(POPULAR_THEMES_META.map((m) => m.id).sort()).toEqual([...POPULAR_THEMES].sort());
+    for (const meta of POPULAR_THEMES_META) {
+      const theme = THEMES[meta.id];
+      expect(theme, "popular theme must exist in THEMES: " + meta.id).toBeDefined();
+      expect({
+        bg: meta.bg, main: meta.main, caret: meta.caret, sub: meta.sub,
+        subAlt: meta.subAlt, text: meta.text, error: meta.error,
+      }).toEqual(theme);
     }
   });
 });

@@ -35,6 +35,14 @@ describe("language registry", () => {
       expect(counts.families).toBe(getAtlasFamilies(content.compendium!).length);
     }
   });
+  test("picker blurbs quote the pinned course counts", () => {
+    for (const lang of LANGUAGES) {
+      const counts = COURSE_COUNTS[lang.id];
+      if (!counts) continue;
+      expect(lang.blurb).toContain(counts.lessons + " lessons");
+      expect(lang.blurb).toContain(counts.words + " words");
+    }
+  });
 
   test("german is the default and fully available", () => {
     const german = getLanguageDefinition("de");

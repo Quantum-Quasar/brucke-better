@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { LESSONS } from "../data/lessons";
+import { FR_LESSONS } from "../data/french/lessons-fr";
+import { ES_LESSONS } from "../data/spanish/lessons-es";
+import { NL_LESSONS } from "../data/dutch/lessons-nl";
 import { compendium } from "../data/compendium";
 import { NOUN_PLURALS } from "../data/noun-plurals";
 import { getLanguageContent } from "../data/language-content";
@@ -260,7 +263,7 @@ describe("Progressive Bite-Sized Exercise Architecture", () => {
       });
     };
     const problems: string[] = [];
-    for (const lesson of LESSONS) {
+    for (const lesson of [...LESSONS, ...FR_LESSONS, ...ES_LESSONS, ...NL_LESSONS]) {
       for (const ex of lesson.exercises) {
         const single = ex.type === "syntax_builder" ? ex.word_bank : ex.type === "morpheme_tiles" ? ex.tile_options : undefined;
         if (!single || (ex.type === "morpheme_tiles" && !ex.target_answer.includes(" "))) continue;
@@ -287,7 +290,7 @@ describe("Progressive Bite-Sized Exercise Architecture", () => {
   });
   it("keeps matching exercises playable: at most 12 pairs (the corpus median is 6)", () => {
     const tooBig: string[] = [];
-    for (const lesson of LESSONS) {
+    for (const lesson of [...LESSONS, ...FR_LESSONS, ...ES_LESSONS, ...NL_LESSONS]) {
       for (const ex of lesson.exercises) {
         if (ex.type === "matching_pairs" && (ex.matching_pairs?.length ?? 0) > 12) {
           tooBig.push(`${ex.id}: ${ex.matching_pairs!.length} pairs`);

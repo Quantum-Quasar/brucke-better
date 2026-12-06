@@ -180,4 +180,21 @@ describe("Store Persistence Security & Header Quota Bounds", () => {
     expect(useAppStore.getState().settings.posturePrimerSeen).toBe(true);
     expect(useAppStore.getState().hasCompletedOnboarding).toBe(true);
   });
+  it("bounds oversized persisted collections on load", () => {
+    const bloatedSlice = {
+      completedLessons: Array.from({ length: 5000 }, (_, i) => i + 1),
+      wordMastery: Object.fromEntries(Array.from({ length: 20000 }, (_, i) => ["word_" + i, "mastered"])),
+      lastActivityWeek: "2099-W01-01",
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ progressByLanguage: { de: bloatedSlice } }));
+    const state = loadSavedState();
+    expect((state.completedLessons ?? []).length).toBeLessThanOrEqual(1000);
+    expect(Object.keys(state.wordMastery ?? {}).length).toBeLessThanOrEqual(5000);
+    expect(state.lastActivityWeek).toBe("2099-W01-01");
+  });
+
+  it("rejects malformed week keys on load", () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ progressByLanguage: { de: { lastActivityWeek: "not-a-week" } } }));
+    expect(loadSavedState().lastActivityWeek).toBeUndefined();
+  });
 });
