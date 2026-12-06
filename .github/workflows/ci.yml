@@ -11,7 +11,7 @@ permissions:
 # Production builds never infer localhost. Browser tests still serve locally;
 # metadata uses the explicit public deployment origin.
 env:
-  NEXT_PUBLIC_SITE_URL: https://brucke-ten.vercel.app
+  NEXT_PUBLIC_SITE_URL: https://brucke-better.vercel.app
 
 jobs:
   verify:

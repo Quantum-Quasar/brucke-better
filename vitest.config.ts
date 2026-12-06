@@ -13,7 +13,7 @@ export default defineConfig({
     // CPU, so give them headroom.
     testTimeout: 15000,
     // tests/e2e is the Playwright browser suite (`bun run test:e2e`)
-    exclude: [...configDefaults.exclude, "tests/e2e/**"],
+    exclude: [...configDefaults.exclude, "tests/e2e/**", ".worktrees/**"],
   },
   resolve: {
     alias: {

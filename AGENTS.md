@@ -121,6 +121,19 @@ audits (`scripts/audit-word-refs.ts`, `audit-teasers.ts`, `audit-wording.ts`,
 `compendium.json` / `insights.json` are committed in sync; Playwright e2e runs as
 a separate job. All must pass.
 
+## Vercel
+
+Production is [`brucke-better.vercel.app`](https://brucke-better.vercel.app),
+project `jhf4/brucke-better`. Use the authenticated Vercel CLI from this repo for
+deployment logs and project settings. No MCP setup is required.
+
+- Check the active account: `npx vercel@latest whoami`.
+- Inspect a failed build: `npx vercel@latest inspect <deployment-id> --logs`.
+- On a fresh machine or checkout, run `npx vercel@latest login` if needed, then
+  `npx vercel@latest link --project brucke-better`. Select the existing project;
+  do not create a new one. Keep `.vercel/` and credentials out of git.
+- Follow [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) for build configuration.
+
 ## Conventions
 
 - Tests live in `src/tests/*.test.ts` (Vitest), E2E in `tests/e2e/*.spec.ts`.
