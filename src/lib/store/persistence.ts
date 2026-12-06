@@ -2,7 +2,6 @@ import type { AppState, LanguageProgress } from "./types";
 import { STORAGE_KEY, STORAGE_COOKIE_KEY } from "../storage-keys";
 import { DEFAULT_LANGUAGE_ID, isValidLanguageId } from "@/data/languages";
 import { reportStorageCorruption, reportStorageWrite } from "../storage-health";
-import { saveIdbStateSnapshot } from "../idb-backup";
 import { sliceFromMirrors, mergeLanguageSlice } from "./progress-state";
 import { isPlausibleStateObject, normalizeParsedState, normalizeLanguageSlice, isDangerousKey } from "./schema";
 import { applyTheme, applyAppearanceSettings, DEFAULT_THEME } from "../theme-runtime";
@@ -183,6 +182,7 @@ export function saveState(state: AppState, options?: { immediate?: boolean }) {
       const after = state[field];
       if (before === after) continue;
       for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
+        if (before[key as keyof typeof before] === after[key as keyof typeof after]) continue;
         if (JSON.stringify(before[key as keyof typeof before]) === JSON.stringify(after[key as keyof typeof after])) continue;
         versions = { ...versions, [field]: { ...versions[field], [key]: nextProgressVersion() } };
       }
@@ -271,7 +271,6 @@ function writeState(state: AppState) {
   let localOk = true;
   try {
     const serialized = JSON.stringify({ ...toPersist, savedAt });
-    void saveIdbStateSnapshot(serialized);
     localStorage.setItem(STORAGE_KEY, serialized);
     persistenceRuntime.lastSerialized = serialized;
     reportStorageWrite(true);

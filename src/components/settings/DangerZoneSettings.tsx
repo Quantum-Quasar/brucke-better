@@ -168,13 +168,17 @@ export function DangerZoneSettings({ matches, sectionVisible }: {
                     type="button"
                     onClick={() => {
                       try {
-                        const parsed = JSON.parse(jsonPasteText);
-                        if (parsed && typeof parsed === "object" && useAppStore.getState().importBackupState(parsed)) {
-                          setBackupStatusNote("Progress restored from pasted JSON!");
-                          setJsonPasteText("");
-                          setJsonPasteOpen(false);
+                        if (jsonPasteText.length > 2 * 1024 * 1024) {
+                          setBackupStatusNote("Could not restore: pasted JSON is too large (maximum 2 MB).");
                         } else {
-                          setBackupStatusNote("Could not restore: JSON does not contain valid Brücke progress fields.");
+                          const parsed = JSON.parse(jsonPasteText);
+                          if (parsed && typeof parsed === "object" && useAppStore.getState().importBackupState(parsed)) {
+                            setBackupStatusNote("Progress restored from pasted JSON!");
+                            setJsonPasteText("");
+                            setJsonPasteOpen(false);
+                          } else {
+                            setBackupStatusNote("Could not restore: JSON does not contain valid Brücke progress fields.");
+                          }
                         }
                       } catch {
                         setBackupStatusNote("Invalid JSON syntax.");

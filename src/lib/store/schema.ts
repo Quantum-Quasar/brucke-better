@@ -80,6 +80,7 @@ export function normalizeLessonIdList(raw: unknown, coerceString = false): numbe
   if (!Array.isArray(raw)) return [];
   const ids: number[] = [];
   for (const item of raw) {
+    if (ids.length >= 1000) break;
     const id = parseLessonId(item, coerceString);
     if (id !== null && !ids.includes(id)) ids.push(id);
   }
@@ -92,7 +93,7 @@ export function normalizeWeeklyActivity(raw: unknown): boolean[] | null {
 }
 
 function normalizeWeekKey(raw: unknown): string | undefined {
-  return typeof raw === "string" && raw.length > 0 ? raw : undefined;
+  return typeof raw === "string" && /^\d{4}-W\d{2}-\d{2}$/.test(raw) ? raw : undefined;
 }
 
 export function sanitizeLessonProgressEntry(raw: unknown): LessonProgress | null {
@@ -129,12 +130,14 @@ export function sanitizeLessonProgressEntry(raw: unknown): LessonProgress | null
 export function normalizeLessonProgress(raw: unknown): Record<number, LessonProgress> {
   const progress: Record<number, LessonProgress> = {};
   if (!isPlausibleStateObject(raw)) return progress;
+  let keptProgress = 0;
   for (const [key, value] of Object.entries(raw)) {
+    if (keptProgress >= 1000) break;
     if (isDangerousKey(key)) continue;
     const lessonId = parseLessonId(key, true);
     if (lessonId === null) continue;
     const entry = sanitizeLessonProgressEntry(value);
-    if (entry) progress[lessonId] = entry;
+    if (entry) { progress[lessonId] = entry; keptProgress += 1; }
   }
   return progress;
 }
@@ -142,12 +145,14 @@ export function normalizeLessonProgress(raw: unknown): Record<number, LessonProg
 export function normalizeLessonStars(raw: unknown): Record<number, LessonStar> {
   const stars: Record<number, LessonStar> = {};
   if (!isPlausibleStateObject(raw)) return stars;
+  let keptStars = 0;
   for (const [key, value] of Object.entries(raw)) {
+    if (keptStars >= 1000) break;
     if (isDangerousKey(key)) continue;
     const lessonId = parseLessonId(key, true);
     if (lessonId === null) continue;
     if (typeof value === "string" && (LESSON_STARS as readonly string[]).includes(value)) {
-      stars[lessonId] = value as LessonStar;
+      stars[lessonId] = value as LessonStar; keptStars += 1;
     }
   }
   return stars;
@@ -161,6 +166,7 @@ export function normalizeStarredWordIds(raw: unknown): Record<string, string[]> 
     const seen = new Set<string>();
     const clean: string[] = [];
     for (const item of list) {
+      if (clean.length >= 5000) break;
       if (typeof item !== "string") continue;
       const id = item.trim();
       if (!id || id.length > 200 || isDangerousKey(id) || seen.has(id)) continue;
@@ -175,10 +181,12 @@ export function normalizeStarredWordIds(raw: unknown): Record<string, string[]> 
 export function normalizeWordMastery(raw: unknown): Record<string, MasteryState> {
   const mastery: Record<string, MasteryState> = {};
   if (!isPlausibleStateObject(raw)) return mastery;
+  let keptMastery = 0;
   for (const [wordId, value] of Object.entries(raw)) {
-    if (!wordId || isDangerousKey(wordId)) continue;
+    if (keptMastery >= 5000) break;
+    if (!wordId || wordId.length > 200 || isDangerousKey(wordId)) continue;
     if (typeof value === "string" && (MASTERY_STATES as readonly string[]).includes(value)) {
-      mastery[wordId] = value as MasteryState;
+      mastery[wordId] = value as MasteryState; keptMastery += 1;
     }
   }
   return mastery;
@@ -189,11 +197,13 @@ export function normalizeWordMastery(raw: unknown): Record<string, MasteryState>
 function normalizeSrsCards(raw: unknown): Record<string, SRSCard> {
   const cards: Record<string, SRSCard> = {};
   if (!isPlausibleStateObject(raw)) return cards;
+  let keptCards = 0;
   for (const [key, value] of Object.entries(raw)) {
+    if (keptCards >= 10000) break;
     if (!key || isDangerousKey(key)) continue;
     const card = sanitizeImportedSrsCard(value, key);
     if (!card) continue;
-    cards[card.word_id] = card;
+    cards[card.word_id] = card; keptCards += 1;
   }
   return cards;
 }
@@ -201,7 +211,9 @@ function normalizeSrsCards(raw: unknown): Record<string, SRSCard> {
 export function normalizeSentenceCards(raw: unknown): Record<string, SentenceCard> {
   const cards: Record<string, SentenceCard> = {};
   if (!isPlausibleStateObject(raw)) return cards;
+  let keptSentence = 0;
   for (const [id, value] of Object.entries(raw)) {
+    if (keptSentence >= 5000) break;
     if (!isPlausibleStateObject(value) || isDangerousKey(id)) continue;
     const lessonId = parseLessonId(value.lessonId);
     const exerciseId = value.exerciseId;
@@ -215,6 +227,7 @@ export function normalizeSentenceCards(raw: unknown): Record<string, SentenceCar
     if (schedule.last_reviewed !== null && !Number.isFinite(Date.parse(schedule.last_reviewed))) continue;
     const { word_id: _wordId, guessed: _guessed, ...fields } = schedule;
     cards[id] = { ...fields, id, lessonId, exerciseId };
+    keptSentence += 1;
   }
   return cards;
 }
@@ -223,8 +236,10 @@ export function normalizeSentenceCards(raw: unknown): Record<string, SentenceCar
  * a card's `word_id` stays metadata instead of silently moving the map key. */
 export function importSrsCards(raw: unknown, base: Record<string, SRSCard>): Record<string, SRSCard> {
   const cards: Record<string, SRSCard> = { ...base };
+  let importedCount = Object.keys(base).length;
   if (Array.isArray(raw)) {
     for (const entry of raw) {
+      if (importedCount >= 10000) break;
       if (!isPlausibleStateObject(entry)) continue;
       const key = typeof entry.id === "string" && entry.id
         ? entry.id
@@ -233,13 +248,14 @@ export function importSrsCards(raw: unknown, base: Record<string, SRSCard>): Rec
         : null;
       if (!key || isDangerousKey(key)) continue;
       const card = sanitizeImportedSrsCard(entry, key);
-      if (card) cards[key] = card;
+      if (card) { if (!(key in cards)) importedCount += 1; cards[key] = card; }
     }
   } else if (isPlausibleStateObject(raw)) {
     for (const [key, entry] of Object.entries(raw)) {
+      if (importedCount >= 10000) break;
       if (!key || isDangerousKey(key)) continue;
       const card = sanitizeImportedSrsCard(entry, key);
-      if (card) cards[key] = card;
+      if (card) { if (!(key in cards)) importedCount += 1; cards[key] = card; }
     }
   }
   return cards;
@@ -320,9 +336,11 @@ export function normalizeLanguageSlice(raw: unknown): LanguageProgress {
     for (const field of Object.keys(versions) as VersionedField[]) {
       const entries = slice.progressVersions[field];
       if (!isPlausibleStateObject(entries)) continue;
+      let keptVersions = 0;
       for (const [key, version] of Object.entries(entries)) {
+        if (keptVersions >= 10000) break;
         if (!isDangerousKey(key) && typeof version === "string" && /^\d{16}:[a-z0-9]+$/.test(version)) {
-          versions[field][key] = version;
+          versions[field][key] = version; keptVersions += 1;
         }
       }
     }
@@ -378,8 +396,9 @@ export function applyImportedSlice(base: LanguageProgress | undefined, rawSlice:
     const week = normalizeWeeklyActivity(rawSlice.weeklyActivity);
     if (week) patch.weeklyActivity = week;
   }
-  if ("lastActivityWeek" in rawSlice && typeof rawSlice.lastActivityWeek === "string" && rawSlice.lastActivityWeek) {
-    patch.lastActivityWeek = rawSlice.lastActivityWeek;
+  if ("lastActivityWeek" in rawSlice) {
+    const week = normalizeWeekKey(rawSlice.lastActivityWeek);
+    if (week) patch.lastActivityWeek = week;
   }
   return { ...current, ...patch };
 }
@@ -497,7 +516,7 @@ function sanitizeImportedSrsCard(raw: unknown, fallbackId: string): SRSCard | nu
   if (lastReviewed !== null && typeof lastReviewed !== "string") return null;
 
   const wordId = typeof raw.word_id === "string" && raw.word_id ? raw.word_id : fallbackId;
-  if (!wordId || isDangerousKey(wordId)) return null;
+  if (!wordId || wordId.length > 200 || isDangerousKey(wordId)) return null;
 
   const card: SRSCard = {
     word_id: wordId,

@@ -290,7 +290,7 @@ export function loadMistakes(storage?: Storage | null): MistakeEntry[] {
   try {
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(isMistakeEntry);
+    return capPerLanguage(parsed.filter(isMistakeEntry));
   } catch {
     return [];
   }

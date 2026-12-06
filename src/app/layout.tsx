@@ -97,7 +97,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   }
                   if (!returning && hasDone(cp)) returning = true;
                   document.documentElement.setAttribute('data-returning', returning ? 'true' : 'false');
-                  var safePattern = /^[a-zA-Z0-9_-]+$/;
+                  var safePattern = /^[a-zA-Z0-9_-]{1,64}$/;
                   if (themeId && safePattern.test(themeId)) {
                     document.documentElement.setAttribute('data-theme', themeId);
                   }
@@ -108,7 +108,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                       // only re-apply plausibly-safe CSS values (hex/rgb/hsl)
                       // — localStorage is writable by any script, so treat it as untrusted
                       var safeValue = /^(#[0-9a-fA-F]{3,8}|rgba?\\([0-9.,%\\s]+\\)|hsla?\\([0-9.,%\\s/deg]+\\))$/;
+                      var cachedCount = 0;
                       for (var k in cached.vars) {
+                        if (++cachedCount > 50) break;
                         if (/^--[a-zA-Z0-9_-]+$/.test(k) && typeof cached.vars[k] === 'string' && safeValue.test(cached.vars[k])) {
                           document.documentElement.style.setProperty(k, cached.vars[k]);
                         }

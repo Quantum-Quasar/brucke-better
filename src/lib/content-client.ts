@@ -74,15 +74,27 @@ function loadJson<T>(url: string): Promise<T> {
 
 export function loadCompendium(languageId: string): Promise<CompendiumData> {
   if (!AVAILABLE_LANGUAGES.has(languageId)) return Promise.resolve(EMPTY_COMPENDIUM);
-  return loadJson<CompendiumPayload>(dataUrl(languageId, "compendium.json")).then((payload) => ({
-    ...payload,
-    wordList: Object.values(payload.words),
-  }));
+  return loadJson(dataUrl(languageId, "compendium.json")).then((payload) => {
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      throw new Error("invalid compendium payload for " + languageId);
+    }
+    const typed = payload as CompendiumPayload;
+    if (!typed.words || typeof typed.words !== "object" || Array.isArray(typed.words)) {
+      throw new Error("invalid compendium payload for " + languageId);
+    }
+    return {
+      ...typed,
+      wordList: Object.values(typed.words),
+    };
+  });
 }
 
 export function loadLessonIndex(languageId: string): Promise<LessonIndexEntry[]> {
   if (!AVAILABLE_LANGUAGES.has(languageId)) return Promise.resolve([]);
-  return loadJson<LessonIndexEntry[]>(dataUrl(languageId, "lesson-index.json"));
+  return loadJson(dataUrl(languageId, "lesson-index.json")).then((payload) => {
+    if (!Array.isArray(payload)) throw new Error("invalid lesson index payload for " + languageId);
+    return payload as LessonIndexEntry[];
+  });
 }
 
 /**
@@ -92,7 +104,16 @@ export function loadLessonIndex(languageId: string): Promise<LessonIndexEntry[]>
 export function loadLesson(languageId: string, lessonId: number): Promise<LessonPayload | null> {
   if (!AVAILABLE_LANGUAGES.has(languageId)) return Promise.resolve(null);
   if (!Number.isInteger(lessonId) || lessonId <= 0) return Promise.resolve(null);
-  return loadJson<LessonPayload>(dataUrl(languageId, `lessons/${lessonId}.json`));
+  return loadJson(dataUrl(languageId, "lessons/" + lessonId + ".json")).then((payload) => {
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+      throw new Error("invalid lesson payload for " + languageId + " " + lessonId);
+    }
+    const typed = payload as LessonPayload;
+    if (!typed.lesson || typeof typed.lesson !== "object" || Array.isArray(typed.lesson)) {
+      throw new Error("invalid lesson payload for " + languageId + " " + lessonId);
+    }
+    return typed;
+  });
 }
 
 function useContentResource<T>(key: string, load: (key: string) => Promise<T>): AsyncResource<T> {
@@ -170,6 +191,7 @@ export function prefetchAtlasContent(languageId: string): void {
 /** Warm one lesson payload before the learner commits to opening it. */
 export function prefetchLesson(languageId: string, lessonId: number): void {
   void loadLesson(languageId, lessonId).catch(() => {});
+  void loadLessonIndex(languageId).catch(() => {});
 }
 
 export function loadWordDetails(languageId: string): Promise<Record<string, string>> {

@@ -245,8 +245,9 @@ const LANGUAGE_GRADING_SPECS: Record<string, LanguageGradingSpec> = {
     matchesDiacritics: (userLower, targetLower) =>
       normalizeGermanUmlauts(userLower) === normalizeGermanUmlauts(targetLower) ||
       normalizeGermanDigraphs(userLower) === normalizeGermanDigraphs(targetLower) ||
-      normalizeGermanUmlauts(userLower.replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u")) ===
-        normalizeGermanUmlauts(targetLower.replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u")),
+      ((/[äöü]/.test(userLower) || /[äöü]/.test(targetLower)) &&
+        normalizeGermanUmlauts(userLower.replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u")) ===
+          normalizeGermanUmlauts(targetLower.replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u"))),
     infinitiveEndings: ["en", "n"],
     stripArticle: (s) =>
       s
