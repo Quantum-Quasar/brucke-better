@@ -6,6 +6,7 @@ import { BookOpen, Layers, Search, SlidersHorizontal } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 import { useViewStore } from "@/lib/view-store";
 import { LANGUAGES } from "@/data/languages";
+import { setT9Theme, useT9Theme } from "./theme";
 import { EXP9_ROOT } from "@/lib/exp-routes";
 import { useDueCount } from "@/components/exp7/E7Chrome";
 import { Slash, TileMark } from "./e9-kit";
@@ -21,6 +22,29 @@ const NAV = [
 
 function isCurrent(pathname: string, href: string): boolean {
   return href === EXP9_ROOT ? pathname === EXP9_ROOT : pathname.startsWith(href);
+}
+
+function ThemeToggle() {
+  const theme = useT9Theme();
+  const dark = theme === "dark";
+  return (
+    <button
+      type="button"
+      className="t9-theme-btn"
+      aria-label="Dark mode"
+      aria-pressed={dark}
+      title={dark ? "Switch to light mode" : "Switch to dark mode"}
+      onClick={() => setT9Theme(dark ? "light" : "dark")}
+    >
+      <svg className="t9-theme-moon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+        <path d="M15.5 12.6A6.5 6.5 0 0 1 7.4 4.5a6.5 6.5 0 1 0 8.1 8.1Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      </svg>
+      <svg className="t9-theme-sun" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+        <circle cx="10" cy="10" r="3.4" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        <path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.2 4.2l1.5 1.5M14.3 14.3l1.5 1.5M4.2 15.8l1.5-1.5M14.3 5.7l1.5-1.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+    </button>
+  );
 }
 
 export function E9Nav() {
@@ -50,7 +74,9 @@ export function E9Nav() {
             </Link>
           ))}
         </nav>
-        <label className="t9-lang">
+        <div className="t9-nav-end">
+          <ThemeToggle />
+          <label className="t9-lang">
           <span className="t9-lang-key" aria-hidden="true">
             A
           </span>
@@ -68,7 +94,8 @@ export function E9Nav() {
               </option>
             ))}
           </select>
-        </label>
+          </label>
+        </div>
       </div>
     </header>
   );

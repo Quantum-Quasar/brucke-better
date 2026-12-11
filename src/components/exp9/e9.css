@@ -3433,3 +3433,189 @@ body:has(.t9) .font-mono {
 .t9 .t9-check input {
   accent-color: var(--t9-lavender-deep);
 }
+
+/* ================================================================== dark mode
+ * Toggled from the nav; the choice sits on <html data-t9-theme> (theme.ts),
+ * set before first paint. The pond goes to night: blue-black grounds, the
+ * dark panels lifted a step with a hairline edge, lime and lavender kept at
+ * full strength. Lines and fills that assumed a pale ground are flipped here.
+ * ======================================================================== */
+
+:root[data-t9-theme="dark"] body:has(.t9) {
+  --bg-color: #0e1117;
+  --main-color: #cba6f7;
+  --caret-color: #cba6f7;
+  --sub-color: #a2acba;
+  --sub-alt-color: #1b2130;
+  --text-color: #e6ebf2;
+  --error-color: #ff9a8f;
+  --error-extra-color: #ff9a8f;
+  background: #0e1117;
+  color: #e6ebf2;
+}
+
+:root[data-t9-theme="dark"] .t9 {
+  color-scheme: dark;
+  --t9-pale: #0e1117;
+  --t9-slate: #141a25;
+  --t9-slate-2: #1b2331;
+  --t9-bg: var(--t9-pale);
+  --t9-ink: #e6ebf2;
+  --t9-muted: #a2acba;
+  --t9-line: rgba(230, 235, 242, 0.16);
+  --t9-line-strong: rgba(230, 235, 242, 0.42);
+  --t9-violet-line: #6d5aa6;
+  --t9-lavender-soft: #2a2342;
+  --t9-lavender-mist: #211c35;
+  --t9-lavender-deep: #d6bdfb;
+  --t9-panel: #1e2129;
+  --t9-panel-2: #2b2e38;
+  --t9-panel-3: #383b46;
+  --t9-night: #090b0f;
+  --t9-bad: #ff9a8f;
+  --t9-ok: #9fd87f;
+}
+
+/* panels: one step above the ground, with an edge instead of a black line */
+:root[data-t9-theme="dark"] .t9 :is(.t9-panel, .t9-launcher, .t9-card-stage, .t9-clip, .t9-sheet-panel) {
+  border-color: rgba(230, 235, 242, 0.12);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+}
+:root[data-t9-theme="dark"] .t9 .t9-footer {
+  background: #090b0f;
+  border-top: 1px solid rgba(230, 235, 242, 0.08);
+}
+
+/* hairlines and dashes drawn in ink-at-alpha on the pale ground */
+:root[data-t9-theme="dark"] .t9 :is(.t9-frame, .t9-band-frame, .t9-side-block) {
+  border-color: rgba(230, 235, 242, 0.22);
+}
+:root[data-t9-theme="dark"] .t9 .t9-band-bar {
+  background: rgba(230, 235, 242, 0.12);
+}
+:root[data-t9-theme="dark"] .t9 .t9-topic {
+  border-top-color: rgba(230, 235, 242, 0.24);
+}
+:root[data-t9-theme="dark"] .t9 .t9-setting {
+  border-bottom-color: rgba(230, 235, 242, 0.24);
+}
+:root[data-t9-theme="dark"] .t9 :is(.t9-chip[data-status="completed"], .t9-chip[data-status="completed"] .t9-chip-key) {
+  border-color: rgba(230, 235, 242, 0.5);
+}
+:root[data-t9-theme="dark"] .t9 :is(.t9-chip[data-status="unwritten"], .t9-chip[data-status="unwritten"] .t9-chip-key) {
+  border-color: rgba(230, 235, 242, 0.26);
+}
+:root[data-t9-theme="dark"] .t9 .t9-iso-plane {
+  border-color: rgba(203, 166, 247, 0.3);
+}
+:root[data-t9-theme="dark"] .t9 .t9-sheet-backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+/* white washes that lifted chips off the pale ground: a faint light tint now */
+:root[data-t9-theme="dark"] .t9 :is(.t9-nav-links .t9-slash, .t9-chip, .t9-band-frame[data-open="true"], .t9-mq-pause) {
+  background-color: rgba(230, 235, 242, 0.05);
+}
+:root[data-t9-theme="dark"] .t9 :is(button.t9-slash:hover, .t9-abcd-item:hover, .t9-band-head-btn:hover .t9-band-key) {
+  background-color: rgba(230, 235, 242, 0.08);
+}
+:root[data-t9-theme="dark"] .t9 .t9-band-frame[data-open="true"] {
+  background-color: color-mix(in srgb, var(--t9-lavender-soft) 70%, transparent);
+  border-color: rgba(203, 166, 247, 0.4);
+}
+:root[data-t9-theme="dark"] .t9 .t9-slash[aria-current="page"] {
+  background: var(--t9-lavender-soft);
+}
+:root[data-t9-theme="dark"] .t9 .t9-lang select {
+  background: rgba(230, 235, 242, 0.05)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%23e6ebf2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 12px center / 14px;
+}
+
+/* lime and lavender fills keep dark ink: re-scope the ink tokens on them */
+:root[data-t9-theme="dark"] .t9 :is(.t9-slash--primary, .t9-skip, .t9-dev-placed, .t9-iso-lift, .t9-tile[data-picked="true"]) {
+  --t9-ink: #0d0f12;
+  --t9-muted: #3b4452;
+  --t9-line: rgba(13, 15, 18, 0.2);
+  --t9-line-strong: rgba(13, 15, 18, 0.5);
+}
+
+:root[data-t9-theme="dark"] .t9 :is(.t9-dev-placed, .t9-iso-lift) {
+  color: var(--t9-ink);
+}
+:root[data-t9-theme="dark"] .t9 .t9-preview-en {
+  color: var(--t9-muted);
+}
+
+/* the isometric device: a night screen drawn in light lines */
+:root[data-t9-theme="dark"] .t9 .t9-dev {
+  background: #182030;
+}
+:root[data-t9-theme="dark"] .t9 .t9-iso-device::before {
+  background: #2a3346;
+}
+:root[data-t9-theme="dark"] .t9 .t9-band-frame {
+  background: rgba(230, 235, 242, 0.03);
+}
+
+/* light cards that held fixed dark text */
+:root[data-t9-theme="dark"] .t9 .t9-preview-card {
+  color: var(--t9-ink);
+}
+:root[data-t9-theme="dark"] .t9 .t9-preview-rule {
+  border-color: #0d0f12;
+  color: #0d0f12;
+}
+
+/* the close: lavender headline on dark lilac instead of a bright slab */
+:root[data-t9-theme="dark"] .t9 .t9-close {
+  background: var(--t9-lavender-soft);
+  color: var(--t9-ink);
+}
+:root[data-t9-theme="dark"] .t9 .t9-close .t9-close-type {
+  color: var(--t9-lavender);
+}
+:root[data-t9-theme="dark"] .t9 .t9-close-side .t9-body {
+  color: var(--t9-ink);
+}
+
+/* the switch itself */
+.t9 .t9-nav-end {
+  justify-self: end;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.t9 .t9-theme-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--t9-violet-line);
+  background: rgba(255, 255, 255, 0.3);
+  color: var(--t9-ink);
+  cursor: pointer;
+  transition: background-color 140ms var(--t9-ease), transform 140ms var(--t9-ease);
+}
+.t9 .t9-theme-btn:hover {
+  background: var(--t9-lavender-soft);
+}
+.t9 .t9-theme-btn:active {
+  transform: translateY(1px);
+}
+.t9 .t9-theme-sun {
+  display: none;
+}
+:root[data-t9-theme="dark"] .t9 .t9-theme-btn {
+  background: rgba(230, 235, 242, 0.05);
+  color: var(--t9-lime);
+}
+:root[data-t9-theme="dark"] .t9 .t9-theme-btn:hover {
+  background: var(--t9-lavender-soft);
+}
+:root[data-t9-theme="dark"] .t9 .t9-theme-moon {
+  display: none;
+}
+:root[data-t9-theme="dark"] .t9 .t9-theme-sun {
+  display: block;
+}

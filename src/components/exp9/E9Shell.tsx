@@ -7,6 +7,7 @@ import { useViewStore } from "@/lib/view-store";
 import { EXP9_ROOT } from "@/lib/exp-routes";
 import { E7UrlSync } from "@/components/exp7/E7Shell";
 import { E9Dock, E9Nav } from "./E9Chrome";
+import { syncT9Theme } from "./theme";
 
 const E9WordSheet = dynamic(() => import("./E9WordSheet").then((m) => m.E9WordSheet), { ssr: false });
 
@@ -25,6 +26,8 @@ export function E9Shell({ children }: { children: React.ReactNode }) {
     document.documentElement.classList.add("t9-js");
     return () => document.documentElement.classList.remove("t9-js");
   }, []);
+
+  useEffect(() => syncT9Theme(), []);
 
   return (
     <div className="t9" data-dock={inLesson ? "off" : "on"}>
