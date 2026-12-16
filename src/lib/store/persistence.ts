@@ -270,8 +270,10 @@ function writeState(state: AppState) {
   // 1. Save to localStorage
   let localOk = true;
   try {
-    const serialized = JSON.stringify({ ...toPersist, savedAt });
-    localStorage.setItem(STORAGE_KEY, serialized);
+    const storedPayload = JSON.stringify({ ...toPersist, savedAt });
+    localStorage.setItem(STORAGE_KEY, storedPayload);
+    // Keep the canonical payload (no savedAt) so the dedupe check above and
+    // hydration's externalDuringBoot comparison actually match on the next call.
     persistenceRuntime.lastSerialized = serialized;
     reportStorageWrite(true);
   } catch {

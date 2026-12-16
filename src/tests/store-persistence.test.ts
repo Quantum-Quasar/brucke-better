@@ -615,4 +615,45 @@ describe("Persistence validation & dual-store fallback merging", () => {
       expect(persisted.progressByLanguage.de.completedLessons).toEqual([1, 2]);
     });
   });
+
+  describe("cross-tab write deduplication", () => {
+    it("does not rewrite localStorage when the persisted snapshot is unchanged", () => {
+      const base = { ...useAppStore.getState(), theme: "dedupe-theme" };
+      saveState(base, { immediate: true });
+      const first = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+      const setItem = vi.spyOn(globalThis.localStorage, "setItem");
+      saveState(base, { immediate: true });
+      expect(setItem).not.toHaveBeenCalled();
+      const second = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+      expect(second.savedAt).toBe(first.savedAt);
+      setItem.mockRestore();
+    });
+
+    it("keeps a language switch through repeated cross-tab rehydration without rewriting", () => {
+      saveState({ ...useAppStore.getState(), theme: "cross-tab-theme" }, { immediate: true });
+      useAppStore.getState().setActiveLanguage("fr");
+      flushSave();
+      const snapshot = localStorage.getItem(STORAGE_KEY)!;
+      expect(JSON.parse(snapshot).activeLanguageId).toBe("fr");
+
+      // The first adoption may normalize the payload once.
+      useAppStore.getState().hydrateFromStorage({ reread: true, snapshot });
+      expect(useAppStore.getState().activeLanguageId).toBe("fr");
+      const settled = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+
+      // Every further identical storage event must be a no-op, otherwise two
+      // open tabs bounce writes forever and overwrite a fresh language switch
+      // with the other tab's stale language.
+      const setItem = vi.spyOn(globalThis.localStorage, "setItem");
+      for (let i = 0; i < 3; i++) {
+        useAppStore.getState().hydrateFromStorage({ reread: true, snapshot });
+      }
+      expect(useAppStore.getState().activeLanguageId).toBe("fr");
+      const persisted = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+      expect(persisted.activeLanguageId).toBe("fr");
+      expect(persisted.savedAt).toBe(settled.savedAt);
+      expect(setItem).not.toHaveBeenCalled();
+      setItem.mockRestore();
+    });
+  });
 });
