@@ -9,7 +9,8 @@ export const EXP7_ROOT = "/exp-ui7";
 export const EXP8_ROOT = "/exp-ui8";
 export const EXP9_ROOT = "/exp-ui9";
 export const EXP10_ROOT = "/exp-ui10";
-const EXP_ROOTS = [EXP_ROOT, EXP2_ROOT, EXP3_ROOT, EXP4_ROOT, EXP5_ROOT, EXP6_ROOT, EXP7_ROOT, EXP8_ROOT, EXP9_ROOT, EXP10_ROOT] as const;
+export const EXP11_ROOT = "/exp-ui11";
+const EXP_ROOTS = [EXP_ROOT, EXP2_ROOT, EXP3_ROOT, EXP4_ROOT, EXP5_ROOT, EXP6_ROOT, EXP7_ROOT, EXP8_ROOT, EXP9_ROOT, EXP10_ROOT, EXP11_ROOT] as const;
 
 /** The experimental root a pathname belongs to, or null for every other route. */
 export function expRootOf(pathname: string | null | undefined): string | null {
