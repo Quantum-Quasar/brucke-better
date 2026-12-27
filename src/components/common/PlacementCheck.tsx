@@ -31,7 +31,10 @@ export function PlacementCheck({ languageId }: { languageId: string }) {
 
   const finish = (answers: boolean[]) => {
     setFinished(true);
-    setPlacedAtTopic(Math.max(placedAtTopic, recommendPlacementTopic(answers)));
+    // Read the current store value: `placedAtTopic` in this closure can be stale
+    // if the learner changed the topic picker while answering.
+    const currentPlaced = useAppStore.getState().placedAtTopic;
+    setPlacedAtTopic(Math.max(currentPlaced, recommendPlacementTopic(answers)));
   };
 
   useEffect(() => {
@@ -41,13 +44,23 @@ export function PlacementCheck({ languageId }: { languageId: string }) {
       setRemaining(seconds);
       if (seconds === 0) {
         setFinished(true);
-        setPlacedAtTopic(Math.max(placedAtTopic, recommendPlacementTopic(results)));
+        const currentPlaced = useAppStore.getState().placedAtTopic;
+        setPlacedAtTopic(Math.max(currentPlaced, recommendPlacementTopic(results)));
       }
     };
     tick();
     const interval = window.setInterval(tick, 250);
     return () => window.clearInterval(interval);
-  }, [deadline, running, results, placedAtTopic, setPlacedAtTopic]);
+  }, [deadline, running, results, setPlacedAtTopic]);
+
+  // Switching the course resets any in-progress placement so a half-finished
+  // attempt can never score the next language's questions.
+  useEffect(() => {
+    setResults([]);
+    setFinished(false);
+    setDeadline(null);
+    setRemaining(PLACEMENT_SECONDS);
+  }, [languageId]);
 
   useEffect(() => {
     if (finished) resultRef.current?.focus();
@@ -58,13 +71,16 @@ export function PlacementCheck({ languageId }: { languageId: string }) {
 
   if (finished) {
     const recommended = recommendPlacementTopic(results);
+    // The placement may have raised or the learner may already have overridden
+    // the starting topic after finishing. Describe what is actually unlocked.
+    const startTopic = placedAtTopic;
     return (
       <div className="space-y-2" data-testid="placement-result">
         <h3 ref={resultRef} tabIndex={-1} className="font-bold text-[var(--text-color)]">A starting suggestion, not a grade</h3>
         <p>{results.length} of {questions.length} items tried · {results.filter(Boolean).length} recognized. Suggested starting topic: {recommended}.</p>
         <p>
-          {recommended > 1
-            ? `Topics 1–${recommended - 1} and their checkpoints are now unlocked so you can start right at topic ${recommended} (earlier lessons stay available to revisit anytime). Use the topic picker below to adjust this anytime.`
+          {startTopic > 1
+            ? `Topics 1–${startTopic - 1} and their checkpoints are now unlocked so you can start right at topic ${startTopic} (earlier lessons stay available to revisit anytime). Use the topic picker below to adjust this anytime.`
             : "You’re set to start at topic 1. Use the topic picker below to override this anytime."}
         </p>
       </div>

@@ -2,20 +2,21 @@
 
 import { useAppStore } from "@/lib/store";
 import { SettingItem } from "./SettingItem";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
+import type { SettingsSearch } from "./settings-search";
 import { ShieldAlert, Download, Upload, RotateCcw, Copy, Info } from "lucide-react";
 import { LocalDataControls } from "./LocalDataControls";
 import { BACKUP_STATUS_EVENT, downloadProgressBackup, readBackupReminder } from "@/lib/progress-backup";
 
-export function DangerZoneSettings({ matches, sectionVisible }: {
-  matches: (keywords: string[]) => boolean;
-  sectionVisible: (id: string) => boolean;
-}) {
+const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
+const IMPORT_MESSAGE = "Backup restored. Only valid settings and progress entries were imported.";
+
+export function DangerZoneSettings({ matches, sectionVisible }: SettingsSearch) {
   const resetSettings = useAppStore((s) => s.resetSettings);
   const resetProgress = useAppStore((s) => s.resetProgress);
-  const [backupStatusNote, setBackupStatusNote] = useState<string | null>(null);
+  const [backupStatusNote, setBackupStatusNote] = useState<{ text: string; isError: boolean } | null>(null);
   const [lastBackupAt, setLastBackupAt] = useState<number>(0);
-  const [diagCopied, setDiagCopied] = useState(false);
+  const [diagnosticStatus, setDiagnosticStatus] = useState("");
 
   useEffect(() => {
     const refresh = () => setLastBackupAt(readBackupReminder().downloadedAt);
@@ -39,21 +40,19 @@ export function DangerZoneSettings({ matches, sectionVisible }: {
     ].join("\n");
     try {
       await navigator.clipboard.writeText(payload);
-      setDiagCopied(true);
-      window.setTimeout(() => setDiagCopied(false), 2500);
+      setDiagnosticStatus("Copied diagnostics.");
     } catch {
-      setBackupStatusNote("Could not copy diagnostic info to clipboard.");
+      setDiagnosticStatus("Could not copy diagnostic info to clipboard.");
     }
   };
   const [jsonPasteOpen, setJsonPasteOpen] = useState(false);
   const [jsonPasteText, setJsonPasteText] = useState("");
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const handleExportBackup = () => {
     try {
       downloadProgressBackup(useAppStore.getState());
-      setBackupStatusNote("Backup download started. Keep the file outside this browser.");
+      setBackupStatusNote({ text: "Backup download started. Keep the file outside this browser.", isError: false });
     } catch {
-      setBackupStatusNote("Could not start the backup download. Please try again.");
+      setBackupStatusNote({ text: "Could not start the backup download. Please try again.", isError: true });
     }
   };
 
@@ -61,7 +60,6 @@ export function DangerZoneSettings({ matches, sectionVisible }: {
   const handleImportBackup = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const MAX_BACKUP_BYTES = 2 * 1024 * 1024; // 2 MB
     if (file.size > MAX_BACKUP_BYTES) {
       alert("Backup file is too large (maximum allowed size is 2 MB).");
       e.target.value = "";
@@ -74,7 +72,7 @@ export function DangerZoneSettings({ matches, sectionVisible }: {
         if (parsed && typeof parsed === "object") {
           const success = useAppStore.getState().importBackupState(parsed);
           if (success) {
-            alert("Backup restored successfully! All settings and learning progress have been imported.");
+            alert(IMPORT_MESSAGE);
           } else {
             alert("Could not restore backup. File contents are missing valid data.");
           }
@@ -85,6 +83,7 @@ export function DangerZoneSettings({ matches, sectionVisible }: {
         alert("Invalid backup file format. Please upload a valid JSON backup.");
       }
     };
+    reader.onerror = () => alert("Could not read this backup. Please select the file again.");
     reader.readAsText(file);
     e.target.value = "";
   };
@@ -97,66 +96,75 @@ export function DangerZoneSettings({ matches, sectionVisible }: {
           </div>
 
           {/* Dedicated Progress Backup & Restore (JSON File + Raw JSON) */}
-          <div id="backup" className="space-y-2">
-            <LocalDataControls />
+          <div id="backup" hidden={!sectionVisible("backup")} className="space-y-2">
+            <div hidden={!matches("local-data")}>
+              <LocalDataControls />
+            </div>
             <SettingItem
               id="export-import"
               icon={Download}
               title="export & import progress as json"
-              description="Export all your settings, completed lessons, SRS spaced-repetition schedules, and word mastery across all languages to a portable JSON file (or copy/paste raw JSON)."
-              matchesSearch={matches(["backup", "export", "import", "restore", "json", "progress"])}
+              description="Export settings, completed lessons, review schedules, word mastery and the Mistake Notebook across all languages to a portable JSON file. Import a file or paste a backup to restore valid entries."
+              matches={matches}
             >
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={handleExportBackup}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono bg-[var(--sub-alt-color)] text-[var(--text-color)] hover:border-[var(--main-color)] border border-[var(--sub-color)]/20 transition cursor-pointer"
+                  className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono bg-[var(--sub-alt-color)] text-[var(--text-color)] hover:border-[var(--main-color)] border border-[var(--sub-color)]/20 transition cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5 text-[var(--main-color)]" />
                   <span>export json</span>
                 </button>
 
-                <label className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono bg-[var(--sub-alt-color)] text-[var(--text-color)] hover:border-[var(--main-color)] border border-[var(--sub-color)]/20 transition cursor-pointer">
+                <label className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono bg-[var(--sub-alt-color)] text-[var(--text-color)] hover:border-[var(--main-color)] border border-[var(--sub-color)]/20 transition cursor-pointer focus-within:outline-2 focus-within:outline-[var(--main-color)]">
                   <Upload className="w-3.5 h-3.5 text-[var(--main-color)]" />
                   <span>import json</span>
                   <input
-                    ref={fileInputRef}
                     type="file"
                     accept=".json"
                     onChange={handleImportBackup}
-                    className="hidden"
+                    className="sr-only"
                   />
                 </label>
 
                 <button
                   type="button"
+                  aria-expanded={jsonPasteOpen}
+                  aria-controls="backup-json-panel"
                   onClick={() => setJsonPasteOpen((v) => !v)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono bg-[var(--sub-alt-color)] text-[var(--sub-color)] hover:text-[var(--text-color)] hover:border-[var(--main-color)] border border-[var(--sub-color)]/20 transition cursor-pointer"
+                  className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono bg-[var(--sub-alt-color)] text-[var(--sub-color)] hover:text-[var(--text-color)] hover:border-[var(--main-color)] border border-[var(--sub-color)]/20 transition cursor-pointer"
                 >
                   <span>{jsonPasteOpen ? "hide raw json" : "paste json"}</span>
                 </button>
               </div>
             </SettingItem>
 
-            <p className="text-xs font-mono text-[var(--sub-color)] pl-2">
+            <p hidden={!matches("export-import")} className="text-xs font-mono text-[var(--sub-color)] pl-2">
               Last backup download started:{" "}
               <span className="text-[var(--text-color)]">
                 {lastBackupAt > 0 ? new Date(lastBackupAt).toLocaleString() : "not exported yet"}
               </span>
             </p>
 
-            {backupStatusNote && (
-              <p className="text-xs font-mono text-[var(--main-color)] pl-2" role="status">
-                {backupStatusNote}
+            {matches("export-import") && backupStatusNote && (
+              <p
+                className={`text-xs font-mono pl-2 ${
+                  backupStatusNote.isError ? "text-[var(--error-color)]" : "text-[var(--main-color)]"
+                }`}
+                role={backupStatusNote.isError ? "alert" : "status"}
+              >
+                {backupStatusNote.text}
               </p>
             )}
 
-            {jsonPasteOpen && (
-              <div className="p-4 rounded-lg bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/25 space-y-2.5 font-mono text-xs">
-                <p className="text-[var(--sub-color)]">
+            {matches("export-import") && jsonPasteOpen && (
+              <div id="backup-json-panel" className="p-4 rounded-lg bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/25 space-y-2.5 font-mono text-xs">
+                <label htmlFor="backup-json" className="block text-[var(--sub-color)]">
                   Paste a Brücke JSON backup below to restore your progress directly without a file picker:
-                </p>
+                </label>
                 <textarea
+                  id="backup-json"
                   value={jsonPasteText}
                   onChange={(e) => setJsonPasteText(e.target.value)}
                   rows={4}
@@ -168,24 +176,24 @@ export function DangerZoneSettings({ matches, sectionVisible }: {
                     type="button"
                     onClick={() => {
                       try {
-                        if (jsonPasteText.length > 2 * 1024 * 1024) {
-                          setBackupStatusNote("Could not restore: pasted JSON is too large (maximum 2 MB).");
+                        if (new Blob([jsonPasteText]).size > MAX_BACKUP_BYTES) {
+                          setBackupStatusNote({ text: "Could not restore: pasted JSON is too large (maximum 2 MB).", isError: true });
                         } else {
                           const parsed = JSON.parse(jsonPasteText);
                           if (parsed && typeof parsed === "object" && useAppStore.getState().importBackupState(parsed)) {
-                            setBackupStatusNote("Progress restored from pasted JSON!");
+                            setBackupStatusNote({ text: IMPORT_MESSAGE, isError: false });
                             setJsonPasteText("");
                             setJsonPasteOpen(false);
                           } else {
-                            setBackupStatusNote("Could not restore: JSON does not contain valid Brücke progress fields.");
+                            setBackupStatusNote({ text: "Could not restore: JSON does not contain valid Brücke progress fields.", isError: true });
                           }
                         }
                       } catch {
-                        setBackupStatusNote("Invalid JSON syntax.");
+                        setBackupStatusNote({ text: "Invalid JSON syntax.", isError: true });
                       }
                     }}
                     disabled={!jsonPasteText.trim()}
-                    className="px-3.5 py-1.5 rounded bg-[var(--main-color)] text-[var(--bg-color)] font-bold text-xs transition cursor-pointer disabled:opacity-40"
+                    className="min-h-11 px-3.5 py-1.5 rounded bg-[var(--main-color)] text-[var(--bg-color)] font-bold text-xs transition cursor-pointer disabled:opacity-40"
                   >
                     restore pasted json
                   </button>
@@ -200,7 +208,7 @@ export function DangerZoneSettings({ matches, sectionVisible }: {
             icon={RotateCcw}
             title="reset settings"
             description="Resets all customization preferences back to default values without affecting your lesson progress or SRS mastery."
-            matchesSearch={matches(["reset settings", "default", "restore defaults"])}
+            matches={matches}
           >
             <button
               type="button"
@@ -209,7 +217,7 @@ export function DangerZoneSettings({ matches, sectionVisible }: {
                   resetSettings();
                 }
               }}
-              className="px-3 py-1.5 rounded text-xs font-mono text-[var(--error-color)] bg-[var(--error-color)]/10 hover:bg-[var(--error-color)] hover:text-[var(--bg-color)] border border-[var(--error-color)]/30 transition cursor-pointer"
+              className="min-h-11 px-3 py-1.5 rounded text-xs font-mono text-[var(--error-color)] bg-[var(--error-color)]/10 hover:bg-[var(--error-color)] hover:text-[var(--bg-color)] border border-[var(--error-color)]/30 transition cursor-pointer"
             >
               reset settings
             </button>
@@ -220,22 +228,22 @@ export function DangerZoneSettings({ matches, sectionVisible }: {
             id="reset-progress"
             icon={ShieldAlert}
             title="reset learning progress"
-            description="Clears all SRS cards, lesson completions, and word mastery stats. This action is permanent and cannot be undone!"
-            matchesSearch={matches(["reset progress", "clear data", "delete progress"])}
+            description="Clears review cards, lesson completions, word mastery and the Mistake Notebook for all languages. This cannot be undone."
+            matches={matches}
           >
             <button
               type="button"
               onClick={() => {
                 if (
                   confirm(
-                    "DANGER: Are you sure you want to reset all lesson progress and SRS memory cards? This cannot be undone."
+                    "Reset all lesson progress, review cards and the Mistake Notebook for every language? This cannot be undone."
                   )
                 ) {
                   resetProgress();
                   alert("Progress has been reset.");
                 }
               }}
-              className="px-3 py-1.5 rounded text-xs font-mono font-bold text-[var(--bg-color)] bg-[var(--error-color)] hover:opacity-90 transition cursor-pointer"
+              className="min-h-11 px-3 py-1.5 rounded text-xs font-mono font-bold text-[var(--bg-color)] bg-[var(--error-color)] hover:opacity-90 transition cursor-pointer"
             >
               reset all progress
             </button>
@@ -247,16 +255,17 @@ export function DangerZoneSettings({ matches, sectionVisible }: {
             icon={Info}
             title="app version & diagnostics"
             description={`App build ${appVersion} · Data build ${dataVersion}. Copy build and browser details for bug reports (never includes your answers or learning progress).`}
-            matchesSearch={matches(["version", "build", "diagnostics", "bug", "report", "support"])}
+            matches={matches}
           >
             <button
               type="button"
               onClick={handleCopyDiagnostics}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono bg-[var(--sub-alt-color)] text-[var(--text-color)] hover:border-[var(--main-color)] border border-[var(--sub-color)]/20 transition cursor-pointer"
+              className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono bg-[var(--sub-alt-color)] text-[var(--text-color)] hover:border-[var(--main-color)] border border-[var(--sub-color)]/20 transition cursor-pointer"
             >
               <Copy className="w-3.5 h-3.5 text-[var(--main-color)]" />
-              <span>{diagCopied ? "copied diagnostics" : "copy diagnostics"}</span>
+              <span>copy diagnostics</span>
             </button>
+            <span role="status" className="text-xs font-mono">{diagnosticStatus}</span>
           </SettingItem>
         </section>
   );

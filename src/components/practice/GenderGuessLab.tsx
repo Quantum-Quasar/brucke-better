@@ -1,5 +1,7 @@
 "use client";
 
+import { usePracticeFocus } from "./use-practice-focus";
+
 import React, { useMemo, useState } from "react";
 import { CheckCircle2, HelpCircle, RotateCcw, Sparkles, Volume2 } from "lucide-react";
 import { useAppStore } from "@/lib/store";
@@ -58,7 +60,7 @@ const GermanGenderLabContent: React.FC = () => {
   // Load German compendium only when the active language is German
   const deCompendium = useCompendium("de");
   const deck = useMemo(
-    () => buildGenderLabDeck(deCompendium.data),
+    () => deCompendium.data ? buildGenderLabDeck(deCompendium.data) : [],
     [deCompendium.data]
   );
 
@@ -67,12 +69,14 @@ const GermanGenderLabContent: React.FC = () => {
   const [streak, setStreak] = useState(0);
   const [score, setScore] = useState({ correct: 0, total: 0 });
   const [showCheatSheet, setShowCheatSheet] = useState(false);
+  const { target, focusNext } = usePracticeFocus();
 
   const safeIndex = deck.length > 0 ? index % deck.length : 0;
   const item = deck[safeIndex];
 
   const handleGuess = (article: GermanArticle) => {
     if (!item || guess !== null) return;
+    focusNext();
     setGuess(article);
     const isCorrect = article === item.article;
     setScore((prev) => ({
@@ -83,6 +87,7 @@ const GermanGenderLabContent: React.FC = () => {
   };
 
   const handleNext = () => {
+    focusNext();
     setGuess(null);
     setIndex((i) => (i + 1) % Math.max(1, deck.length));
   };
@@ -94,14 +99,14 @@ const GermanGenderLabContent: React.FC = () => {
     setScore({ correct: 0, total: 0 });
   };
 
-  if (deCompendium.error) {
+  if (deCompendium.error || (!deCompendium.loading && !item)) {
     return (
       <div role="alert" className="p-4 rounded-xl bg-[var(--bg-color)] border border-[var(--error-color)]/40 text-xs font-mono text-[var(--error-color)] flex flex-wrap items-center justify-between gap-3">
         <span>Could not load the German noun gender deck.</span>
         <button
           type="button"
           onClick={() => deCompendium.retry()}
-          className="px-3 py-1.5 rounded bg-[var(--main-color)] text-[var(--bg-color)] font-bold cursor-pointer hover:opacity-90 transition"
+          className="min-h-11 px-3 py-1.5 rounded bg-[var(--main-color)] text-[var(--bg-color)] font-bold cursor-pointer hover:opacity-90 transition"
         >
           retry
         </button>
@@ -133,7 +138,7 @@ const GermanGenderLabContent: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 font-mono text-xs">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
           <span className="px-2.5 py-1 rounded-lg bg-[var(--bg-color)] border border-[var(--sub-color)]/25 text-[var(--text-color)]">
             {score.correct}/{score.total} · streak {streak}
           </span>
@@ -141,7 +146,7 @@ const GermanGenderLabContent: React.FC = () => {
             type="button"
             aria-expanded={showCheatSheet}
             onClick={() => setShowCheatSheet((v) => !v)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--bg-color)] border border-[var(--sub-color)]/25 text-[var(--sub-color)] hover:text-[var(--text-color)] cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--bg-color)] border border-[var(--sub-color)]/25 text-[var(--sub-color)] hover:text-[var(--text-color)] cursor-pointer"
           >
             <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{showCheatSheet ? "Hide rules" : "Suffix rules"}</span>
@@ -150,7 +155,7 @@ const GermanGenderLabContent: React.FC = () => {
             type="button"
             onClick={handleReset}
             aria-label="Reset score"
-            className="p-1.5 rounded-lg bg-[var(--bg-color)] border border-[var(--sub-color)]/25 text-[var(--sub-color)] hover:text-[var(--text-color)] cursor-pointer"
+            className="grid size-11 place-items-center rounded-lg bg-[var(--bg-color)] border border-[var(--sub-color)]/25 text-[var(--sub-color)] hover:text-[var(--text-color)] cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
@@ -160,11 +165,11 @@ const GermanGenderLabContent: React.FC = () => {
       {/* Main Drill Card */}
       <div className="p-6 rounded-xl bg-[var(--bg-color)] border border-[var(--sub-color)]/25 space-y-5">
         <div className="flex items-start justify-between gap-3">
-          <div className="space-y-1">
+          <div className="min-w-0 space-y-1">
             <div className="text-[11px] font-mono uppercase tracking-wider text-[var(--sub-color)]">
               Card {safeIndex + 1} of {deck.length} · Spot the ending
             </div>
-            <div lang="de" className="text-3xl font-bold tracking-tight text-[var(--text-color)]">
+            <h3 ref={guess ? undefined : target} tabIndex={-1} lang="de" className="text-3xl font-bold tracking-tight break-words text-[var(--text-color)]">
               <span className="text-[var(--sub-color)] font-mono text-2xl mr-2">
                 {guess ? item.article : "___"}
               </span>
@@ -178,7 +183,7 @@ const GermanGenderLabContent: React.FC = () => {
               >
                 {suffixPart}
               </span>
-            </div>
+            </h3>
             <p className="text-sm text-[var(--sub-color)]">{item.english}</p>
           </div>
 
@@ -188,7 +193,7 @@ const GermanGenderLabContent: React.FC = () => {
               playTargetAudio(guess ? `${item.article} ${item.noun}` : item.noun, "de-DE")
             }
             aria-label="Listen to German noun"
-            className="p-2.5 rounded-lg bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/25 text-[var(--main-color)] hover:border-[var(--main-color)] transition cursor-pointer"
+            className="grid size-11 shrink-0 place-items-center rounded-lg bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/25 text-[var(--main-color)] hover:border-[var(--main-color)] transition cursor-pointer"
           >
             <Volume2 className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -218,10 +223,11 @@ const GermanGenderLabContent: React.FC = () => {
                 key={btn.article}
                 type="button"
                 disabled={guess !== null}
+                aria-pressed={selected}
                 onClick={() => handleGuess(btn.article)}
-                className={`py-3.5 px-3 rounded-xl border text-center font-mono text-sm transition cursor-pointer disabled:cursor-default ${stateStyle}`}
+                className={`min-h-11 py-3.5 px-3 rounded-xl border text-center font-mono text-sm transition cursor-pointer disabled:cursor-default ${stateStyle}`}
               >
-                <div className="text-base font-bold">{btn.article}</div>
+                <div lang="de" className="text-base font-bold">{btn.article}</div>
                 <div className="text-[11px] opacity-80 hidden sm:block">
                   {btn.label.split(" ")[1]}
                 </div>
@@ -246,23 +252,23 @@ const GermanGenderLabContent: React.FC = () => {
                 ) : (
                   <Sparkles className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                 )}
-                <span>
-                  {isCorrect ? "Spot on!" : `It's ${item.article} ${item.noun}`} · Rule:{" "}
+                <h3 ref={target} tabIndex={-1} aria-describedby="gender-rule">
+                  {isCorrect ? "Spot on!" : <>It&apos;s <span lang="de">{item.article} {item.noun}</span></>} · Rule:{" "}
                   <code className="font-mono text-[var(--main-color)]">
                     {item.rule.tileLabel ?? item.suffix}
                   </code>{" "}
                   ({item.rule.reliability})
-                </span>
+                </h3>
               </div>
               <button
                 type="button"
                 onClick={handleNext}
-                className="px-4 py-1.5 rounded-lg text-xs font-mono font-bold bg-[var(--main-color)] text-[var(--bg-color)] cursor-pointer"
+                className="min-h-11 px-4 py-1.5 rounded-lg text-xs font-mono font-bold bg-[var(--main-color)] text-[var(--bg-color)] cursor-pointer"
               >
                 Next noun
               </button>
             </div>
-            <p className="text-xs text-[var(--text-color)]/90 leading-relaxed">
+            <p id="gender-rule" className="text-xs text-[var(--text-color)]/90 leading-relaxed">
               {item.rule.explanation}
             </p>
           </div>

@@ -7,10 +7,12 @@ import { useCompendium, useLessonIndex } from "@/lib/content-client";
 import { getLanguageDefinition } from "@/data/languages";
 import { playTargetAudio } from "@/lib/audio";
 import { hashSeed } from "@/lib/prng";
-import { generateWeeklyMixedTest, getIsoWeekKey } from "@/lib/practice-quizzes";
+import { generateWeeklyMixedTest, getIsoWeekKey, type WeeklyQuestionKind } from "@/lib/practice-quizzes";
+import { usePracticeFocus } from "./use-practice-focus";
 
 interface AnswerRecord {
   questionId: string;
+  kind: WeeklyQuestionKind;
   wordId: string;
   prompt: string;
   chosen: string;
@@ -34,6 +36,7 @@ export const WeeklyMixedTest: React.FC = () => {
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [records, setRecords] = useState<AnswerRecord[]>([]);
   const [queuedMissed, setQueuedMissed] = useState(false);
+  const { target, focusNext } = usePracticeFocus();
 
   useEffect(() => {
     setSeedOffset(0);
@@ -54,6 +57,7 @@ export const WeeklyMixedTest: React.FC = () => {
   }, [compendium.data, lessonIndex.data, completedLessons, activeLanguageId, seedOffset]);
 
   const startFresh = () => {
+    focusNext();
     setSeedOffset((s) => s + 1);
     setCurrentIndex(0);
     setSelectedOption(null);
@@ -61,14 +65,18 @@ export const WeeklyMixedTest: React.FC = () => {
     setQueuedMissed(false);
   };
 
-  if (compendium.error || lessonIndex.error) {
+  const emptyQuiz = quiz?.questions.length === 0;
+  if (compendium.error || lessonIndex.error || emptyQuiz) {
     return (
       <div role="alert" className="p-4 rounded-xl bg-[var(--bg-color)] border border-[var(--error-color)]/40 text-xs font-mono text-[var(--error-color)] flex flex-wrap items-center justify-between gap-3">
         <span>Could not load quiz vocabulary for {language.name}.</span>
         <button
           type="button"
-          onClick={() => { compendium.retry(); lessonIndex.retry(); }}
-          className="px-3 py-1.5 rounded bg-[var(--main-color)] text-[var(--bg-color)] font-bold cursor-pointer hover:opacity-90 transition"
+          onClick={() => {
+            if (compendium.error || emptyQuiz) compendium.retry();
+            if (lessonIndex.error || emptyQuiz) lessonIndex.retry();
+          }}
+          className="min-h-11 px-3 py-1.5 rounded bg-[var(--main-color)] text-[var(--bg-color)] font-bold cursor-pointer hover:opacity-90 transition"
         >
           retry
         </button>
@@ -92,12 +100,14 @@ export const WeeklyMixedTest: React.FC = () => {
 
   const handleSelectOption = (option: string) => {
     if (!currentQuestion || selectedOption !== null) return;
+    focusNext();
     setSelectedOption(option);
     const isCorrect = option === currentQuestion.correctAnswer;
     setRecords((prev) => [
       ...prev,
       {
         questionId: currentQuestion.id,
+        kind: currentQuestion.kind,
         wordId: currentQuestion.wordId,
         prompt: currentQuestion.prompt,
         chosen: option,
@@ -108,6 +118,7 @@ export const WeeklyMixedTest: React.FC = () => {
   };
 
   const handleNext = () => {
+    focusNext();
     setSelectedOption(null);
     setCurrentIndex((i) => i + 1);
   };
@@ -148,7 +159,7 @@ export const WeeklyMixedTest: React.FC = () => {
         <button
           type="button"
           onClick={startFresh}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-[var(--bg-color)] border border-[var(--sub-color)]/25 text-[var(--sub-color)] hover:text-[var(--text-color)] transition cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-[var(--bg-color)] border border-[var(--sub-color)]/25 text-[var(--sub-color)] hover:text-[var(--text-color)] transition cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
           <span>New 10-question set</span>
@@ -160,7 +171,7 @@ export const WeeklyMixedTest: React.FC = () => {
           {/* Progress */}
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs font-mono text-[var(--sub-color)]">
-              <span>
+              <span id="quiz-position">
                 Question {currentIndex + 1} / {questions.length}
               </span>
               <span>
@@ -184,19 +195,26 @@ export const WeeklyMixedTest: React.FC = () => {
 
           {/* Prompt */}
           <div className="space-y-1.5">
-            <div className="text-xs font-mono text-[var(--sub-color)]">
+            <div id="quiz-instructions" className="text-xs font-mono text-[var(--sub-color)]">
               {currentQuestion.subPrompt}
             </div>
             <div className="flex items-center justify-between gap-3">
-              <p className="text-2xl font-bold text-[var(--text-color)]">
-                {currentQuestion.prompt}
-              </p>
+              <h3
+                ref={selectedOption === null ? target : undefined}
+                tabIndex={-1}
+                aria-describedby="quiz-position quiz-instructions"
+                className="min-w-0 break-words text-2xl font-bold text-[var(--text-color)]"
+              >
+                <span lang={currentQuestion.kind === "english-to-target" ? "en" : activeLanguageId}>
+                  {currentQuestion.prompt}
+                </span>
+              </h3>
               {canPlayAudio && audioText && (
                 <button
                   type="button"
                   onClick={() => playTargetAudio(audioText, language.ttsLocale)}
                   aria-label="Play pronunciation"
-                  className="p-2 rounded-lg bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/25 text-[var(--main-color)] hover:border-[var(--main-color)] transition cursor-pointer"
+                  className="grid size-11 shrink-0 place-items-center rounded-lg bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/25 text-[var(--main-color)] hover:border-[var(--main-color)] transition cursor-pointer"
                 >
                   <Volume2 className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -229,6 +247,7 @@ export const WeeklyMixedTest: React.FC = () => {
                 <button
                   key={opt}
                   type="button"
+                  lang={currentQuestion.kind === "target-to-english" ? "en" : activeLanguageId}
                   disabled={selectedOption !== null}
                   onClick={() => handleSelectOption(opt)}
                   className={`p-3.5 rounded-lg border text-left text-sm transition cursor-pointer disabled:cursor-default ${btnClass}`}
@@ -248,12 +267,15 @@ export const WeeklyMixedTest: React.FC = () => {
                 ) : (
                   <XCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" aria-hidden="true" />
                 )}
-                <span>{currentQuestion.explanation}</span>
+                <h3 ref={target} tabIndex={-1}>
+                  {selectedOption === currentQuestion.correctAnswer ? "Correct. " : "Not quite. "}
+                  {currentQuestion.explanation}
+                </h3>
               </div>
               <button
                 type="button"
                 onClick={handleNext}
-                className="px-4 py-2 rounded-lg text-xs font-mono font-bold bg-[var(--main-color)] text-[var(--bg-color)] cursor-pointer"
+                className="min-h-11 px-4 py-2 rounded-lg text-xs font-mono font-bold bg-[var(--main-color)] text-[var(--bg-color)] cursor-pointer"
               >
                 {currentIndex + 1 === questions.length ? "View results" : "Next question"}
               </button>
@@ -267,7 +289,7 @@ export const WeeklyMixedTest: React.FC = () => {
             <div className="flex items-center gap-2.5">
               <ClipboardCheck className="w-6 h-6 text-[var(--main-color)]" aria-hidden="true" />
               <div>
-                <h3 className="text-lg font-bold text-[var(--text-color)]">
+                <h3 ref={target} tabIndex={-1} className="text-lg font-bold text-[var(--text-color)]">
                   Quiz Complete: {correctCount} / {questions.length}
                 </h3>
                 <p className="text-xs text-[var(--sub-color)]">
@@ -280,7 +302,7 @@ export const WeeklyMixedTest: React.FC = () => {
             <button
               type="button"
               onClick={startFresh}
-              className="px-4 py-2 rounded-lg text-xs font-mono font-bold bg-[var(--main-color)] text-[var(--bg-color)] cursor-pointer"
+              className="min-h-11 px-4 py-2 rounded-lg text-xs font-mono font-bold bg-[var(--main-color)] text-[var(--bg-color)] cursor-pointer"
             >
               Take another quiz
             </button>
@@ -296,7 +318,7 @@ export const WeeklyMixedTest: React.FC = () => {
                   type="button"
                   disabled={queuedMissed}
                   onClick={handleQueueMissed}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-mono font-bold transition cursor-pointer ${
+                  className={`inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-mono font-bold transition cursor-pointer ${
                     queuedMissed
                       ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35"
                       : "bg-[var(--main-color)] text-[var(--bg-color)] hover:opacity-90"
@@ -318,19 +340,20 @@ export const WeeklyMixedTest: React.FC = () => {
                     className="p-3 bg-[var(--sub-alt-color)] flex flex-wrap items-center justify-between gap-2 text-xs"
                   >
                     <div>
-                      <span className="font-bold text-[var(--text-color)]">{rec.prompt}</span>
+                      <span lang={rec.kind === "english-to-target" ? "en" : activeLanguageId} className="font-bold text-[var(--text-color)]">{rec.prompt}</span>
                       <span className="text-[var(--sub-color)] mx-2">→</span>
-                      <span className="font-mono text-emerald-700 dark:text-emerald-300">
+                      <span lang={rec.kind === "target-to-english" ? "en" : activeLanguageId} className="font-mono text-emerald-700 dark:text-emerald-300">
                         {rec.correctAnswer}
                       </span>
                       <span className="text-[var(--sub-color)] ml-2">
-                        (you picked: {rec.chosen})
+                        (you picked: <span lang={rec.kind === "target-to-english" ? "en" : activeLanguageId}>{rec.chosen}</span>)
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => openWordDrawer(rec.wordId)}
-                      className="font-mono text-[var(--main-color)] underline underline-offset-2 cursor-pointer"
+                      aria-label={`Inspect word: ${rec.prompt}`}
+                      className="min-h-11 font-mono text-[var(--main-color)] underline underline-offset-2 cursor-pointer"
                     >
                       inspect word
                     </button>

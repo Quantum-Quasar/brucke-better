@@ -29,6 +29,27 @@ async function openPreferences(page: Page, languageName = "German") {
   return dialog;
 }
 
+test("keyboard steps announce their headings and start the selected placement", async ({ page }) => {
+  const dialog = await openIntroduction(page);
+  const heading = dialog.getByRole("heading", { level: 2 });
+  await expect(heading).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(dialog.getByRole("button", { name: "Go to step 2" })).toHaveAttribute("aria-current", "step");
+  await expect(heading).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(heading).toHaveText(/ready to begin/i);
+  await expect(heading).toBeFocused();
+  await dialog.getByText("Personalize your start (optional)").click();
+  const topic = dialog.getByLabel(/Preferred starting topic/);
+  await topic.selectOption("12");
+  await expect(dialog.getByRole("button", { name: "start topic 12" })).toBeVisible();
+  // ArrowRight from outside the local placement controls uses the guide shortcut,
+  // not the finish button's click handler.
+  await dialog.getByRole("button", { name: /skip/i }).press("ArrowRight");
+  await expect(page).toHaveURL(/\/\?lesson=12&lang=de$/);
+  await expect(page.getByRole("dialog", { name: "Lesson 12", exact: true })).toBeVisible();
+});
+
 test("the optional flow never prevents immediate skip", async ({ page }) => {
   const dialog = await openIntroduction(page);
   await dialog.getByRole("button", { name: /skip/i }).click();

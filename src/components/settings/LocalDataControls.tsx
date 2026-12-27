@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, CheckCircle2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Download } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 import { getLanguageDefinition } from "@/data/languages";
-import { downloadCourseForOffline, type OfflineCourseProgress } from "@/lib/offline";
+import { courseNeedsUpdate, downloadCourseForOffline, type OfflineCourseProgress } from "@/lib/offline";
 
 export function LocalDataControls() {
   const activeLanguageId = useAppStore((s) => s.activeLanguageId);
@@ -13,8 +13,27 @@ export function LocalDataControls() {
   const [canRequest, setCanRequest] = useState(false);
   const [requesting, setRequesting] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [downloadingLanguageId, setDownloadingLanguageId] = useState<string | null>(null);
   const [downloadProgress, setDownloadProgress] = useState<OfflineCourseProgress | null>(null);
-  const [downloadMessage, setDownloadMessage] = useState<string | null>(null);
+  const [downloadMessage, setDownloadMessage] = useState<{ text: string; isError: boolean } | null>(null);
+  const [needsUpdate, setNeedsUpdate] = useState(false);
+
+  useEffect(() => {
+    let current = true;
+    setNeedsUpdate(false);
+    setDownloadMessage(null);
+    void courseNeedsUpdate(activeLanguageId).then((stale) => {
+      if (current) setNeedsUpdate(stale);
+    }).catch(() => {
+      if (current) {
+        setDownloadMessage({
+          text: "Could not check saved course data. Check your browser’s storage permissions.",
+          isError: true,
+        });
+      }
+    });
+    return () => { current = false; };
+  }, [activeLanguageId]);
 
   useEffect(() => {
     let current = true;
@@ -44,23 +63,43 @@ export function LocalDataControls() {
   };
 
   const handleDownloadCourse = async () => {
+    const languageId = activeLanguageId;
     setDownloading(true);
+    setDownloadingLanguageId(languageId);
     setDownloadMessage(null);
     setDownloadProgress({ done: 0, total: 1, failed: 0 });
     try {
-      const result = await downloadCourseForOffline(activeLanguageId, (p) => setDownloadProgress(p));
+      const result = await downloadCourseForOffline(languageId, (p) => {
+        // Switching course mid-download must not paint the old course's progress here.
+        if (useAppStore.getState().activeLanguageId === languageId) setDownloadProgress(p);
+      });
+      if (useAppStore.getState().activeLanguageId !== languageId) return;
       if (result.failed === 0) {
-        setDownloadMessage(`Saved all ${result.total} ${language.name} course files for offline study.`);
+        setNeedsUpdate(false);
+        setDownloadMessage({
+          text: `Saved all ${result.total} ${language.name} course data files. Open lessons online before using them offline.`,
+          isError: false,
+        });
       } else {
-        setDownloadMessage(`Saved ${result.total - result.failed} of ${result.total} ${language.name} files (${result.failed} skipped).`);
+        setDownloadMessage({
+          text: `Saved ${result.total - result.failed} of ${result.total} ${language.name} files (${result.failed} skipped). Try again to finish.`,
+          isError: true,
+        });
       }
     } catch {
-      setDownloadMessage("Could not download course files right now. Check your connection and try again.");
+      if (useAppStore.getState().activeLanguageId === languageId) {
+        setDownloadMessage({
+          text: "Could not download course files right now. Check your connection and try again.",
+          isError: true,
+        });
+      }
     } finally {
       setDownloading(false);
+      setDownloadingLanguageId(null);
     }
   };
 
+  const downloadingThisLanguage = downloading && downloadingLanguageId === activeLanguageId;
   const pct = downloadProgress && downloadProgress.total > 0
     ? Math.round((downloadProgress.done / downloadProgress.total) * 100)
     : 0;
@@ -68,17 +107,24 @@ export function LocalDataControls() {
   return (
     <div className="space-y-3 rounded-lg border border-[var(--sub-color)]/25 bg-[var(--sub-alt-color)] p-4 text-xs font-mono text-[var(--sub-color)]">
       <h3 className="font-bold text-[var(--text-color)]">offline app & progress safety</h3>
-      <p>Install Brücke using your browser’s Install app or Add to Home Screen menu. You can also download all {language.name} course data (lessons, vocabulary, and the Atlas) for offline use. Open any lesson once while online so its interactive interface is cached too.</p>
+      <p>Install Brücke using your browser’s Install app or Add to Home Screen menu. This download saves {language.name} lesson data, vocabulary and the Atlas, not the interactive lesson interface. Open the lessons you need and start practice while online so your browser can cache them.</p>
 
+      {needsUpdate && <p role="status">Offline update required. Download the latest {language.name} course data before going offline.</p>}
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           disabled={downloading}
           onClick={() => void handleDownloadCourse()}
-          className="inline-flex items-center gap-1.5 rounded bg-[var(--main-color)] px-3 py-2 text-[var(--bg-color)] font-bold cursor-pointer disabled:opacity-60 hover:opacity-90 transition"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded bg-[var(--main-color)] px-3 py-2 text-[var(--bg-color)] font-bold cursor-pointer disabled:opacity-60 hover:opacity-90 transition"
         >
           <Download className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>{downloading ? `downloading ${language.name.toLowerCase()}… ${pct}%` : `download ${language.name.toLowerCase()} course for offline`}</span>
+          <span>
+            {downloadingThisLanguage
+              ? `downloading ${language.name.toLowerCase()}… ${pct}%`
+              : downloading
+              ? "downloading course data…"
+              : `download ${language.name.toLowerCase()} course data for offline use`}
+          </span>
         </button>
 
         {canRequest && (
@@ -86,16 +132,16 @@ export function LocalDataControls() {
             type="button"
             disabled={requesting}
             onClick={() => void requestProtection()}
-            className="rounded border border-[var(--main-color)]/40 px-3 py-2 text-[var(--main-color)] cursor-pointer disabled:opacity-50"
+            className="min-h-11 rounded border border-[var(--main-color)]/40 px-3 py-2 text-[var(--main-color)] cursor-pointer disabled:opacity-50"
           >
             {requesting ? "requesting protection…" : "protect storage from automatic eviction"}
           </button>
         )}
       </div>
 
-      {downloading && downloadProgress && (
+      {downloadingThisLanguage && downloadProgress && (
         <div className="space-y-1">
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--sub-color)]/20">
+          <div role="progressbar" aria-label={`Downloading ${language.name} course data`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--sub-color)]/20">
             <div className="h-full bg-[var(--main-color)] transition-all duration-150" style={{ width: `${pct}%` }} />
           </div>
           <p className="text-[11px]">Cached {downloadProgress.done} / {downloadProgress.total} files…</p>
@@ -103,9 +149,18 @@ export function LocalDataControls() {
       )}
 
       {downloadMessage && (
-        <p role="status" className="flex items-center gap-1.5 text-[var(--main-color)] font-medium">
-          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          <span>{downloadMessage}</span>
+        <p
+          role={downloadMessage.isError ? "alert" : "status"}
+          className={`flex items-center gap-1.5 font-medium ${
+            downloadMessage.isError ? "text-[var(--error-color)]" : "text-[var(--main-color)]"
+          }`}
+        >
+          {downloadMessage.isError ? (
+            <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          ) : (
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          )}
+          <span>{downloadMessage.text}</span>
         </p>
       )}
 

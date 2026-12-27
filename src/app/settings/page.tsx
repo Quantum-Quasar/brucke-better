@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Volume2, EyeOff, Sliders, Keyboard, Palette, ShieldAlert, Search, Zap, Download, Languages } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 import { SettingItem } from "@/components/settings/SettingItem";
+import { hasBlockingKeyboardDialog } from "@/components/common/ModalDialog";
+import { searchSettings } from "@/components/settings/settings-search";
 import { SegButton } from "@/components/settings/SegButton";
 import { BehaviorSettings } from "@/components/settings/BehaviorSettings";
 import { InputSettings } from "@/components/settings/InputSettings";
@@ -24,45 +26,6 @@ const SECTIONS = [
   { id: "backup", label: "backup & json", icon: Download },
   { id: "danger_zone", label: "danger zone", icon: ShieldAlert },
 ] as const;
-
-/** Union of every setting's search terms, per section. A section with no
- *  matching setting is hidden entirely while filtering instead of leaving a
- *  bare heading and unrelated banners behind. */
-const SECTION_TERMS: Record<string, string[]> = {
-  language: [
-    "language", "german", "spanish", "french", "dutch", "switch language", "learning language",
-    "bridge", "german speaker", "german-to-dutch", "cognate", "false friends",
-  ],
-  behavior: [
-    "quick restart", "esc", "restart", "behavior", "lazy mode", "umlaut", "accent", "tolerance",
-    "ae", "oe", "ue", "ss", "capitalization", "noun", "lowercase", "posture", "cues",
-    "pause", "whisper", "reminders",
-  ],
-  input: [
-    "stop on error", "error", "letter", "input", "confidence mode", "backspace", "strict",
-    "character bar", "special character bar", "char bar", "umlaut buttons", "accent",
-  ],
-  sound: [
-    "sound volume", "volume", "loudness", "mute", "sound", "play sound on click", "switch",
-    "mechanical", "cherry", "typewriter", "play sound on error", "error sound", "damage",
-    "voice", "tts", "speech", "microphone", "mic", "speaking", "pronunciation",
-    "rate", "speed", "slow", "normal", "faster", "preview",
-  ],
-  theme: [
-    "color scheme", "theme", "colors", "alduin", "font family", "typeface", "fonts",
-    "typography",
-  ],
-  hide_elements: [
-    "key tips", "hotkey badges", "shortcuts", "hide", "caps lock warning", "caps lock",
-    "mastery counter", "progress counter", "badge", "nav", "contrast", "readability",
-    "muted text", "accessibility", "larger text", "font size", "reduced text",
-  ],
-  danger_zone: [
-    "backup", "export", "import", "restore", "json", "progress", "reset settings", "default",
-    "restore defaults", "reset progress", "clear data", "delete progress",
-    "download", "offline", "install", "persistent", "storage", "eviction", "protection",
-  ],
-};
 
 export default function SettingsPage() {
   const [mounted, setMounted] = useState(false);
@@ -89,9 +52,10 @@ export default function SettingsPage() {
   // Keyboard shortcut to focus search with "/"
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      const activeTag = (document.activeElement as HTMLElement)?.tagName;
-      if (["INPUT", "TEXTAREA", "SELECT"].includes(activeTag)) return;
-      if (e.key === "/" && document.activeElement !== searchInputRef.current) {
+      if (hasBlockingKeyboardDialog() || e.altKey || e.ctrlKey || e.metaKey) return;
+      const activeElement = document.activeElement as HTMLElement | null;
+      if (activeElement?.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(activeElement?.tagName ?? "")) return;
+      if (e.key === "/" && activeElement !== searchInputRef.current) {
         e.preventDefault();
         searchInputRef.current?.focus();
       }
@@ -111,18 +75,8 @@ export default function SettingsPage() {
     );
   }
 
-  const normalizedQuery = searchQuery.trim().toLowerCase();
-
-  const matches = (keywords: string[]) => {
-    if (!normalizedQuery) return true;
-    return keywords.some((k) => k.toLowerCase().includes(normalizedQuery));
-  };
-
-  const sectionVisible = (id: string) => {
-    if (!normalizedQuery) return true;
-    return (SECTION_TERMS[id] ?? []).some((k) => k.toLowerCase().includes(normalizedQuery));
-  };
-
+  const search = searchSettings(searchQuery, activeLanguage.name);
+  const { matches, sectionVisible, normalizedQuery } = search;
   const anySectionVisible = SECTIONS.some((section) => sectionVisible(section.id));
 
   const scrollToSection = (id: string) => {
@@ -162,7 +116,7 @@ export default function SettingsPage() {
                   key={sec.id}
                   type="button"
                   onClick={() => scrollToSection(sec.id)}
-                  className="flex min-h-10 shrink-0 items-center gap-1 rounded px-3 py-1.5 text-[var(--sub-color)] transition hover:bg-[var(--sub-alt-color)] hover:text-[var(--text-color)] cursor-pointer"
+                  className="flex min-h-11 shrink-0 items-center gap-1 rounded px-3 py-1.5 text-[var(--sub-color)] transition hover:bg-[var(--sub-alt-color)] hover:text-[var(--text-color)] cursor-pointer"
                 >
                   <Icon className="w-3.5 h-3.5" />
                   <span>{sec.label}</span>
@@ -182,13 +136,16 @@ export default function SettingsPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Search settings"
               placeholder="type to search settings..."
-              className="min-h-11 w-full pl-10 pr-4 py-2.5 rounded-lg bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/20 text-xs font-mono text-[var(--text-color)] placeholder:text-[var(--sub-color)]/50 focus:outline-none focus:border-[var(--main-color)] transition"
+              className="min-h-11 w-full pl-10 pr-16 py-2.5 rounded-lg bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/20 text-xs font-mono text-[var(--text-color)] placeholder:text-[var(--sub-color)]/50 focus:outline-none focus:border-[var(--main-color)] transition"
             />
             {searchQuery && (
               <button
                 type="button"
-                onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono text-[var(--sub-color)] hover:text-[var(--text-color)] px-1.5 py-0.5 rounded cursor-pointer"
+                onClick={() => {
+                  setSearchQuery("");
+                  searchInputRef.current?.focus();
+                }}
+                className="absolute min-h-11 min-w-11 right-3 top-1/2 -translate-y-1/2 text-xs font-mono text-[var(--sub-color)] hover:text-[var(--text-color)] px-1.5 py-0.5 rounded cursor-pointer"
               >
                 clear
               </button>
@@ -197,7 +154,7 @@ export default function SettingsPage() {
         </div>
 
         {normalizedQuery && !anySectionVisible && (
-          <div className="p-6 rounded-lg bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/20 text-center space-y-1">
+          <div role="status" className="p-6 rounded-lg bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/20 text-center space-y-1">
             <p className="text-sm font-mono text-[var(--text-color)]">No settings match “{searchQuery}”.</p>
             <p className="text-xs font-mono text-[var(--sub-color)]">
               Try “sound”, “theme”, “lazy”, or clear the search.
@@ -218,7 +175,7 @@ export default function SettingsPage() {
             icon={Languages}
             title={`language you are learning (${activeLanguage.flag} ${activeLanguage.name})`}
             description="Switch the language you are learning. Each language keeps its own progress, SRS schedule, and introduction — switching never mixes them. Switching here stays on this page; use Guide to replay the intro."
-            matchesSearch={matches(["language", "german", "spanish", "french", "dutch", "switch language", "learning language"])}
+            matches={matches}
           >
             <div className="flex items-center gap-2 flex-wrap">
               {LANGUAGES.filter((l) => l.status === "available").map((lang) => (
@@ -241,7 +198,7 @@ export default function SettingsPage() {
                   title={lang.status === "available" ? lang.blurb : `${lang.name} — content coming soon`}
                 >
                   <span aria-hidden>{lang.flag}</span>
-                  <span>{lang.nativeName}</span>
+                  <span lang={lang.id}>{lang.nativeName}</span>
                   <span aria-hidden="true" className={lang.id === activeLanguageId ? "visible" : "invisible"}>✓</span>
                   {lang.status === "coming-soon" && (
                     <span className="text-[9px] uppercase tracking-wider opacity-70">soon</span>
@@ -260,7 +217,7 @@ export default function SettingsPage() {
                 ? "Show German cognate twins, articles (der/die/das), sound correspondences (ij↔ei, ui↔au, oe↔u), and false-friend warnings alongside Dutch words and lessons."
                 : "For learners who already know German: shows German cognate twins, articles, and false-friend warnings whenever you study Dutch."
             }
-            matchesSearch={matches(["german speaker bridge", "dutch", "german", "bridge", "cognate", "false friends", "language"])}
+            matches={matches}
           >
             <div className="flex items-center gap-1.5">
               {activeLanguageId !== "nl" && (
@@ -282,12 +239,12 @@ export default function SettingsPage() {
         </section>
         )}
 
-        <BehaviorSettings matches={matches} sectionVisible={sectionVisible} normalizedQuery={normalizedQuery} />
-        <InputSettings matches={matches} sectionVisible={sectionVisible} />
-        <SoundSettings matches={matches} sectionVisible={sectionVisible} normalizedQuery={normalizedQuery} />
-        <ThemeSettings matches={matches} sectionVisible={sectionVisible} />
-        <VisibilitySettings matches={matches} sectionVisible={sectionVisible} />
-        <DangerZoneSettings matches={matches} sectionVisible={sectionVisible} />
+        <BehaviorSettings {...search} />
+        <InputSettings {...search} />
+        <SoundSettings {...search} />
+        <ThemeSettings {...search} />
+        <VisibilitySettings {...search} />
+        <DangerZoneSettings {...search} />
       </div>
     </div>
   );

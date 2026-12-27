@@ -2,14 +2,15 @@
 
 import React from "react";
 import type { LucideIcon } from "lucide-react";
+import type { SettingId, SettingsSearch } from "./settings-search";
 
 export interface SettingItemProps {
-  id: string;
+  id: SettingId;
   icon: LucideIcon;
   title: string;
   description: React.ReactNode;
   children: React.ReactNode;
-  matchesSearch?: boolean;
+  matches: SettingsSearch["matches"];
 }
 
 export const SettingItem: React.FC<SettingItemProps> = ({
@@ -18,9 +19,9 @@ export const SettingItem: React.FC<SettingItemProps> = ({
   title,
   description,
   children,
-  matchesSearch = true,
+  matches,
 }) => {
-  if (!matchesSearch) return null;
+  if (!matches(id)) return null;
 
   return (
     <div
@@ -37,13 +38,18 @@ export const SettingItem: React.FC<SettingItemProps> = ({
               {title}
             </h3>
           </div>
-          <div className="text-[13px] text-[var(--sub-color)] leading-relaxed">
+          <div id={`setting-description-${id}`} className="text-[13px] text-[var(--sub-color)] leading-relaxed">
             {description}
           </div>
         </div>
 
         {/* Right column: Interactive Controls */}
-        <div role="group" aria-labelledby={`setting-title-${id}`} className="flex items-center justify-start md:justify-end flex-wrap gap-1.5 shrink-0">
+        <div
+          role="group"
+          aria-labelledby={`setting-title-${id}`}
+          aria-describedby={`setting-description-${id}`}
+          className="flex min-w-0 items-center justify-start md:justify-end flex-wrap gap-1.5"
+        >
           {children}
         </div>
       </div>

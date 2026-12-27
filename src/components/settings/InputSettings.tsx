@@ -6,11 +6,15 @@ import { Keyboard, ShieldAlert } from "lucide-react";
 import { getLanguageDefinition } from "@/data/languages";
 import type { StopOnError, ConfidenceMode, ShowCharBar } from "@/data/settings";
 import { SegButton } from "./SegButton";
+import type { SettingsSearch } from "./settings-search";
 
-export function InputSettings({ matches, sectionVisible }: {
-  matches: (keywords: string[]) => boolean;
-  sectionVisible: (id: string) => boolean;
-}) {
+const CHAR_BAR_LABELS: Record<ShowCharBar, string> = {
+  always: "always",
+  on_focus: "while typing",
+  off: "off",
+};
+
+export function InputSettings({ matches, sectionVisible }: SettingsSearch) {
   const settings = useAppStore((s) => s.settings);
   const updateSetting = useAppStore((s) => s.updateSetting);
   const activeLanguageId = useAppStore((s) => s.activeLanguageId);
@@ -30,7 +34,7 @@ export function InputSettings({ matches, sectionVisible }: {
             icon={ShieldAlert}
             title="stop on error"
             description="Halts typing in derivation inputs as soon as an incorrect character is typed."
-            matchesSearch={matches(["stop on error", "error", "letter", "input"])}
+            matches={matches}
           >
             {(["off", "letter"] as StopOnError[]).map((mode) => (
               <SegButton key={mode} selected={settings.stopOnError === mode} onClick={() => updateSetting("stopOnError", mode)}>
@@ -45,7 +49,7 @@ export function InputSettings({ matches, sectionVisible }: {
             icon={ShieldAlert}
             title="confidence mode"
             description="Disables the Backspace key during word derivation; forces you to commit to your cognate intuition."
-            matchesSearch={matches(["confidence mode", "backspace", "input", "strict"])}
+            matches={matches}
           >
             {(["off", "on"] as ConfidenceMode[]).map((mode) => (
               <SegButton key={mode} selected={settings.confidenceMode === mode} onClick={() => updateSetting("confidenceMode", mode)}>
@@ -60,14 +64,11 @@ export function InputSettings({ matches, sectionVisible }: {
             icon={Keyboard}
             title="special character bar"
             description={`Controls when the quick character bar for ${activeLanguage.name} (${specialChars}) is shown beneath typing inputs.`}
-            matchesSearch={matches([
-              "character bar", "special character bar", "char bar", "accents", "umlaut buttons",
-              "input", activeLanguage.name.toLowerCase(),
-            ])}
+            matches={matches}
           >
             {(["always", "on_focus", "off"] as ShowCharBar[]).map((mode) => (
               <SegButton key={mode} selected={settings.showCharBar === mode} onClick={() => updateSetting("showCharBar", mode)}>
-                {mode}
+                {CHAR_BAR_LABELS[mode]}
               </SegButton>
             ))}
           </SettingItem>

@@ -4,11 +4,9 @@ import { useAppStore } from "@/lib/store";
 import { SettingItem } from "./SettingItem";
 import { EyeOff, Keyboard, ShieldAlert, Eye } from "lucide-react";
 import { SegButton } from "./SegButton";
+import type { SettingsSearch } from "./settings-search";
 
-export function VisibilitySettings({ matches, sectionVisible }: {
-  matches: (keywords: string[]) => boolean;
-  sectionVisible: (id: string) => boolean;
-}) {
+export function VisibilitySettings({ matches, sectionVisible }: SettingsSearch) {
   const settings = useAppStore((s) => s.settings);
   const updateSetting = useAppStore((s) => s.updateSetting);
 
@@ -25,7 +23,7 @@ export function VisibilitySettings({ matches, sectionVisible }: {
             icon={Keyboard}
             title="show key tips"
             description="Display numeric hotkey pills ([1], [2], [Enter]) on choice buttons and exercise tiles."
-            matchesSearch={matches(["key tips", "hotkey badges", "shortcuts", "hide"])}
+            matches={matches}
           >
             {[true, false].map((val) => (
               <SegButton key={String(val)} selected={settings.showKeyTips === val} onClick={() => updateSetting("showKeyTips", val)}>
@@ -40,7 +38,7 @@ export function VisibilitySettings({ matches, sectionVisible }: {
             icon={ShieldAlert}
             title="caps lock warning"
             description="Display an alert indicator when Caps Lock is toggled during typing exercises."
-            matchesSearch={matches(["caps lock warning", "caps lock", "hide"])}
+            matches={matches}
           >
             {[true, false].map((val) => (
               <SegButton key={String(val)} selected={settings.capsLockWarning === val} onClick={() => updateSetting("capsLockWarning", val)}>
@@ -55,7 +53,7 @@ export function VisibilitySettings({ matches, sectionVisible }: {
             icon={Eye}
             title="progress counter in nav"
             description="Show or hide the words-seen progress badge in the top navigation bar. Words become mastered only after repeated successful reviews."
-            matchesSearch={matches(["mastery counter", "progress counter", "progress", "badge", "nav", "hide"])}
+            matches={matches}
           >
             {[true, false].map((val) => (
               <SegButton key={String(val)} selected={settings.showMasteryCounter === val} onClick={() => updateSetting("showMasteryCounter", val)}>
@@ -70,7 +68,7 @@ export function VisibilitySettings({ matches, sectionVisible }: {
             icon={Eye}
             title="increase contrast"
             description="Strengthen muted text and error colors for easier reading. Your selected theme stays unchanged."
-            matchesSearch={matches(["contrast", "readability", "muted text", "accessibility", "hide"])}
+            matches={matches}
           >
             {[true, false].map((val) => (
               <SegButton key={String(val)} selected={settings.increasedContrast === val} onClick={() => updateSetting("increasedContrast", val)}>
@@ -85,7 +83,7 @@ export function VisibilitySettings({ matches, sectionVisible }: {
             icon={Eye}
             title="larger text"
             description="Scale up reading and exercise typography for more comfortable reading on phones and desktops."
-            matchesSearch={matches(["larger text", "font size", "text size", "zoom", "readability", "accessibility"])}
+            matches={matches}
           >
             {[true, false].map((val) => (
               <SegButton key={String(val)} selected={settings.largerText === val} onClick={() => updateSetting("largerText", val)}>
@@ -100,7 +98,7 @@ export function VisibilitySettings({ matches, sectionVisible }: {
             icon={EyeOff}
             title="reduced text mode"
             description="Hide optional background footnotes and side notes during lessons so you only see the essentials."
-            matchesSearch={matches(["reduced text", "less text", "compact", "minimal", "hide", "accessibility"])}
+            matches={matches}
           >
             {[true, false].map((val) => (
               <SegButton key={String(val)} selected={settings.reducedText === val} onClick={() => updateSetting("reducedText", val)}>

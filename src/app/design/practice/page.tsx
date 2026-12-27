@@ -53,10 +53,11 @@ export default function DesignPracticePage() {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                aria-controls="design-practice-tabpanel"
+                aria-controls={`design-practice-tabpanel-${tab.id}`}
                 tabIndex={active ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
                 onKeyDown={(e) => {
+                  if (e.altKey || e.ctrlKey || e.metaKey) return;
                   if (
                     e.key === "ArrowRight" ||
                     e.key === "ArrowLeft" ||
@@ -95,17 +96,26 @@ export default function DesignPracticePage() {
           })}
         </div>
 
-        <section
-          id="design-practice-tabpanel"
-          role="tabpanel"
-          aria-labelledby={`design-practice-tab-${activeTab}`}
-          className="design-card p-5 sm:p-6"
-        >
-          {activeTab === "shadowing" && <ShadowingLab />}
-          {activeTab === "dialogues" && <DialoguePractice />}
-          {activeTab === "weekly" && <WeeklyMixedTest />}
-          {activeTab === "gender" && <GenderGuessLab />}
-        </section>
+        {PRACTICE_TABS.map(({ id }) => (
+          <section
+            key={id}
+            id={`design-practice-tabpanel-${id}`}
+            role="tabpanel"
+            hidden={activeTab !== id}
+            tabIndex={activeTab === id ? 0 : -1}
+            aria-labelledby={`design-practice-tab-${id}`}
+            className="design-card p-5 sm:p-6"
+          >
+            {activeTab === id && (
+              <>
+                {id === "shadowing" && <ShadowingLab />}
+                {id === "dialogues" && <DialoguePractice />}
+                {id === "weekly" && <WeeklyMixedTest />}
+                {id === "gender" && <GenderGuessLab />}
+              </>
+            )}
+          </section>
+        ))}
       </div>
     </DesignFrame>
   );

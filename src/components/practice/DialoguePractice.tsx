@@ -6,6 +6,7 @@ import { useAppStore } from "@/lib/store";
 import { getLanguageDefinition } from "@/data/languages";
 import { playTargetAudio } from "@/lib/audio";
 import { recordMistake } from "@/lib/mistake-notebook";
+import { usePracticeFocus } from "./use-practice-focus";
 import {
   evaluateDialogueTypedTurn,
   getShuffledDialogueOptions,
@@ -33,6 +34,7 @@ export const DialoguePractice: React.FC = () => {
   const [typedReply, setTypedReply] = useState("");
   const [nudge, setNudge] = useState<string | null>(null);
   const [history, setHistory] = useState<CompletedMessage[]>([]);
+  const { target, focusNext } = usePracticeFocus();
 
   const scenario = useMemo(
     () =>
@@ -104,6 +106,7 @@ export const DialoguePractice: React.FC = () => {
         feedback,
       },
     ];
+    focusNext();
     setHistory(updatedHistory);
     setTurnIndex(visibleState.nextIndex + 1);
     setTypedReply("");
@@ -163,8 +166,9 @@ export const DialoguePractice: React.FC = () => {
         <div className="inline-flex rounded-lg bg-[var(--bg-color)] border border-[var(--sub-color)]/25 p-0.5 font-mono text-xs">
           <button
             type="button"
+            aria-pressed={inputMode === "pick"}
             onClick={() => setInputMode("pick")}
-            className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
+            className={`min-h-11 px-2.5 py-1 rounded-md transition cursor-pointer ${
               inputMode === "pick"
                 ? "bg-[var(--main-color)] text-[var(--bg-color)] font-bold"
                 : "text-[var(--sub-color)] hover:text-[var(--text-color)]"
@@ -174,8 +178,9 @@ export const DialoguePractice: React.FC = () => {
           </button>
           <button
             type="button"
+            aria-pressed={inputMode === "type"}
             onClick={() => setInputMode("type")}
-            className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
+            className={`min-h-11 px-2.5 py-1 rounded-md transition cursor-pointer ${
               inputMode === "type"
                 ? "bg-[var(--main-color)] text-[var(--bg-color)] font-bold"
                 : "text-[var(--sub-color)] hover:text-[var(--text-color)]"
@@ -192,6 +197,7 @@ export const DialoguePractice: React.FC = () => {
           <button
             key={dlg.id}
             type="button"
+            aria-pressed={dlg.id === scenario.id}
             onClick={() => resetScenario(dlg.id)}
             className={`p-2.5 rounded-lg border text-left transition cursor-pointer ${
               dlg.id === scenario.id
@@ -224,14 +230,14 @@ export const DialoguePractice: React.FC = () => {
           <button
             type="button"
             onClick={() => resetScenario(scenario.id)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono text-[var(--sub-color)] hover:text-[var(--text-color)] border border-[var(--sub-color)]/25 cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono text-[var(--sub-color)] hover:text-[var(--text-color)] border border-[var(--sub-color)]/25 cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             <span>restart</span>
           </button>
         </div>
 
-        <div className="space-y-3">
+        <div role="log" aria-label="Conversation" className="space-y-3">
           {visibleState.messages.map((msg) => {
             const isLearner = msg.speaker === "learner";
             return (
@@ -253,8 +259,8 @@ export const DialoguePractice: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => playTargetAudio(msg.text, "de-DE")}
-                      aria-label={`Listen to ${msg.speakerName}`}
-                      className="text-[var(--sub-color)] hover:text-[var(--main-color)] transition cursor-pointer"
+                      aria-label={`Listen to ${msg.speakerName}: ${msg.text}`}
+                      className="grid size-11 shrink-0 place-items-center text-[var(--sub-color)] hover:text-[var(--main-color)] transition cursor-pointer"
                     >
                       <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
@@ -275,12 +281,12 @@ export const DialoguePractice: React.FC = () => {
         {/* Learner Turn Prompt */}
         {visibleState.activeTurn && (
           <div className="pt-3 border-t border-[var(--sub-color)]/15 space-y-3">
-            <div className="text-xs font-mono text-[var(--main-color)]">
+            <h3 id="dialogue-prompt" ref={target} tabIndex={-1} className="text-xs font-mono text-[var(--main-color)]">
               Your turn: {visibleState.activeTurn.prompt}
-            </div>
+            </h3>
 
             {nudge && (
-              <p className="text-xs font-mono text-amber-800 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
+              <p role="alert" className="text-xs font-mono text-amber-800 dark:text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2">
                 {nudge}
               </p>
             )}
@@ -306,15 +312,18 @@ export const DialoguePractice: React.FC = () => {
                 <div className="flex gap-2">
                   <input
                     type="text"
+                    lang="de"
+                    aria-label="Your German reply"
+                    aria-describedby="dialogue-prompt"
                     value={typedReply}
                     onChange={(e) => setTypedReply(e.target.value)}
                     placeholder="Type your German reply…"
-                    className="flex-1 rounded-lg bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/30 px-3 py-2 text-sm text-[var(--text-color)] focus:outline-none focus:border-[var(--main-color)]"
+                    className="min-h-11 min-w-0 flex-1 rounded-lg bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/30 px-3 py-2 text-sm text-[var(--text-color)] focus:outline-none focus:border-[var(--main-color)]"
                   />
                   <button
                     type="submit"
                     disabled={!typedReply.trim()}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-mono font-bold bg-[var(--main-color)] text-[var(--bg-color)] disabled:opacity-40 cursor-pointer"
+                    className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-mono font-bold bg-[var(--main-color)] text-[var(--bg-color)] disabled:opacity-40 cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Send</span>
@@ -330,16 +339,17 @@ export const DialoguePractice: React.FC = () => {
           <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/35 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-sm font-medium text-[var(--text-color)]">
               <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
-              <span>Dialogue complete! You handled {scenario.title} cleanly.</span>
+              <h3 ref={target} tabIndex={-1}>Dialogue complete! You handled {scenario.title} cleanly.</h3>
             </div>
             <button
               type="button"
               onClick={() => {
                 const currentIdx = SITUATIONAL_DIALOGUES.findIndex((d) => d.id === scenario.id);
                 const next = SITUATIONAL_DIALOGUES[(currentIdx + 1) % SITUATIONAL_DIALOGUES.length];
+                focusNext();
                 resetScenario(next.id);
               }}
-              className="px-3.5 py-2 rounded-lg text-xs font-mono font-bold bg-[var(--main-color)] text-[var(--bg-color)] cursor-pointer"
+              className="min-h-11 px-3.5 py-2 rounded-lg text-xs font-mono font-bold bg-[var(--main-color)] text-[var(--bg-color)] cursor-pointer"
             >
               Next dialogue
             </button>

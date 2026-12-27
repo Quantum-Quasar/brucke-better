@@ -73,6 +73,19 @@ test("missing voice guidance is keyboard accessible and only shown once per lang
   await expect(page.getByRole("dialog", { name: "Your French lesson voice" })).toBeVisible();
 });
 
+test("shadowing gives feedback without storing microphone transcripts in mistakes", async ({ page }) => {
+  await installSpeechFixture(page, ["de-DE"]);
+  await seedReturningLearner(page);
+  await page.goto("/practice");
+  await page.getByRole("button", { name: "Speak & shadow" }).click();
+  const transcript = "private unrelated words";
+  await page.evaluate((detail) => window.dispatchEvent(new CustomEvent("fixture:recognition", { detail })), transcript);
+  await expect(page.getByRole("tabpanel").getByRole("status")).toContainText(transcript);
+  const notebook = await page.evaluate(() => localStorage.getItem("brucke.mistakeNotebook.v1"));
+  expect(notebook).toContain("Shadowing:");
+  expect(notebook).not.toContain(transcript);
+});
+
 test("microphone gesture gives optional transcript feedback without submitting the written reply", async ({ page }) => {
   await installSpeechFixture(page, ["de-DE"]);
   await seedReturningLearner(page, {

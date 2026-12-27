@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useAppStore } from "@/lib/store";
 import { SettingItem } from "./SettingItem";
+import type { SettingsSearch } from "./settings-search";
 import { Keyboard, Mic, ShieldAlert, Volume2, VolumeX, Play } from "lucide-react";
 import { VoiceStatusBanner } from "@/components/common/VoiceStatusBanner";
 import { SOUND_CLICK_OPTIONS, SOUND_ERROR_OPTIONS, soundEngine } from "@/lib/sound";
@@ -18,11 +19,7 @@ const PRONUNCIATION_PREVIEWS: Record<string, string> = {
   nl: "Hallo, ik leer Nederlands.",
 };
 
-export function SoundSettings({ matches, sectionVisible, normalizedQuery }: {
-  matches: (keywords: string[]) => boolean;
-  sectionVisible: (id: string) => boolean;
-  normalizedQuery: string;
-}) {
+export function SoundSettings({ matches, sectionVisible, normalizedQuery }: SettingsSearch) {
   const settings = useAppStore((s) => s.settings);
   const updateSetting = useAppStore((s) => s.updateSetting);
   const activeLanguageId = useAppStore((s) => s.activeLanguageId);
@@ -36,6 +33,8 @@ export function SoundSettings({ matches, sectionVisible, normalizedQuery }: {
   const [previewFailureLocale, setPreviewFailureLocale] = useState<string | null>(null);
 
   useEffect(() => {
+    // A failure was for the previous language/voice; clear it when either changes.
+    setPreviewFailureLocale(null);
     const refresh = () => setVoiceSnapshot({
       locale: language.ttsLocale,
       voices: getLanguageVoices(language.ttsLocale),
@@ -58,10 +57,10 @@ export function SoundSettings({ matches, sectionVisible, normalizedQuery }: {
     setPreviewFailureLocale(null);
   };
   const handlePreviewClick = (clickId: string) => {
-    void soundEngine.playClick(clickId, settings.soundVolume || 0.5);
+    void soundEngine.playClick(clickId, settings.soundVolume);
   };
   const handlePreviewError = (errorId: string) => {
-    void soundEngine.playError(errorId, settings.soundVolume || 0.5);
+    void soundEngine.playError(errorId, settings.soundVolume);
   };
 
   return (
@@ -84,7 +83,7 @@ export function SoundSettings({ matches, sectionVisible, normalizedQuery }: {
                 <p className="mt-1">Uses browser/system speech, not a Brücke cloud voice service. Voice quality and offline availability depend on your browser, its provider and installed voices.</p>
               </>
             }
-            matchesSearch={matches(["voice", "tts", "speech", "pronunciation", "sound", "rate", "speed", "slow", "normal", "faster", "preview"])}
+            matches={matches}
           >
             <div className="space-y-3 w-full md:w-72">
               <label className="block space-y-1 text-xs text-[var(--sub-color)]" htmlFor="pronunciation-voice">
@@ -95,7 +94,7 @@ export function SoundSettings({ matches, sectionVisible, normalizedQuery }: {
                   value={pronunciation.voiceURI ?? ""}
                   disabled={!currentVoices?.status.supported}
                   onChange={(event) => updatePronunciation({ voiceURI: event.target.value || null })}
-                  className="block w-full px-3 py-1.5 rounded text-xs bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/30 text-[var(--text-color)] focus:outline-none focus:border-[var(--main-color)] disabled:opacity-50"
+                  className="block w-full min-h-11 px-3 py-1.5 rounded text-xs bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/30 text-[var(--text-color)] focus:outline-none focus:border-[var(--main-color)] disabled:opacity-50"
                 >
                   <option value="">Automatic (exact locale, then regional)</option>
                   {savedVoiceMissing && (
@@ -117,7 +116,7 @@ export function SoundSettings({ matches, sectionVisible, normalizedQuery }: {
                   aria-label={`${language.name} pronunciation speed`}
                   value={pronunciation.rate}
                   onChange={(event) => updatePronunciation({ rate: event.target.value as PronunciationRate })}
-                  className="block w-full px-3 py-1.5 rounded text-xs bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/30 text-[var(--text-color)] focus:outline-none focus:border-[var(--main-color)]"
+                  className="block w-full min-h-11 px-3 py-1.5 rounded text-xs bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/30 text-[var(--text-color)] focus:outline-none focus:border-[var(--main-color)]"
                 >
                   <option value="slow">Slow</option>
                   <option value="normal">Normal</option>
@@ -133,7 +132,7 @@ export function SoundSettings({ matches, sectionVisible, normalizedQuery }: {
                 disabled={!currentVoices?.status.supported}
                 aria-label={`Preview ${language.name} pronunciation`}
                 onClick={() => setPreviewFailureLocale(playTargetAudio(PRONUNCIATION_PREVIEWS[activeLanguageId] ?? language.nativeName, language.ttsLocale) ? null : language.ttsLocale)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono bg-[var(--sub-alt-color)] text-[var(--main-color)] hover:bg-[var(--main-color)] hover:text-[var(--bg-color)] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono bg-[var(--sub-alt-color)] text-[var(--main-color)] hover:bg-[var(--main-color)] hover:text-[var(--bg-color)] transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Play className="w-3 h-3" />
                 <span>preview pronunciation</span>
@@ -147,9 +146,9 @@ export function SoundSettings({ matches, sectionVisible, normalizedQuery }: {
             icon={Mic}
             title="optional microphone practice"
             description="Show a speaking practice button on conversation replies. Starting it requests microphone permission; your browser's speech provider may process audio online. Never required for completion."
-            matchesSearch={matches(["microphone", "mic", "speaking", "pronunciation", "speech", "sound"])}
+            matches={matches}
           >
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex min-h-11 items-center gap-2 text-sm">
               <input
                 type="checkbox"
                 checked={settings.microphonePractice}
@@ -167,7 +166,7 @@ export function SoundSettings({ matches, sectionVisible, normalizedQuery }: {
             icon={Volume2}
             title="sound volume"
             description="Adjust the master volume of all typing keypresses and audio feedback cues."
-            matchesSearch={matches(["sound volume", "volume", "loudness", "mute", "sound"])}
+            matches={matches}
           >
             <div className="flex items-center gap-3 w-full md:w-64">
               {settings.soundVolume === 0 ? (
@@ -177,12 +176,14 @@ export function SoundSettings({ matches, sectionVisible, normalizedQuery }: {
               )}
               <input
                 type="range"
+                aria-labelledby="setting-title-sound-volume"
+                aria-valuetext={`${Math.round(settings.soundVolume * 100)}%`}
                 min="0"
                 max="1"
                 step="0.05"
                 value={settings.soundVolume}
                 onChange={(e) => updateSetting("soundVolume", parseFloat(e.target.value))}
-                className="w-full accent-[var(--main-color)] cursor-pointer"
+                className="min-h-11 w-full accent-[var(--main-color)] cursor-pointer"
               />
               <span className="font-mono text-xs text-[var(--sub-color)] w-10 text-right">
                 {Math.round(settings.soundVolume * 100)}%
@@ -196,17 +197,18 @@ export function SoundSettings({ matches, sectionVisible, normalizedQuery }: {
             icon={Keyboard}
             title="play sound on click"
             description="Authentic mechanical keyboard switch audio packs with subtle acoustic variation per keystroke."
-            matchesSearch={matches(["play sound on click", "switch", "mechanical", "cherry", "typewriter", "sound"])}
+            matches={matches}
           >
             <div className="flex items-center gap-2 flex-wrap">
               <select
+                aria-labelledby="setting-title-play-sound-click"
                 value={settings.playSoundOnClick}
                 onChange={(e) => {
                   const val = e.target.value;
                   updateSetting("playSoundOnClick", val);
                   if (val !== "off") handlePreviewClick(val);
                 }}
-                className="px-3 py-1.5 rounded text-xs font-mono bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/30 text-[var(--text-color)] focus:outline-none focus:border-[var(--main-color)] cursor-pointer"
+                className="min-h-11 max-w-full px-3 py-1.5 rounded text-xs font-mono bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/30 text-[var(--text-color)] focus:outline-none focus:border-[var(--main-color)] cursor-pointer"
               >
                 {SOUND_CLICK_OPTIONS.map((opt) => (
                   <option key={opt.id} value={opt.id}>
@@ -219,7 +221,7 @@ export function SoundSettings({ matches, sectionVisible, normalizedQuery }: {
                 <button
                   type="button"
                   onClick={() => handlePreviewClick(settings.playSoundOnClick)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono bg-[var(--sub-alt-color)] text-[var(--main-color)] hover:bg-[var(--main-color)] hover:text-[var(--bg-color)] transition cursor-pointer"
+                  className="flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded text-xs font-mono bg-[var(--sub-alt-color)] text-[var(--main-color)] hover:bg-[var(--main-color)] hover:text-[var(--bg-color)] transition cursor-pointer"
                   title="Test click sound"
                 >
                   <Play className="w-3 h-3" />
@@ -235,7 +237,7 @@ export function SoundSettings({ matches, sectionVisible, normalizedQuery }: {
             icon={ShieldAlert}
             title="play sound on error"
             description="Plays an acoustic notification tone when a mistake or incorrect answer is submitted."
-            matchesSearch={matches(["play sound on error", "error sound", "damage", "sound"])}
+            matches={matches}
           >
             <div className="flex items-center gap-2 flex-wrap">
               {SOUND_ERROR_OPTIONS.map((opt) => (
@@ -255,7 +257,8 @@ export function SoundSettings({ matches, sectionVisible, normalizedQuery }: {
                 <button
                   type="button"
                   onClick={() => handlePreviewError(settings.playSoundOnError)}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded text-xs font-mono bg-[var(--sub-alt-color)] text-[var(--error-color)] hover:bg-[var(--error-color)] hover:text-[var(--bg-color)] transition cursor-pointer"
+                  className="flex min-h-11 items-center gap-1 px-2.5 py-1.5 rounded text-xs font-mono bg-[var(--sub-alt-color)] text-[var(--error-color)] hover:bg-[var(--error-color)] hover:text-[var(--bg-color)] transition cursor-pointer"
+                  aria-label="Test error sound"
                   title="Test error sound"
                 >
                   <Play className="w-3 h-3" />

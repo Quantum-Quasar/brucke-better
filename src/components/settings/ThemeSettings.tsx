@@ -2,14 +2,12 @@
 
 import { useAppStore } from "@/lib/store";
 import { SettingItem } from "./SettingItem";
+import type { SettingsSearch } from "./settings-search";
 import { Palette, Type } from "lucide-react";
 import { THEME_COUNT } from "@/lib/theme-runtime";
 import { FONT_LIST } from "@/data/fonts";
 
-export function ThemeSettings({ matches, sectionVisible }: {
-  matches: (keywords: string[]) => boolean;
-  sectionVisible: (id: string) => boolean;
-}) {
+export function ThemeSettings({ matches, sectionVisible }: SettingsSearch) {
   const theme = useAppStore((s) => s.theme);
   const font = useAppStore((s) => s.font);
   const openThemeSelector = useAppStore((s) => s.openThemeSelector);
@@ -28,12 +26,12 @@ export function ThemeSettings({ matches, sectionVisible }: {
             icon={Palette}
             title="color scheme"
             description={`Currently active theme: ${theme}. Choose from ${THEME_COUNT} Monkeytype color schemes.`}
-            matchesSearch={matches(["color scheme", "theme", "colors", "alduin"])}
+            matches={matches}
           >
             <button
               type="button"
               onClick={openThemeSelector}
-              className="flex items-center gap-2 px-3 py-1.5 rounded text-xs font-mono bg-[var(--sub-alt-color)] hover:border-[var(--main-color)] border border-[var(--sub-color)]/20 text-[var(--main-color)] transition cursor-pointer"
+              className="flex min-h-11 items-center gap-2 px-3 py-1.5 rounded text-xs font-mono bg-[var(--sub-alt-color)] hover:border-[var(--main-color)] border border-[var(--sub-color)]/20 text-[var(--main-color)] transition cursor-pointer"
             >
               <span>{theme}</span>
               <span className="text-[10px] text-[var(--sub-color)]">browse {THEME_COUNT} themes</span>
@@ -46,12 +44,12 @@ export function ThemeSettings({ matches, sectionVisible }: {
             icon={Type}
             title="font family"
             description={`Currently active font: ${font}. Select from ${FONT_LIST.length} Monkeytype monospace, sans-serif, and display webfonts.`}
-            matchesSearch={matches(["font family", "typeface", "fonts", "typography"])}
+            matches={matches}
           >
             <button
               type="button"
               onClick={openFontSelector}
-              className="flex items-center gap-2 px-3 py-1.5 rounded text-xs font-mono bg-[var(--sub-alt-color)] hover:border-[var(--main-color)] border border-[var(--sub-color)]/20 text-[var(--main-color)] transition cursor-pointer"
+              className="flex min-h-11 items-center gap-2 px-3 py-1.5 rounded text-xs font-mono bg-[var(--sub-alt-color)] hover:border-[var(--main-color)] border border-[var(--sub-color)]/20 text-[var(--main-color)] transition cursor-pointer"
             >
               <span>{font}</span>
               <span className="text-[10px] text-[var(--sub-color)]">browse {FONT_LIST.length} fonts</span>

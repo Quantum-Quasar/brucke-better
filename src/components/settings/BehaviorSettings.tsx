@@ -7,12 +7,9 @@ import { RotateCcw, Type, Zap } from "lucide-react";
 import { getLanguageDefinition } from "@/data/languages";
 import type { QuickRestart } from "@/data/settings";
 import { SegButton } from "./SegButton";
+import type { SettingsSearch } from "./settings-search";
 
-export function BehaviorSettings({ matches, sectionVisible, normalizedQuery = "" }: {
-  matches: (keywords: string[]) => boolean;
-  sectionVisible: (id: string) => boolean;
-  normalizedQuery?: string;
-}) {
+export function BehaviorSettings({ matches, sectionVisible, normalizedQuery }: SettingsSearch) {
   const settings = useAppStore((s) => s.settings);
   const updateSetting = useAppStore((s) => s.updateSetting);
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -70,7 +67,7 @@ export function BehaviorSettings({ matches, sectionVisible, normalizedQuery = ""
             icon={Type}
             title="typing strictness"
             description="Forgiving accepts ae/oe/ue and lowercase nouns; Standard checks noun capitalization; Strict requires exact accents and stops on wrong letters."
-            matchesSearch={matches(["typing", "preset", "forgiving", "standard", "strict", "umlaut", "behavior"])}
+            matches={matches}
           >
             {(["forgiving", "standard", "strict"] as const).map((preset) => (
               <SegButton key={preset} selected={activePreset === preset} onClick={() => applyPreset(preset)}>
@@ -79,14 +76,16 @@ export function BehaviorSettings({ matches, sectionVisible, normalizedQuery = ""
             ))}
           </SettingItem>
 
-          <button
-            type="button"
-            aria-expanded={advancedOpen}
-            onClick={() => setShowAdvanced((v) => !v)}
-            className="text-xs font-mono text-[var(--sub-color)] hover:text-[var(--main-color)] underline underline-offset-4 cursor-pointer"
-          >
-            {advancedOpen ? "Hide advanced typing & behavior toggles" : "Show advanced typing & behavior toggles"}
-          </button>
+          {!normalizedQuery && (
+            <button
+              type="button"
+              aria-expanded={advancedOpen}
+              onClick={() => setShowAdvanced((v) => !v)}
+              className="min-h-11 text-xs font-mono text-[var(--sub-color)] hover:text-[var(--main-color)] underline underline-offset-4 cursor-pointer"
+            >
+              {advancedOpen ? "Hide advanced typing & behavior toggles" : "Show advanced typing & behavior toggles"}
+            </button>
+          )}
 
           {advancedOpen && (<>
           {/* quick restart */}
@@ -95,7 +94,7 @@ export function BehaviorSettings({ matches, sectionVisible, normalizedQuery = ""
             icon={RotateCcw}
             title="quick restart"
             description="Press a hotkey to instantly restart the current lesson question or review card."
-            matchesSearch={matches(["quick restart", "esc", "restart", "behavior"])}
+            matches={matches}
           >
             {(["off", "esc"] as QuickRestart[]).map((mode) => (
               <SegButton key={mode} selected={settings.quickRestart === mode} onClick={() => updateSetting("quickRestart", mode)}>
@@ -116,10 +115,7 @@ export function BehaviorSettings({ matches, sectionVisible, normalizedQuery = ""
                 ? "Tolerates ae, oe, ue, and ss in place of ä, ö, ü, and ß so you can type quickly on US English keyboards without modifier switching."
                 : `Tolerates unaccented spellings of ${activeLanguage.name}'s special characters (${specialChars}) so you can type quickly without modifier switching.`
             }
-            matchesSearch={matches([
-              "lazy mode", "umlaut", "accent", "tolerance", "ae", "oe", "ue", "ss",
-              activeLanguage.name.toLowerCase(),
-            ])}
+            matches={matches}
           >
             {[false, true].map((val) => (
               <SegButton key={String(val)} selected={settings.lazyMode === val} onClick={() => updateSetting("lazyMode", val)}>
@@ -138,7 +134,7 @@ export function BehaviorSettings({ matches, sectionVisible, normalizedQuery = ""
                 ? "Tolerates lowercase German nouns without marking them incorrect, showing only a gentle grammatical reminder."
                 : `Only affects German noun capitalization. ${activeLanguage.name} does not capitalize common nouns, so this setting has no effect here.`
             }
-            matchesSearch={matches(["capitalization", "noun", "lowercase", "tolerance"])}
+            matches={matches}
           >
             <div className="flex items-center gap-1.5">
               {activeLanguageId !== "de" && (
@@ -165,7 +161,7 @@ export function BehaviorSettings({ matches, sectionVisible, normalizedQuery = ""
             icon={Zap}
             title="posture cues"
             description="Occasional one-line reminders of how to take the course — pause, think aloud, let Review do its job. At most two per lesson, never graded."
-            matchesSearch={matches(["posture", "cues", "pause", "whisper", "behavior", "reminders"])}
+            matches={matches}
           >
             {[false, true].map((val) => (
               <SegButton key={String(val)} selected={settings.showPostureCues === val} onClick={() => updateSetting("showPostureCues", val)}>

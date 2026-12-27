@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useLayoutEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import {
   ArrowRight,
@@ -11,12 +11,17 @@ import {
 } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 import { useAppNavigation } from "@/lib/app-navigation";
+import { stripUiVariantPrefix } from "@/lib/routes";
 import { LANGUAGES, getLanguageDefinition, isValidLanguageId } from "@/data/languages";
 import { getCourseCounts } from "@/data/word-counts";
 import { ShiftPair } from "@/components/common/ShiftPair";
 import { useBackDismiss } from "@/lib/use-back-dismiss";
 import { ModalDialog } from "@/components/common/ModalDialog";
 import { LearningPreferences } from "@/components/common/LearningPreferences";
+
+const TOTAL_STEPS = 3;
+const availableLanguages = LANGUAGES.filter((language) => language.status === "available");
+const firstStep = availableLanguages.length === 1 ? 1 : 0;
 
 export const OnboardingModal: React.FC = () => {
   const isOpen = useAppStore((s) => s.isOnboardingOpen);
@@ -28,12 +33,20 @@ export const OnboardingModal: React.FC = () => {
   const storeLanguageId = useAppStore((s) => s.activeLanguageId);
   const placedAtTopic = useAppStore((s) => s.placedAtTopic);
   const pathname = usePathname();
+  const onHome = stripUiVariantPrefix(pathname) === "/";
   const { openLesson } = useAppNavigation();
 
-  const TOTAL_STEPS = 3;
-  const [step, setStep] = useState(0);
-  const [introLanguageId, setIntroLanguageId] = useState<string | null>(null);
+  // The shells mount a fresh guide each time. Start at the right step before
+  // the dialog opens, so focus never lands on an intermediate step.
+  const [introLanguageId, setIntroLanguageId] = useState<string | null>(() => {
+    if (isValidLanguageId(onboardingIntroLanguage)) return onboardingIntroLanguage;
+    if (hasCompletedOnboarding) return storeLanguageId;
+    return firstStep === 1 ? availableLanguages[0].id : null;
+  });
+  const [step, setStep] = useState(introLanguageId ? 1 : 0);
   const [activeShiftDemo, setActiveShiftDemo] = useState(0);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const effectiveLanguageId = introLanguageId || storeLanguageId;
   const language = getLanguageDefinition(effectiveLanguageId);
@@ -50,40 +63,20 @@ export const OnboardingModal: React.FC = () => {
         ? "correspondence families"
         : "sound-shift families";
 
-  const availableLanguages = LANGUAGES.filter((l) => l.status === "available");
-  const singleLanguage = availableLanguages.length === 1;
-  const firstStep = singleLanguage ? 1 : 0;
-
   useBackDismiss(isOpen, closeOnboarding);
 
-
-  // Every fresh opening starts clean. A completed learner using the guide
-  // re-enters at the language's core idea, not the picker they already know.
-  const wasOpen = useRef(false);
-  useEffect(() => {
-    if (isOpen && !wasOpen.current) {
-      if (onboardingIntroLanguage && isValidLanguageId(onboardingIntroLanguage)) {
-        setIntroLanguageId(onboardingIntroLanguage);
-        setStep(1);
-      } else if (hasCompletedOnboarding) {
-        setIntroLanguageId(storeLanguageId);
-        setStep(1);
-      } else if (singleLanguage) {
-        setIntroLanguageId(availableLanguages[0].id);
-        setStep(1);
-      } else {
-        setIntroLanguageId(null);
-        setStep(0);
-      }
-      setActiveShiftDemo(0);
-    }
-    wasOpen.current = isOpen;
-  }, [isOpen, onboardingIntroLanguage, hasCompletedOnboarding, storeLanguageId, singleLanguage, availableLanguages]);
+  useLayoutEffect(() => {
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+    headingRef.current?.focus({ preventScroll: true });
+  }, [step]);
 
   const selectLanguage = (id: string) => {
     setIntroLanguageId(id);
     setActiveShiftDemo(0);
     setActiveLanguage(id);
+    // Switching to an already-seen course closes its auto-intro in the store;
+    // keep the open guide (or first-run picker) in place while previewing it.
+    if (!useAppStore.getState().isOnboardingOpen) useAppStore.getState().openOnboarding();
   };
 
   const finishOnboarding = () => {
@@ -91,39 +84,26 @@ export const OnboardingModal: React.FC = () => {
     completeOnboarding();
     // Starting the course is only the right move when the visitor is already
     // on the homepage. A shared /trail/5 link keeps them on the shared lesson.
-    if (wasFirstRun && pathname === "/" && language.status === "available") {
+    if (wasFirstRun && onHome && language.status === "available") {
       openLesson(effectiveLanguageId, placedAtTopic > 1 ? placedAtTopic : 1);
     }
   };
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (target?.closest("[data-onboarding-local-keys], input, select, textarea")) return;
-      if (e.key === "ArrowRight" || (e.key === "Enter" && !e.shiftKey)) {
-        if (e.key === "Enter" && target?.closest("button, a, input, select, textarea")) return;
-        e.preventDefault();
-        if (step < TOTAL_STEPS - 1) {
-          setStep((s) => s + 1);
-        } else {
-          finishOnboarding();
-        }
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        if (step > firstStep) {
-          setStep((s) => s - 1);
-        }
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, step, closeOnboarding, language.id, hasCompletedOnboarding, pathname]);
-
-  const primaryActionRef = React.useRef<HTMLButtonElement>(null);
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDialogElement>) => {
+    if (e.defaultPrevented || e.nativeEvent.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+    const target = e.target as HTMLElement;
+    if (target.closest("[data-onboarding-local-keys], input, select, textarea")) return;
+    if (e.key === "ArrowRight" || (e.key === "Enter" && !e.shiftKey)) {
+      if (e.key === "Enter" && target.closest("button, a")) return;
+      e.preventDefault();
+      if (e.repeat) return;
+      if (step < TOTAL_STEPS - 1) setStep(step + 1);
+      else finishOnboarding();
+    } else if (e.key === "ArrowLeft" && step > firstStep) {
+      e.preventDefault();
+      setStep(step - 1);
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -131,18 +111,24 @@ export const OnboardingModal: React.FC = () => {
   const isGuide = hasCompletedOnboarding;
 
   return (
-    <ModalDialog onClose={closeOnboarding} initialFocusRef={primaryActionRef} aria-label="Brücke introduction" className="open:flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-200">
+    <ModalDialog
+      onClose={closeOnboarding}
+      onKeyDown={handleKeyDown}
+      initialFocusRef={headingRef}
+      aria-label="Brücke introduction"
+      className="open:flex items-center justify-center p-4 bg-black/80 animate-in fade-in duration-200"
+    >
       <div
         aria-label="Brücke introduction"
         className="w-full max-w-2xl rounded-lg bg-[var(--bg-color)] border border-[var(--sub-color)]/30 shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]"
       >
         <div className="px-6 py-4 flex items-center justify-between border-b border-[var(--sub-color)]/20 bg-[var(--sub-alt-color)]">
-          <span className="text-xs font-mono uppercase tracking-widest text-[var(--main-color)] font-semibold">
+          <span role="status" aria-atomic="true" className="text-xs font-mono uppercase tracking-widest text-[var(--main-color)] font-semibold">
             brücke • {isGuide ? "quick guide" : `step ${step + 1} / ${TOTAL_STEPS}`}
             {step > 0 && (
               <span className="text-[var(--sub-color)]">
                 {" "}
-                • {language.flag} {language.nativeName}
+                • {language.flag} <span lang={language.id}>{language.nativeName}</span>
               </span>
             )}
           </span>
@@ -150,7 +136,7 @@ export const OnboardingModal: React.FC = () => {
           <button
             type="button"
             onClick={closeOnboarding}
-            className="inline-flex min-h-11 items-center gap-1.5 text-xs font-mono text-[var(--sub-color)] hover:text-[var(--text-color)] transition cursor-pointer"
+            className="inline-flex min-h-11 min-w-11 items-center justify-end gap-1.5 text-xs font-mono text-[var(--sub-color)] hover:text-[var(--text-color)] transition cursor-pointer"
             title={isGuide ? "Close guide (Esc)" : "Skip introduction (Esc)"}
           >
             <span>{isGuide ? "close" : "skip"}</span>
@@ -158,7 +144,7 @@ export const OnboardingModal: React.FC = () => {
           </button>
         </div>
 
-        <div className="px-6 sm:px-8 py-6 overflow-y-auto space-y-6 flex-1">
+        <div ref={contentRef} className="px-6 sm:px-8 py-6 overflow-y-auto space-y-6 flex-1">
           {/* STEP 0 — LANGUAGE */}
           {step === 0 && (
             <div className="space-y-6 animate-in fade-in duration-200">
@@ -166,7 +152,7 @@ export const OnboardingModal: React.FC = () => {
                 <span className="text-xs font-mono text-[var(--main-color)] uppercase tracking-wider font-semibold">
                   welcome to brücke
                 </span>
-                <h2 className="text-2xl font-bold font-mono text-[var(--text-color)] tracking-tight">
+                <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold font-mono text-[var(--text-color)] tracking-tight">
                   learn german through the words you already know
                 </h2>
                 <p className="text-sm font-mono text-[var(--sub-color)] leading-relaxed">
@@ -194,7 +180,7 @@ export const OnboardingModal: React.FC = () => {
                         <span className="text-2xl" aria-hidden>{lang.flag}</span>
                         <div>
                           <div className="text-base font-bold font-mono text-[var(--text-color)] group-hover:text-[var(--main-color)] transition">
-                            {lang.name} <span className="text-xs font-normal text-[var(--sub-color)]">({lang.nativeName})</span>
+                            {lang.name} <span lang={lang.id} className="text-xs font-normal text-[var(--sub-color)]">({lang.nativeName})</span>
                           </div>
                           <div className="text-[10px] font-mono text-[var(--main-color)] uppercase tracking-wider font-semibold">
                             flagship course · {lang.courseTier}
@@ -237,7 +223,7 @@ export const OnboardingModal: React.FC = () => {
                           </span>
                         </div>
                         <div className="text-[10px] font-mono text-[var(--sub-color)]">
-                          {lang.nativeName} · {lang.courseTier}
+                          <span lang={lang.id}>{lang.nativeName}</span> · {lang.courseTier}
                         </div>
                       </button>
                     ))}
@@ -254,7 +240,7 @@ export const OnboardingModal: React.FC = () => {
                 <span className="text-xs font-mono text-[var(--main-color)] uppercase tracking-wider font-semibold">
                   {language.flag} {language.name} • core principle
                 </span>
-                <h2 className="text-2xl font-bold font-mono text-[var(--text-color)] tracking-tight">
+                <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold font-mono text-[var(--text-color)] tracking-tight">
                   {intro.philosophy.heading}
                 </h2>
                 <p className="text-sm font-mono text-[var(--sub-color)] leading-relaxed">
@@ -273,13 +259,14 @@ export const OnboardingModal: React.FC = () => {
                       key={demo.english}
                       type="button"
                       onClick={() => setActiveShiftDemo(idx)}
-                      className={`px-3 py-1.5 rounded text-xs font-mono transition cursor-pointer ${
+                      aria-pressed={activeShiftDemo === idx}
+                      className={`min-h-11 px-3 py-1.5 rounded text-xs font-mono transition cursor-pointer ${
                         activeShiftDemo === idx
                           ? "bg-[var(--main-color)] text-[var(--bg-color)] font-bold"
                           : "bg-[var(--bg-color)] text-[var(--sub-color)] hover:text-[var(--text-color)] border border-[var(--sub-color)]/20"
                       }`}
                     >
-                      {demo.english} → {demo.target}
+                      {demo.english} → <span lang={language.id}>{demo.target}</span>
                     </button>
                   ))}
                 </div>
@@ -312,7 +299,7 @@ export const OnboardingModal: React.FC = () => {
             <div className="space-y-5 animate-in fade-in duration-200">
               <div className="space-y-2 max-w-lg font-mono">
                 <div className="text-3xl" aria-hidden>{language.flag}</div>
-                <h2 className="text-2xl font-bold text-[var(--text-color)] tracking-tight">
+                <h2 ref={headingRef} tabIndex={-1} className="text-2xl font-bold text-[var(--text-color)] tracking-tight">
                   ready to begin {language.flag} {language.name}
                 </h2>
                 <p className="text-sm text-[var(--sub-color)] leading-relaxed">{intro.ready.body}</p>
@@ -379,24 +366,26 @@ export const OnboardingModal: React.FC = () => {
           )}
         </div>
 
-        <div className="safe-x px-6 py-4 pb-safe-sm bg-[var(--sub-alt-color)] border-t border-[var(--sub-color)]/20 flex items-center justify-between gap-4 font-mono">
-          <div className="flex items-center gap-1.5" aria-hidden>
-            {Array.from({ length: TOTAL_STEPS }, (_, i) => i).map((i) => (
+        <div className="safe-x px-6 py-4 pb-safe-sm bg-[var(--sub-alt-color)] border-t border-[var(--sub-color)]/20 flex flex-wrap items-center justify-center sm:justify-between gap-x-4 gap-y-1 font-mono">
+          <div role="group" aria-label="Introduction steps" className="flex items-center">
+            {Array.from({ length: TOTAL_STEPS }, (_, i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => setStep(i)}
                 disabled={i < firstStep}
-                tabIndex={-1}
-                className={`h-1.5 rounded transition-all ${i < firstStep ? "opacity-30 cursor-default" : "cursor-pointer"} ${
-                  step === i ? "w-5 bg-[var(--main-color)]" : "w-1.5 bg-[var(--sub-color)]/30 hover:bg-[var(--sub-color)]/60"
-                }`}
-                title={`Go to step ${i + 1}`}
-              />
+                aria-label={`Go to step ${i + 1}`}
+                aria-current={step === i ? "step" : undefined}
+                className="group grid size-11 place-items-center cursor-pointer disabled:opacity-30 disabled:cursor-default"
+              >
+                <span className={`h-1.5 rounded transition-all ${
+                  step === i ? "w-5 bg-[var(--main-color)]" : "w-1.5 bg-[var(--sub-color)]/30 group-hover:bg-[var(--sub-color)]/60"
+                }`} />
+              </button>
             ))}
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 [&>button]:min-h-11">
             {step > firstStep && (
               <button
                 type="button"
@@ -414,7 +403,7 @@ export const OnboardingModal: React.FC = () => {
                 onClick={() => {
                   closeOnboarding();
                   completeOnboarding();
-                  if (pathname === "/") openLesson(language.id, 1);
+                  if (onHome) openLesson(language.id, 1);
                 }}
                 className="px-3.5 py-2 rounded border border-[var(--main-color)]/40 text-[var(--main-color)] hover:bg-[var(--main-color)]/10 text-xs font-mono font-bold transition cursor-pointer"
               >
@@ -423,7 +412,6 @@ export const OnboardingModal: React.FC = () => {
             )}
             {step === 0 ? (
               <button
-                ref={primaryActionRef}
                 type="button"
                 onClick={() => setStep(1)}
                 disabled={!effectiveLanguageId}
@@ -450,7 +438,7 @@ export const OnboardingModal: React.FC = () => {
                 <span>
                   {isGuide
                     ? "close guide"
-                    : pathname !== "/"
+                    : !onHome
                     ? "keep exploring this page"
                     : isAvailable
                     ? placedAtTopic > 1

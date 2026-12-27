@@ -73,7 +73,7 @@ test.describe("French, Spanish and Dutch courses", () => {
 
     const dialog = page.locator('dialog[aria-label="Brücke introduction"]');
     await expect(dialog).toBeVisible({ timeout: 45_000 });
-    await expect(dialog.getByRole("heading", { name: /which language do you want to learn/i })).toBeVisible();
+    await expect(dialog.getByRole("heading", { name: /learn german through the words you already know/i })).toBeFocused();
 
     await dialog.getByRole("button", { name: /Dutch/ }).click();
     await dialog.getByRole("button", { name: /continue with.*Dutch/i }).click();
@@ -220,6 +220,56 @@ test.describe("French, Spanish and Dutch courses", () => {
       return raw ? JSON.parse(raw) : null;
     }, STORAGE_KEY);
     expect(state?.activeLanguageId).toBe("es");
+  });
+
+  test("the words browser and reading lens load only the active course", async ({ page }) => {
+    await seed(page, "fr");
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    const dataRequests: string[] = [];
+    page.on("request", (request) => {
+      const url = new URL(request.url());
+      if (url.pathname.startsWith("/data/")) dataRequests.push(url.pathname);
+    });
+
+    await page.goto("/words");
+    await expect(page.getByRole("heading", { name: "Words", exact: true })).toBeVisible();
+    await expect(page.getByRole("status").first()).toContainText(/668 words|of 668 words/);
+    await expect(page.getByRole("button", { name: "In Review", exact: true })).toBeVisible();
+
+    // Save a word to Review from the word drawer opened on /words.
+    await page.locator("ul li button").first().click();
+    const drawer = page.locator('[role="dialog"][aria-labelledby="word-drawer-title"]');
+    await expect(drawer).toBeVisible();
+    await drawer.getByRole("button", { name: "Save to Review", exact: true }).click();
+    await expect(drawer.getByRole("button", { name: "Saved to Review", exact: true })).toBeVisible();
+    await drawer.getByRole("button", { name: "Close word drawer", exact: true }).click();
+    await expect(drawer).toBeHidden();
+    await page.getByRole("button", { name: "In Review", exact: true }).click();
+    await expect(page.getByRole("status").first()).toHaveText("1 word");
+
+    // The same Save to Review path works from a Reading Lens token.
+    await page.goto("/read");
+    await expect(page.getByRole("heading", { name: "Reading Lens", exact: true })).toBeVisible();
+    await expect(page.locator("textarea")).toHaveValue(/Bonjour/);
+    await page.locator("div[lang=fr] button").first().click();
+    await expect(drawer).toBeVisible();
+    await drawer.getByRole("button", { name: "Save to Review", exact: true }).click();
+    await expect(drawer.getByRole("button", { name: "Saved to Review", exact: true })).toBeVisible();
+    await drawer.getByRole("button", { name: "Close word drawer", exact: true }).click();
+
+    await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+    const stored = await page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "{}"), STORAGE_KEY);
+    expect(Object.keys(stored.progressByLanguage.fr.srsCards).length).toBe(2);
+    expect(stored.progressByLanguage.fr.wordMastery).toMatchObject(Object.fromEntries(
+      Object.keys(stored.progressByLanguage.fr.srsCards).map((id) => [id, "encountered"])
+    ));
+    expect(stored.progressByLanguage.de?.srsCards ?? {}).toEqual({});
+    expect(stored.progressByLanguage.de?.wordMastery ?? {}).toEqual({});
+
+    expect(dataRequests).toContain("/data/fr/compendium.json");
+    expect(dataRequests.some((path) => path.includes("/data/de/"))).toBe(false);
+    expect(errors, `uncaught page errors: ${errors.join(" | ")}`).toEqual([]);
   });
 
   test("the French landing page loads its curriculum/insights and warms review on intent", async ({ page }) => {

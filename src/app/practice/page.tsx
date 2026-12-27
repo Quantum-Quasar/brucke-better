@@ -78,10 +78,11 @@ export default function PracticeStudioPage() {
               type="button"
               role="tab"
               aria-selected={active}
-              aria-controls="practice-tabpanel"
+              aria-controls={`practice-tabpanel-${tab.id}`}
               tabIndex={active ? 0 : -1}
               onClick={() => setActiveTab(tab.id)}
               onKeyDown={(e) => {
+                if (e.altKey || e.ctrlKey || e.metaKey) return;
                 if (e.key === "ArrowRight" || e.key === "ArrowLeft" || e.key === "Home" || e.key === "End") {
                   e.preventDefault();
                   const nextIndex =
@@ -93,7 +94,7 @@ export default function PracticeStudioPage() {
                   document.getElementById(`practice-tab-${nextTab.id}`)?.focus();
                 }
               }}
-              className={`flex-1 min-w-[130px] inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs font-mono transition cursor-pointer ${
+              className={`flex-1 min-h-11 min-w-[130px] inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg text-xs font-mono transition cursor-pointer ${
                 active
                   ? "bg-[var(--main-color)] text-[var(--bg-color)] font-bold shadow-sm"
                   : "text-[var(--sub-color)] hover:text-[var(--text-color)] hover:bg-[var(--bg-color)]/60"
@@ -106,18 +107,26 @@ export default function PracticeStudioPage() {
         })}
       </div>
 
-      {/* Active Tab Panel */}
-      <section
-        id="practice-tabpanel"
-        role="tabpanel"
-        aria-labelledby={`practice-tab-${activeTab}`}
-        className="p-5 sm:p-6 rounded-xl bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/20"
-      >
-        {activeTab === "shadowing" && <ShadowingLab />}
-        {activeTab === "dialogues" && <DialoguePractice />}
-        {activeTab === "weekly" && <WeeklyMixedTest />}
-        {activeTab === "gender" && <GenderGuessLab />}
-      </section>
+      {PRACTICE_TABS.map(({ id }) => (
+        <section
+          key={id}
+          id={`practice-tabpanel-${id}`}
+          role="tabpanel"
+          hidden={activeTab !== id}
+          tabIndex={activeTab === id ? 0 : -1}
+          aria-labelledby={`practice-tab-${id}`}
+          className="p-5 sm:p-6 rounded-xl bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/20"
+        >
+          {activeTab === id && (
+            <>
+              {id === "shadowing" && <ShadowingLab />}
+              {id === "dialogues" && <DialoguePractice />}
+              {id === "weekly" && <WeeklyMixedTest />}
+              {id === "gender" && <GenderGuessLab />}
+            </>
+          )}
+        </section>
+      ))}
     </div>
   );
 }
