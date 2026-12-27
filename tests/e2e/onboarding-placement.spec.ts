@@ -61,8 +61,14 @@ test("the optional flow never prevents immediate skip", async ({ page }) => {
 
 for (const [languageId, name] of [["de", "German"], ["nl", "Dutch"], ["es", "Spanish"], ["fr", "French"]]) {
   test(`${name} placement is optional, language-specific and unlocks up to the placed topic`, async ({ page }) => {
+    await page.addInitScript((key) => {
+      if (!localStorage.getItem(key)) {
+        localStorage.setItem(key, JSON.stringify({ settings: { learningGoal: "travel" } }));
+      }
+    }, STORAGE_KEY);
     const dialog = await openPreferences(page, name);
-    await dialog.getByRole("button", { name: "travel", exact: true }).click();
+    await expect(dialog.getByText(/What brings you here/i)).toHaveCount(0);
+    await expect(dialog.getByRole("button", { name: /^(travel|work|exam|fun)$/i })).toHaveCount(0);
     await dialog.getByRole("button", { name: "20 min/day", exact: true }).click();
     await dialog.getByRole("button", { name: `Try optional placement (${PLACEMENT_SECONDS}s)` }).click();
     for (const question of getPlacementQuestions(languageId)) {

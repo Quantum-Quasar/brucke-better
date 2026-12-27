@@ -31,7 +31,7 @@ has assessed retrieval in at least two distinct lessons; this is a practice floo
 not a guaranteed number of repetitions needed to learn it. Exact-form subtitle
 frequency ranks help prioritize tied word reviews, with corpus limits shown in the drawer.
 Appearance starts with 12 themes and six fonts; the full collections remain available.
-Optional onboarding goals and daily minutes suggest a review session size.
+Learners can choose daily minutes during onboarding to set a suggested review session size.
 A short placement check recommends a topic without awarding progress; lesson
 previews estimate time and show exercise counts plus possible retries.
 

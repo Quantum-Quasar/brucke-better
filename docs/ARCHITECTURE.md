@@ -257,7 +257,7 @@ automatically; only opening a lesson or showing pointer/keyboard intent fetches 
   supported. Start is an explicit user gesture with a provider/online-processing
   disclosure. Lenient transcript feedback never gates completion; the app saves no
   audio or transcripts. Unsupported/denied microphones leave ordinary exercises usable.
-- **Personal starting point:** optional goals and daily minutes suggest a word-review
+- **Personal starting point:** the optional daily time setting suggests a word-review
   session size; a fifteen-item language-specific placement check recommends a topic,
   with an override. This is not a validated CEFR assessment. Placement marks a starting
   topic and unlocks earlier topics and checkpoints for review without fabricating

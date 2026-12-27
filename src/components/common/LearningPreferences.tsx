@@ -14,15 +14,6 @@ export function LearningPreferences({ languageId, topicCount }: { languageId: st
     <details className="rounded-lg border border-[var(--sub-color)]/25 p-4 font-mono text-xs text-[var(--sub-color)]" data-onboarding-local-keys>
       <summary className="min-h-11 flex items-center cursor-pointer font-bold text-[var(--main-color)]">Personalize your start (optional)</summary>
       <div className="space-y-5 pt-3">
-        <p>Skip this and start now, or choose what fits. Your goal is a reminder, not a different or restricted course.</p>
-        <fieldset className="space-y-2">
-          <legend className="font-bold text-[var(--text-color)]">What brings you here? (optional)</legend>
-          <div className="flex flex-wrap gap-2">
-            {(["travel", "work", "exam", "fun"] as const).map((goal) => (
-              <button key={goal} type="button" aria-pressed={settings.learningGoal === goal} onClick={() => updateSetting("learningGoal", goal)} className={`min-h-11 rounded border px-3 cursor-pointer ${settings.learningGoal === goal ? "border-[var(--main-color)] text-[var(--main-color)]" : "border-[var(--sub-color)]/30"}`}>{goal}</button>
-            ))}
-          </div>
-        </fieldset>
         <fieldset className="space-y-2">
           <legend className="font-bold text-[var(--text-color)]">Daily time (optional)</legend>
           <div className="flex flex-wrap gap-2">
