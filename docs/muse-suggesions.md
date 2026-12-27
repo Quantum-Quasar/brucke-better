@@ -1,33 +1,30 @@
-# Muse Suggestions (Remaining Backlog)
+# Muse suggestions still open
 
-Checked against [NORTH_STAR.md](./NORTH_STAR.md). Implemented fixes, resolved audit findings and duplicate reports were removed; this file keeps only open decisions, deferred work and human-dependent checks.
+Use the [North Star](./NORTH_STAR.md) to decide what to take on next.
 
-## 1. Held until learner testing (do not change yet)
+## Waiting for learner testing
 
-- **German: Your First Week** — a short practical survival path from existing lessons/dialogues. The getting-started flow was left unchanged by request.
-- **Today home** — a single returning-learner screen combining review, lesson and a short transfer task. The current trail landing was left unchanged by request.
-- **Run the five-beginner phone test** in [USER_TESTING.md](./USER_TESTING.md). Results are still needed before using findings to reshape the first lessons, recommendations, analytics or the survival path.
-- **First-run questions:** Do shared lesson links switching course confuse learners? Do mobile inline and sticky actions double up? Do novices discover Review after finishing? Measure these in the same sessions.
-- **Grammar coverage beyond A2.2** — past perfect, Konjunktiv I (indirect speech) and n-declension are not taught; the future tense appears in only two lessons. Expanding content is deferred until learners return.
-- **Recorded audio for stories/dialogues** — German listening is now represented by a dictation in every core, but the five stories and dialogue scenarios still use browser TTS only.
+- **Test with five beginners** using the [first-run test kit](./USER_TESTING.md). Watch whether shared lesson links make course changes clear, whether mobile actions appear twice, and whether learners find Review after finishing. Check what they remember the next day.
+- **German: Your First Week** — test a short, practical path built from existing lessons and dialogues.
+- **Today home** — test a returning-learner screen that combines review, a lesson and a short task using what was learned.
+- **Grammar beyond A2.2** — consider adding the past perfect, Konjunktiv I for indirect speech, n-declension and more future-tense practice.
+- **Recorded audio** — consider human recordings for the five German stories and the dialogue scenarios.
 
-## 2. Deferred architecture / performance work
+## Engineering follow-ups
 
-- **Convert `/design` page forks to wrappers:** keep public URLs and independent layouts for now; do not collapse the six forks without a visual comparison pass.
-- **Stop prerendering every lesson three times:** `/taste` and `/design` still prerender the same lessons as the main trail. Keeping those public routes is a deliberate choice; env-gating production remains an option if deploy size becomes a problem.
-- **Dedupe shell chrome and trail-route logic (P2):** `AppShell` / `DesignShell` / `TasteShell` and the three trail route variants still repeat some wiring.
-- **Trim home initial JS:** `TrailMap` remains statically imported by the home page. A dynamic chunk split was not applied without a measured production build delta.
-- **Lazy-load grading libraries:** `german-alternatives.ts`, `error-diagnosis.ts` and `letter-diff.ts` still arrive with the lesson chunk; kept immediately available so the first Check has no new delay or offline dependency.
-- **Multi-tab import semantics:** importing progress still advances a global reset epoch; a partial import in one tab can therefore override newer progress in another tab that has not reloaded. A separate deletion vs import model (or three-way merge) is a deliberate follow-up if multi-tab restore becomes important.
-- **Optional hardening:** real-browser coverage for offline update markers and quota failures, sessionStorage-quota stress for very large review sessions, causal same-millisecond cross-tab ordering, and Firefox/WebKit offline jobs are not covered yet.
-- **Diagnostics:** errors are still mostly transient or swallowed. A privacy-preserving local diagnostics/export panel is a product addition, not a bug fix; decide whether to build it after the reliability pass is exercised in the field.
-- **Deployment headers:** CSP is set in `next.config.mjs`; HSTS still depends on the host. Verify headers at the deployment layer rather than changing app behavior.
+- **Design pages:** compare the six `/design` forks visually before replacing them with wrappers. Preserve public URLs and distinct layouts.
+- **Build size:** if deployment size becomes a problem, investigate how to avoid generating each lesson separately for the main trail, `/taste` and `/design` without breaking public links.
+- **Shared navigation:** reduce repeated navigation and trail-route logic in `AppShell`, `DesignShell` and `TasteShell`.
+- **Homepage loading:** measure whether loading `TrailMap` separately improves initial load in a production build.
+- **Lesson loading:** consider splitting `german-alternatives.ts`, `error-diagnosis.ts` and `letter-diff.ts` only if the first Check stays immediate and works offline.
+- **Imports across tabs:** prevent a partial backup import from overwriting newer progress in another tab. Compare handling imports separately from resets with merging changes against a common snapshot.
+- **Offline and storage tests:** cover offline update notices and storage failures in real browsers, large review sessions that exceed `sessionStorage` limits, and offline behavior in Firefox and WebKit.
+- **Simultaneous saves:** handle edits from different tabs that share the same millisecond timestamp without losing their order.
+- **Local error history:** decide whether learners need to inspect and export recent errors without including answers or personal progress.
 
-## 3. Explicitly deferred
+## Explicitly deferred
 
-- **Exercise problem reporting:** a prefilled issue link per exercise, without automatic reporting or telemetry.
-
-- **Full lesson/curriculum rewrite:** reordering German cores/survival topics, 7–8-word caps, 40% production, 30 reading stories and early pronunciation cores. Keep the existing spine; see [`ideas to add in future/open-ideas.md`](./ideas%20to%20add%20in%20future/open-ideas.md).
-- **Sibling-course parity:** level mapping, can-do checklist, stories and required grammar remain German-first work; do not expand them before the German loop proves itself.
-- **Branching trail experiment:** lives on the separate `experiment/german-branching-trail` branch, not in this backlog.
-- **Deliberately not building yet:** accounts/cloud sync, an AI tutor, more languages, more themes/fonts/review decks/export formats, push notifications/streaks/gamification, adaptive difficulty or automatic CEFR claims before measurement, analytics, and etymology depth.
+- **Exercise reporting:** offer a prefilled issue link per exercise, without automatic reporting or telemetry.
+- **Curriculum rewrite:** revisit topic order, a 7–8-word cap, 40% production practice, 30 reading stories and earlier pronunciation lessons. See [open ideas](./ideas%20to%20add%20in%20future/open-ideas.md).
+- **Other courses:** extend level mapping, can-do checklists, stories and required grammar only after testing the German course with learners.
+- **Other proposals:** accounts and cloud sync, an AI tutor, more languages, themes, fonts, review decks and export formats, push notifications, streaks, gamification, adaptive difficulty, automatic CEFR claims, analytics and deeper etymology.
