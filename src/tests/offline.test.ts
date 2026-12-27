@@ -150,6 +150,17 @@ describe("Offline worker update and outage recovery", () => {
     expect(await (await browser.request("/data/de/lessons/1.json", "cors")).text()).toBe(JSON.stringify({ id: 1 }));
   });
 
+  it("keeps every static app route (and exp-ui webfonts) offline-cacheable, including /words and the UIs added after /exp-ui5", async () => {
+    const browser = workerBrowser("V3");
+    browser.setNetwork(async (req) => new Response(`body:${req}`));
+    for (const route of ["/words", "/taste/read", "/design/read", "/exp-ui6", "/exp-ui11/words"]) {
+      expect(await (await browser.request(route)).text()).toBe(`body:https://brucke.test${route}`);
+    }
+    expect(await (await browser.request("/exp-ui11/Geist-latin.woff2", "cors")).text()).toBe(
+      "body:https://brucke.test/exp-ui11/Geist-latin.woff2"
+    );
+  });
+
   it("serves downloaded course payloads (including word-details.json) offline without eviction", async () => {
     const browser = workerBrowser("V2");
     const courses = await browser.open("brucke-offline-courses");
@@ -173,7 +184,7 @@ describe("Offline worker update and outage recovery", () => {
     expect(await (await browser.request("/data/de/word-details.json?v=abc", "cors")).text()).toBe(
       JSON.stringify({ wasser: "water" })
     );
-    for (const route of ["/read", "/practice", "/cando", "/mistakes"]) {
+    for (const route of ["/words", "/read", "/practice", "/cando", "/mistakes"]) {
       const shell = await browser.open("brucke-offline-V2");
       await shell.put(route, new Response(`cached:${route}`));
       expect(await (await browser.request(route)).text()).toBe(`cached:${route}`);

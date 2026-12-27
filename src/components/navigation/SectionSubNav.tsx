@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Table2, BookOpen, Dumbbell, Sliders, CheckSquare, AlertTriangle, Info } from "lucide-react";
+import { Compass, BookA, Table2, BookOpen, Dumbbell, Sliders, CheckSquare, AlertTriangle, Info } from "lucide-react";
 import { useViewStore } from "@/lib/view-store";
 
 interface SubNavItem {
@@ -14,6 +14,7 @@ interface SubNavItem {
 
 const EXPLORE_ITEMS: SubNavItem[] = [
   { href: "/atlas", label: "atlas", icon: Compass },
+  { href: "/words", label: "words", icon: BookA },
   { href: "/panorama", label: "panorama", icon: Table2 },
   { href: "/read", label: "read", icon: BookOpen },
   { href: "/practice", label: "practice", icon: Dumbbell },
@@ -62,7 +63,7 @@ export const SectionSubNav: React.FC = () => {
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs transition ${
+              className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs transition ${
                 active
                   ? "bg-[var(--main-color)]/12 text-[var(--main-color)] font-bold"
                   : "text-[var(--sub-color)] hover:bg-[var(--sub-alt-color)] hover:text-[var(--text-color)]"

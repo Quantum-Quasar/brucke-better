@@ -37,7 +37,9 @@ export default function ReadingLensPage() {
   const storeHydrated = useAppStore((s) => s.storeHydrated);
 
   const language = getLanguageDefinition(activeLanguageId);
-  const compendium = useCompendium(activeLanguageId);
+  // The store starts on the default course until hydration; wait for the
+  // learner's real course so a non-German learner never fetches German data.
+  const compendium = useCompendium(storeHydrated ? activeLanguageId : "");
   const samples = useMemo(() => getReadingSamples(activeLanguageId), [activeLanguageId]);
 
   const [draftByLang, setDraftByLang] = useState<Record<string, string>>({});
@@ -98,7 +100,7 @@ export default function ReadingLensPage() {
           </span>
         </div>
         <p className="text-sm text-[var(--sub-color)] leading-relaxed">
-          Paste any {language.name} paragraph to see which words you already know, spot false-friend traps, and tap any course word to inspect its cognate card.
+          Paste a {language.name} paragraph to see which words you know and spot false friends. Tap a course word to hear it or save it to Review.
         </p>
       </div>
 
@@ -151,6 +153,8 @@ export default function ReadingLensPage() {
         <label className="block space-y-1.5">
           <span className="sr-only">Paste {language.name} text to analyze</span>
           <textarea
+            lang={activeLanguageId}
+            autoComplete="off"
             value={text}
             onChange={(e) => setText(e.target.value)}
             rows={4}
@@ -295,7 +299,7 @@ export default function ReadingLensPage() {
             )}
 
             <p className="text-xs font-mono text-[var(--sub-color)]">
-              Tip: tap any highlighted or underlined word to open its full cognate card and audio.
+              Choose “Save to Review” on a word’s card to practise it later. Your pasted text isn’t saved.
             </p>
           </section>
 

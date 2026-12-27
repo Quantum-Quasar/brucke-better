@@ -5,43 +5,25 @@ const mediaPrefix = "brucke-media-";
 const shellCacheName = `${shellPrefix}${version}`;
 const mediaCacheName = `${mediaPrefix}shared`;
 const offlineCoursesCacheName = "brucke-offline-courses";
+const mainRoutes = [
+  "/", "/atlas", "/words", "/panorama", "/review", "/settings",
+  "/about", "/read", "/practice", "/cando", "/mistakes",
+];
+const variantRoutes = mainRoutes.filter((route) => route !== "/words");
+const experimentalRoutes = Array.from({ length: 11 }, (_, index) => {
+  const root = index === 0 ? "/exp-ui" : `/exp-ui${index + 1}`;
+  return [root, `${root}/review`, `${root}/words`, `${root}/settings`];
+}).flat();
 const routes = new Set([
-  "/",
-  "/atlas",
-  "/panorama",
-  "/review",
-  "/settings",
-  "/about",
-  "/read",
-  "/practice",
-  "/cando",
-  "/mistakes",
-  "/exp-ui",
-  "/exp-ui/review",
-  "/exp-ui/words",
-  "/exp-ui/settings",
-  "/exp-ui2",
-  "/exp-ui2/review",
-  "/exp-ui2/words",
-  "/exp-ui2/settings",
-  "/exp-ui3",
-  "/exp-ui3/review",
-  "/exp-ui3/words",
-  "/exp-ui3/settings",
-  "/exp-ui4",
-  "/exp-ui4/review",
-  "/exp-ui4/words",
-  "/exp-ui4/settings",
-  "/exp-ui5",
-  "/exp-ui5/review",
-  "/exp-ui5/words",
-  "/exp-ui5/settings",
+  ...mainRoutes,
+  ...variantRoutes.flatMap((route) => [`/taste${route === "/" ? "" : route}`, `/design${route === "/" ? "" : route}`]),
+  ...experimentalRoutes,
 ]);
 const shellLimit = 120;
 const mediaLimit = 200;
 
 function isCanonicalLessonRoute(pathname) {
-  return /^\/trail\/(de|fr|es|nl)\/\d+\/?$/.test(pathname);
+  return /^\/(?:taste\/|design\/)?trail\/(de|fr|es|nl)\/\d+\/?$/.test(pathname);
 }
 
 function isHandledRoute(pathname) {
@@ -50,9 +32,9 @@ function isHandledRoute(pathname) {
 
 function isMediaAsset(url) {
   return url.origin === self.location.origin && (
-    /^\/data\/(de|fr|es|nl)\/(compendium\.json|lesson-index\.json|word-details\.json|lessons\/\d+\.json)$/.test(url.pathname) ||
+    /^\/data\/(de|fr|es|nl)\/(compendium|lesson-index|search-index|word-index|word-details|lessons\/\d+)\.json$/.test(url.pathname) ||
     url.pathname.startsWith("/webfonts/") ||
-    (url.pathname.startsWith("/exp-ui/") || url.pathname.startsWith("/exp-ui2/") || url.pathname.startsWith("/exp-ui3/")) && url.pathname.endsWith(".woff2") ||
+    url.pathname.startsWith("/exp-ui") && url.pathname.endsWith(".woff2") ||
     url.pathname.startsWith("/sounds/")
   );
 }
@@ -108,7 +90,7 @@ self.addEventListener("activate", (event) => {
         const requests = await (await caches.open(key)).keys();
         if (requests.some((request) => {
           const url = new URL(request.url);
-          return routes.has(url.pathname) && !url.search && request.headers.get("RSC") !== "1";
+          return isHandledRoute(url.pathname) && !url.search && request.headers.get("RSC") !== "1";
         })) {
           usableVersion = key.slice(shellPrefix.length);
           break;
@@ -216,7 +198,7 @@ self.addEventListener("message", (event) => {
       if (typeof value !== "string") continue;
       let url;
       try { url = new URL(value, self.location.origin); } catch { continue; }
-      if (!isAsset(url) && !(url.origin === self.location.origin && routes.has(url.pathname) && !url.search)) continue;
+      if (!isAsset(url) && !(url.origin === self.location.origin && isHandledRoute(url.pathname) && !url.search)) continue;
       const request = new Request(url.href);
       const { name } = targetCacheFor(url);
       const cache = await caches.open(name);

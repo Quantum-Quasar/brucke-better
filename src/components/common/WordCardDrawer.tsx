@@ -15,7 +15,8 @@ import { getLanguageDefinition } from "@/data/languages";
 import { wordWithArticle } from "@/lib/gender";
 import { pluralForWord } from "@/data/noun-plurals";
 import { getLessonMetadata } from "@/lib/lesson-metadata";
-import { useCompendium, useLessonIndex } from "@/lib/content-client";
+import { peekLesson, useCompendium, useLessonIndex } from "@/lib/content-client";
+import { useViewStore } from "@/lib/view-store";
 import { buildWordEntityMaps, lookupWordEntity } from "@/lib/word-entities-core";
 import { lessonHref } from "@/lib/routes";
 import { useBackDismiss } from "@/lib/use-back-dismiss";
@@ -27,6 +28,27 @@ export const WordCardDrawer: React.FC = () => {
   return <WordCardDrawerContent activeWordId={activeWordId} />;
 };
 
+function SaveToReview({ languageId, wordId }: { languageId: string; wordId: string }) {
+  const saved = useAppStore((s) => Boolean(s.srsCards[wordId]));
+
+  return (
+    <button
+      type="button"
+      aria-live="polite"
+      aria-disabled={saved}
+      onClick={() => {
+        const store = useAppStore.getState();
+        if (store.activeLanguageId !== languageId || store.srsCards[wordId]) return;
+        store.seedSrsCards([wordId]);
+      }}
+      className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--main-color)]/40 px-3 text-xs font-mono font-semibold text-[var(--main-color)] transition enabled:cursor-pointer hover:bg-[var(--main-color)]/10 aria-disabled:cursor-default"
+    >
+      {saved && <CheckCircle2 className="h-4 w-4" aria-hidden />}
+      {saved ? "Saved to Review" : "Save to Review"}
+    </button>
+  );
+}
+
 const WordCardDrawerContent: React.FC<{ activeWordId: string }> = ({ activeWordId }) => {
   const closeDrawer = useAppStore((s) => s.closeWordDrawer);
   const { openLesson, openAtlasFamily } = useAppNavigation();
@@ -37,6 +59,11 @@ const WordCardDrawerContent: React.FC<{ activeWordId: string }> = ({ activeWordI
   const isStarred = useAppStore((s) => (s.starredWordIds[s.activeLanguageId] ?? []).includes(activeWordId));
   const toggleStarWord = useAppStore((s) => s.toggleStarWord);
   const language = getLanguageDefinition(activeLanguageId);
+  const view = useViewStore((s) => s.subView);
+  const seed = view?.kind === "lesson" && view.languageId === activeLanguageId
+    ? peekLesson(activeLanguageId, view.lessonId)?.compendium
+    : undefined;
+  const lessonWord = seed?.words[activeWordId.toLowerCase()];
   const compendium = useCompendium(activeLanguageId);
   const lessonIndex = useLessonIndex(activeLanguageId);
   const wordEntityMaps = useMemo(
@@ -49,7 +76,7 @@ const WordCardDrawerContent: React.FC<{ activeWordId: string }> = ({ activeWordI
   useBackDismiss(true, closeDrawer);
 
 
-  if (compendium.error) {
+  if (compendium.error && !lessonWord) {
     return (
       <ModalDialog onClose={closeDrawer} aria-label="Word details unavailable" className="open:flex items-center justify-center bg-black/80 p-4">
         <div className="bg-[var(--bg-color)] border border-[var(--sub-color)]/30 p-6 rounded-lg max-w-sm w-full text-center space-y-3">
@@ -65,7 +92,8 @@ const WordCardDrawerContent: React.FC<{ activeWordId: string }> = ({ activeWordI
     );
   }
 
-  if (!compendium.data || !wordEntityMaps) {
+  const data = compendium.data ?? seed;
+  if (!data || (!wordEntityMaps && !lessonWord)) {
     return (
       <ModalDialog onClose={closeDrawer} aria-label="Loading word details" className="open:flex items-center justify-center bg-black/80 p-4">
         <div className="bg-[var(--bg-color)] border border-[var(--sub-color)]/30 p-6 rounded-lg max-w-sm w-full text-center space-y-3">
@@ -83,8 +111,7 @@ const WordCardDrawerContent: React.FC<{ activeWordId: string }> = ({ activeWordI
     );
   }
 
-  const data = compendium.data;
-  const word = lookupWordEntity(wordEntityMaps, activeWordId);
+  const word = lessonWord ?? (wordEntityMaps && lookupWordEntity(wordEntityMaps, activeWordId));
 
   if (!word) {
     return (
@@ -106,7 +133,7 @@ const WordCardDrawerContent: React.FC<{ activeWordId: string }> = ({ activeWordI
   const spokenWord = wordWithArticle(word.gender, word.target_word, activeLanguageId);
 
   const shiftFamily = word.sound_shift_ids[0] ? data.shifts[word.sound_shift_ids[0]] : null;
-  const lessonId = wordEntityMaps.wordLesson[word.id];
+  const lessonId = wordEntityMaps?.wordLesson[word.id];
   const sourceLesson = lessonId
     ? lessonIndex.data?.find((lesson) => lesson.id === lessonId)
     : undefined;
@@ -187,6 +214,7 @@ const WordCardDrawerContent: React.FC<{ activeWordId: string }> = ({ activeWordI
               <GenderBadge gender={word.gender} size="lg" showLabel />
               <h2
                 id="word-drawer-title"
+                lang={activeLanguageId}
                 className="min-w-0 flex-1 break-words text-2xl leading-tight font-mono font-bold text-[var(--main-color)] tracking-tight sm:text-3xl"
               >
                 {word.target_word}
@@ -226,6 +254,9 @@ const WordCardDrawerContent: React.FC<{ activeWordId: string }> = ({ activeWordI
               </div>
             )}
             <WordFrequency word={word} />
+            {Object.hasOwn(data.words, word.id) && (
+              <SaveToReview languageId={activeLanguageId} wordId={word.id} />
+            )}
           </div>
 
           <WordCardShiftDetails word={word} />

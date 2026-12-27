@@ -5,22 +5,11 @@ import Link from "next/link";
 import { X } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 import { useAppNavigation, isModifiedClick } from "@/lib/app-navigation";
-import { loadCompendium, loadLessonIndex } from "@/lib/content-client";
+import { useSearchIndex } from "@/lib/content-client";
 import { useBackDismiss } from "@/lib/use-back-dismiss";
 import { ModalDialog } from "@/components/common/ModalDialog";
 import { getLanguageDefinition } from "@/data/languages";
-import { buildSearchIndex, searchIndex, type SearchEntry } from "@/lib/search-index";
-
-const indexes = new Map<string, Promise<SearchEntry[]>>();
-function loadIndex(languageId: string): Promise<SearchEntry[]> {
-  const cached = indexes.get(languageId);
-  if (cached) return cached;
-  const pending = Promise.all([loadCompendium(languageId), loadLessonIndex(languageId)])
-    .then(([data, lessons]) => buildSearchIndex(languageId, data, lessons))
-    .catch((error: unknown) => { indexes.delete(languageId); throw error; });
-  indexes.set(languageId, pending);
-  return pending;
-}
+import { searchIndex } from "@/lib/search-index";
 
 export default function SearchDialog({ onClose }: { onClose: () => void }) {
   const languageId = useAppStore((state) => state.activeLanguageId);
@@ -29,20 +18,8 @@ export default function SearchDialog({ onClose }: { onClose: () => void }) {
   const language = getLanguageDefinition(languageId);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [query, setQuery] = React.useState("");
-  const [index, setIndex] = React.useState<SearchEntry[] | null>(null);
-  const [error, setError] = React.useState(false);
-  const [attempt, retry] = React.useReducer((n: number) => n + 1, 0);
+  const { data: index, error, retry } = useSearchIndex(languageId);
   useBackDismiss(true, onClose);
-
-  React.useEffect(() => {
-    let cancelled = false;
-    setIndex(null);
-    setError(false);
-    void loadIndex(languageId).then((entries) => {
-      if (!cancelled) setIndex(entries);
-    }).catch(() => { if (!cancelled) setError(true); });
-    return () => { cancelled = true; };
-  }, [languageId, attempt]);
 
   const results = React.useMemo(() => index ? searchIndex(index, query) : [], [index, query]);
   const open = (id: number) => { onClose(); openLesson(languageId, id); };

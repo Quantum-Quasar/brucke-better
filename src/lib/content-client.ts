@@ -7,7 +7,8 @@
 import { useAsyncResource, type AsyncResource } from "@/lib/async-resource";
 import { EMPTY_COMPENDIUM } from "@/data/empty-compendium";
 import { LANGUAGES } from "@/data/languages";
-import type { CompendiumData, LessonIndexEntry, LessonPayload } from "@/lib/types";
+import type { CompendiumData, LessonIndexEntry, LessonPayload, WordEntity } from "@/lib/types";
+import type { SearchEntry } from "@/lib/search-index";
 
 type CompendiumPayload = Omit<CompendiumData, "wordList">;
 
@@ -28,6 +29,11 @@ export function dataUrl(languageId: string, file: string): string {
 }
 
 const cache = new Map<string, Promise<unknown>>();
+const loadedLessons = new Map<string, LessonPayload>();
+
+export function peekLesson(languageId: string, lessonId: number): LessonPayload | undefined {
+  return loadedLessons.get(dataUrl(languageId, `lessons/${lessonId}.json`));
+}
 
 const RELOAD_GUARD_KEY = "brucke_content_reload";
 
@@ -104,7 +110,8 @@ export function loadLessonIndex(languageId: string): Promise<LessonIndexEntry[]>
 export function loadLesson(languageId: string, lessonId: number): Promise<LessonPayload | null> {
   if (!AVAILABLE_LANGUAGES.has(languageId)) return Promise.resolve(null);
   if (!Number.isInteger(lessonId) || lessonId <= 0) return Promise.resolve(null);
-  return loadJson(dataUrl(languageId, "lessons/" + lessonId + ".json")).then((payload) => {
+  const url = dataUrl(languageId, `lessons/${lessonId}.json`);
+  return loadJson(url).then((payload) => {
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
       throw new Error("invalid lesson payload for " + languageId + " " + lessonId);
     }
@@ -112,6 +119,7 @@ export function loadLesson(languageId: string, lessonId: number): Promise<Lesson
     if (!typed.lesson || typeof typed.lesson !== "object" || Array.isArray(typed.lesson)) {
       throw new Error("invalid lesson payload for " + languageId + " " + lessonId);
     }
+    loadedLessons.set(url, typed);
     return typed;
   });
 }
@@ -135,7 +143,9 @@ function contentKeyPath(key: string): { languageId: string; file: string } | nul
   const [kind, languageId, lessonId] = key.split(":");
   if (!languageId) return null;
   if (kind === "compendium") return { languageId, file: "compendium.json" };
-  if (kind === "lesson-index") return { languageId, file: "lesson-index.json" };
+  if (kind === "lesson-index" || kind === "word-index" || kind === "search-index") {
+    return { languageId, file: `${kind}.json` };
+  }
   if (kind === "word-details" && languageId !== "empty") return { languageId, file: "word-details.json" };
   if (kind === "lesson" && /^\d+$/.test(lessonId ?? "")) {
     return { languageId, file: `lessons/${lessonId}.json` };
@@ -146,7 +156,9 @@ function contentKeyPath(key: string): { languageId: string; file: string } | nul
 function clearContentCache(key: string) {
   const target = contentKeyPath(key);
   if (!target) return;
-  cache.delete(dataUrl(target.languageId, target.file));
+  const url = dataUrl(target.languageId, target.file);
+  cache.delete(url);
+  loadedLessons.delete(url);
 }
 
 function loadCompendiumKey(key: string): Promise<CompendiumData> {
@@ -155,6 +167,30 @@ function loadCompendiumKey(key: string): Promise<CompendiumData> {
 
 function loadLessonIndexKey(key: string): Promise<LessonIndexEntry[]> {
   return loadLessonIndex(key.slice("lesson-index:".length));
+}
+
+type WordIndex = Record<string, Pick<WordEntity, "id" | "target_word" | "english_meaning" | "gender">>;
+
+function loadWordIndexKey(key: string): Promise<WordIndex> {
+  const languageId = key.slice("word-index:".length);
+  if (!AVAILABLE_LANGUAGES.has(languageId)) return Promise.resolve({});
+  return loadJson<WordIndex>(dataUrl(languageId, "word-index.json"));
+}
+
+export function useWordIndex(languageId: string): AsyncResource<WordIndex> {
+  return useContentResource(`word-index:${languageId}`, loadWordIndexKey);
+}
+
+async function loadSearchIndexKey(key: string): Promise<SearchEntry[]> {
+  const languageId = key.slice("search-index:".length);
+  if (!AVAILABLE_LANGUAGES.has(languageId)) return [];
+  const entries = await loadJson<SearchEntry[]>(dataUrl(languageId, "search-index.json"));
+  if (!Array.isArray(entries)) throw new Error("Invalid search index");
+  return entries;
+}
+
+export function useSearchIndex(languageId: string): AsyncResource<SearchEntry[]> {
+  return useContentResource(`search-index:${languageId}`, loadSearchIndexKey);
 }
 
 function loadLessonKey(key: string): Promise<LessonPayload | null> {

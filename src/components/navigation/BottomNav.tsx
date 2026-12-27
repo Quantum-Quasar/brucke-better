@@ -11,7 +11,7 @@ import { captureScroll } from "@/lib/scroll-memory";
 import { getDueCards } from "@/lib/srs";
 import { prefetchAtlasContent, prefetchReviewContent } from "@/lib/content-client";
 
-const EXPLORE_ROUTES = ["/atlas", "/panorama", "/read", "/practice"];
+const EXPLORE_ROUTES = ["/atlas", "/words", "/panorama", "/read", "/practice"];
 const ME_ROUTES = ["/settings", "/cando", "/mistakes", "/about"];
 
 function matchesPrefix(pathname: string, prefixes: string[]): boolean {

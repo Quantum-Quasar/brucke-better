@@ -16,6 +16,7 @@ import { NL_LESSONS } from "../src/data/dutch/lessons-nl";
 import { PANORAMA_LINKS } from "../src/data/panorama-links";
 import { trimCompendium } from "../src/lib/lesson-payload";
 import { buildWordEntityMaps } from "../src/lib/word-entities-core";
+import { buildSearchIndex } from "../src/lib/search-index";
 import type { CompendiumData, Lesson, LessonIndexEntry, ShiftFamily } from "../src/lib/types";
 import frequencyRanks from "../src/data/frequency-ranks.json";
 import frequencyProvenance from "../src/data/frequency-provenance.json";
@@ -85,7 +86,7 @@ export function exportClientData(
   outDir = OUT_DIR,
   shiftNamesPath = SHIFT_NAMES_PATH,
   exerciseCountsPath = path.join(path.dirname(shiftNamesPath), "lesson-exercise-counts.json"),
-  panoramaMapPath = path.join(process.cwd(), "src", "data", "panorama-lesson-map.json")
+  panoramaMapPath = path.join(path.dirname(shiftNamesPath), "panorama-lesson-map.json")
 ) {
   const shiftNames: Record<string, Array<{ id: string; symbol: string; name: string }>> = {};
   const exerciseCounts: Record<string, Record<number, number>> = {};
@@ -131,6 +132,11 @@ export function exportClientData(
     totalBytes += writeJsonIfChanged(path.join(langDir, "compendium.json"), leanPayload);
     totalBytes += writeJsonIfChanged(path.join(langDir, "word-details.json"), wordDetails);
     totalBytes += writeJsonIfChanged(path.join(langDir, "lesson-index.json"), indexEntries);
+    totalBytes += writeJsonIfChanged(path.join(langDir, "search-index.json"),
+      buildSearchIndex(language.id, compendium, indexEntries, entities));
+    totalBytes += writeJsonIfChanged(path.join(langDir, "word-index.json"),
+      Object.fromEntries(Object.values(payload.words).map(({ id, target_word, english_meaning, gender }) =>
+        [id, { id, target_word, english_meaning, gender }])));
 
     for (let i = 0; i < language.lessons.length; i++) {
       const lesson = language.lessons[i];

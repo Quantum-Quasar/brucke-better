@@ -34,11 +34,19 @@ export interface OfflineCourseProgress {
   failed: number;
 }
 
-/**
- * Download and cache the entire active language course (index, compendium,
- * word details, and all lesson JSON payloads) into a dedicated non-evicted
- * cache using versioned dataUrl() paths so the course remains usable offline.
- */
+// Only publish a completion marker after every file is safely cached. Existing
+// downloads (before markers) and interrupted updates must not look current.
+function courseMarker(languageId: string) {
+  return `/data/${languageId}/offline-version`;
+}
+
+export async function courseNeedsUpdate(languageId: string): Promise<boolean> {
+  if (!("caches" in window)) return false;
+  const cache = await window.caches.open(OFFLINE_COURSES_CACHE);
+  const marker = await cache.match(courseMarker(languageId));
+  if (marker) return (await marker.text()) !== dataUrl(languageId, "lesson-index.json");
+  return Boolean(await cache.match(dataUrl(languageId, "lesson-index.json"), { ignoreSearch: true }));
+}
 export async function downloadCourseForOffline(
   languageId: string,
   onProgress?: (progress: OfflineCourseProgress) => void
@@ -51,21 +59,24 @@ export async function downloadCourseForOffline(
     dataUrl(languageId, "lesson-index.json"),
     dataUrl(languageId, "compendium.json"),
     dataUrl(languageId, "word-details.json"),
+    dataUrl(languageId, "word-index.json"),
+    dataUrl(languageId, "search-index.json"),
   ];
 
   const indexRes = await fetch(baseUrls[0], { cache: "no-cache" });
   if (!indexRes.ok) {
     throw new Error(`Could not load ${languageId} lesson index (${indexRes.status}).`);
   }
-  const indexData = (await indexRes.clone().json()) as Array<{ id: number }>;
-  const lessonUrls = Array.isArray(indexData)
-    ? indexData
-        .filter((entry) => typeof entry?.id === "number")
-        .map((entry) => dataUrl(languageId, `lessons/${entry.id}.json`))
-    : [];
+  const indexData = await indexRes.clone().json();
+  if (!Array.isArray(indexData) || !indexData.length ||
+      indexData.some((entry) => !Number.isSafeInteger(entry?.id) || entry.id <= 0)) {
+    throw new Error("Invalid offline lesson index");
+  }
+  const lessonUrls = indexData.map((entry) => dataUrl(languageId, `lessons/${entry.id}.json`));
 
   const allUrls = [...baseUrls, ...lessonUrls];
   const cache = await window.caches.open(OFFLINE_COURSES_CACHE);
+  const priorFiles = await cache.keys();
   await cache.put(baseUrls[0], indexRes);
 
   let done = 1;
@@ -96,5 +107,16 @@ export async function downloadCourseForOffline(
     );
   }
 
+  if (failed === 0) {
+    const marker = courseMarker(languageId);
+    await cache.put(marker, new Response(baseUrls[0]));
+    const keep = new Set(allUrls);
+    for (const request of priorFiles) {
+      const { pathname, search } = new URL(request.url);
+      if (pathname.startsWith(`/data/${languageId}/`) && pathname !== marker && !keep.has(pathname + search)) {
+        await cache.delete(request);
+      }
+    }
+  }
   return { done, total, failed };
 }

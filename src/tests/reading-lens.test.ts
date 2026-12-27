@@ -111,6 +111,38 @@ describe("reading-lens", () => {
     expect(reconstructed).toBe("Wasser, Bruder, Handy, xyzzyword!");
   });
 
+  it("recognizes regular French and Spanish present forms only in the active language", () => {
+    const fr = analyzeReadingText(
+      "J'étudie, parlons, finissent, commençons, rangeons",
+      frenchCompendium,
+      { étudier: "mastered" },
+      "fr"
+    );
+    expect(fr.tokens.filter((t) => t.kind === "word").map((t) => t.word?.id))
+      .toEqual(["étudier", "parler", "finir", "commencer", "ranger"]);
+    expect(fr.masteredCount).toBe(1);
+
+    const es = analyzeReadingText("hablo, comemos, vivís", spanishCompendium, { vivir: "encountered" }, "es");
+    expect(es.tokens.filter((t) => t.kind === "word").map((t) => t.word?.id))
+      .toEqual(["hablar", "comer", "vivir"]);
+    expect(es.encounteredCount).toBe(1);
+    expect(analyzeReadingText("hablo", spanishCompendium, {}, "de").inCourseCount).toBe(0);
+  });
+
+  it("does not turn a noun ending in -er into a French verb", () => {
+    const result = analyzeReadingText("hivons", frenchCompendium, {}, "fr");
+    expect(result.unknownCount).toBe(1);
+  });
+
+  it("falls back to German for unknown course ids without resolving prototype members", () => {
+    for (const id of ["xx", "constructor", "__proto__", "toString"]) {
+      expect(getReadingSamples(id).map((sample) => sample.id)).toEqual(getReadingSamples("de").map((sample) => sample.id));
+      expect(getFunctionWordSet(id)).toEqual(getFunctionWordSet("de"));
+    }
+    expect(getFunctionWordSet()).toEqual(getFunctionWordSet("de"));
+    expect(getFunctionWordSet("fr")).not.toEqual(getFunctionWordSet("de"));
+  });
+
   it("does not trigger false-friend false positives via suffix stripping (Fasten, raten)", () => {
     const result = analyzeReadingText("Fasten und raten", compendium, {});
     expect(result.falseFriendCount).toBe(0);

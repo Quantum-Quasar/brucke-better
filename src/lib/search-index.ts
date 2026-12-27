@@ -35,9 +35,12 @@ export function normalizeSearch(value: string): string {
   return value.normalize("NFKD").replace(DIACRITICS_RE, "").toLowerCase().replace(ESZETT_RE, "ss").trim();
 }
 
-/** Built only after search opens; no language content is bundled with this module. */
-export function buildSearchIndex(languageId: string, data: CompendiumData, lessons: SearchLessonSource[]): SearchEntry[] {
-  const entities = buildWordEntityMaps(languageId, data, lessons).entities;
+export function buildSearchIndex(
+  languageId: string,
+  data: CompendiumData,
+  lessons: SearchLessonSource[],
+  entities = buildWordEntityMaps(languageId, data, lessons).entities,
+): SearchEntry[] {
   const teaching = buildTeachingLessonMap(lessons);
   const refs = new Map<number, SearchLesson>();
   for (let i = 0; i < lessons.length; i++) {

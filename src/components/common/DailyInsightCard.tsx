@@ -5,7 +5,7 @@ import Link from "next/link";
 import { BookOpen, Check, Share2, Sparkles, Volume2, X } from "lucide-react";
 import { getLanguageDefinition } from "@/data/languages";
 import { playTargetAudio } from "@/lib/audio";
-import { useCompendium } from "@/lib/content-client";
+import { useWordIndex } from "@/lib/content-client";
 import { wordWithArticle } from "@/lib/gender";
 import { readStorageString, writeStorageString } from "@/lib/safe-storage";
 import { useAppStore } from "@/lib/store";
@@ -78,16 +78,16 @@ export const DailyInsightCard: React.FC<DailyInsightCardProps> = ({
     }
     return ids.sort();
   }, [wordMastery]);
-  const { data: compendium } = useCompendium(
+  const { data: words } = useWordIndex(
     visible && isDesktop && learnedIds.length > 0 ? activeLanguageId : ""
   );
 
   const wordOfTheDay = useMemo(() => {
-    if (!compendium) return null;
-    const knownIds = learnedIds.filter((id) => Boolean(compendium.words[id]));
+    if (!words) return null;
+    const knownIds = learnedIds.filter((id) => Object.hasOwn(words, id));
     if (knownIds.length === 0) return null;
-    return compendium.words[knownIds[hashDateKey(localDateKey()) % knownIds.length]] ?? null;
-  }, [learnedIds, compendium]);
+    return words[knownIds[hashDateKey(localDateKey()) % knownIds.length]];
+  }, [learnedIds, words]);
 
   const handleDismiss = () => {
     setVisible(false);
@@ -95,7 +95,9 @@ export const DailyInsightCard: React.FC<DailyInsightCardProps> = ({
   };
 
   const handleShare = async () => {
-    const textToShare = `${languageName} Etymology Note:
+    const textToShare = wordOfTheDay
+      ? `${languageName} word of the day: ${wordWithArticle(wordOfTheDay.gender, wordOfTheDay.target_word, activeLanguageId)} — ${wordOfTheDay.english_meaning}`
+      : `${languageName} Etymology Note:
 "${insight.german_expression}" (${insight.english_meaning})
 ${insight.cultural_etymology}
 Principle: ${insight.takeaway_principle}`;
@@ -103,7 +105,7 @@ Principle: ${insight.takeaway_principle}`;
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({
-          title: `Brücke: ${insight.german_expression}`,
+          title: wordOfTheDay ? `Brücke: ${wordOfTheDay.target_word}` : `Brücke: ${insight.german_expression}`,
           text: textToShare,
         });
         return;
@@ -156,7 +158,7 @@ Principle: ${insight.takeaway_principle}`;
       </div>
 
       <div className="mt-2">
-        <h2 className="truncate font-mono text-sm font-bold tracking-tight text-[var(--text-color)]">
+        <h2 lang={activeLanguageId} className="truncate font-mono text-sm font-bold tracking-tight text-[var(--text-color)]">
           {insight.german_expression}
         </h2>
         <p className="font-mono text-[11px] text-[var(--main-color)]">{insight.english_meaning}</p>

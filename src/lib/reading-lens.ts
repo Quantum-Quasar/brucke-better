@@ -112,7 +112,7 @@ export const READING_SAMPLES: Record<string, ReadingSample[]> = {
 };
 
 export function getReadingSamples(languageId: string): ReadingSample[] {
-  return READING_SAMPLES[languageId] ?? READING_SAMPLES.de;
+  return (Object.hasOwn(READING_SAMPLES, languageId) ? READING_SAMPLES[languageId] : undefined) ?? READING_SAMPLES.de;
 }
 
 const LEADING_ARTICLE_RE = /^(?:der|die|das|den|dem|des|ein|eine|le|la|les|un|une|el|los|las|de|het|een)\s+/i;
@@ -149,18 +149,12 @@ export const FUNCTION_WORDS_BY_LANGUAGE: Record<string, ReadonlySet<string>> = {
   nl: new Set(DUTCH_FUNCTION_WORDS),
 };
 
-const ALL_FUNCTION_WORDS: ReadonlySet<string> = new Set([
-  ...GERMAN_FUNCTION_WORDS,
-  ...FRENCH_FUNCTION_WORDS,
-  ...SPANISH_FUNCTION_WORDS,
-  ...DUTCH_FUNCTION_WORDS,
-]);
-
 export function getFunctionWordSet(languageId?: string): ReadonlySet<string> {
-  if (languageId && FUNCTION_WORDS_BY_LANGUAGE[languageId]) {
+  if (languageId && Object.hasOwn(FUNCTION_WORDS_BY_LANGUAGE, languageId)) {
     return FUNCTION_WORDS_BY_LANGUAGE[languageId];
   }
-  return ALL_FUNCTION_WORDS;
+  // Unknown/missing course ids fall back to German, like getReadingSamples.
+  return FUNCTION_WORDS_BY_LANGUAGE.de;
 }
 
 /** Normalize a surface word for case-insensitive matching. */
@@ -178,10 +172,15 @@ function stripElision(token: string): string {
 }
 
 /** Generate candidate lookup keys for a single token (exact match first, then light inflectional fallbacks). */
-function candidateKeys(normalized: string): string[] {
+function candidateKeys(normalized: string, languageId?: string): string[] {
   const base = stripElision(normalized);
   const candidates: string[] = [normalized];
   if (base !== normalized) candidates.push(base);
+
+  if (languageId === "fr" || languageId === "es") {
+    if (base.length >= 4 && base.endsWith("s")) candidates.push(base.slice(0, -1));
+    return candidates;
+  }
 
   if (base.length >= 4) {
     // Simple inflected verb/noun fallbacks (e.g., trinke -> trinken, lerne -> lernen, komme -> kommen)
@@ -284,11 +283,46 @@ function buildLookupMaps(compendium: CompendiumData): LookupMaps {
   return maps;
 }
 
+// Regular present-tense forms only. Require an actual verb headword, not
+// an alias or a noun that happens to end like an infinitive.
+const PRESENT_ENDINGS = {
+  fr: [
+    [/(?:ons|ez|ent|es|e)$/, "er"],
+    [/(?:issons|issez|issent|is|it)$/, "ir"],
+  ],
+  es: [
+    [/(?:amos|áis|an|as|a|o)$/, "ar"],
+    [/(?:emos|éis|en|es|e|o)$/, "er"],
+    [/(?:imos|ís|en|es|e|o)$/, "ir"],
+  ],
+} as const;
+
+function lookupPresentVerb(maps: LookupMaps, base: string, languageId: "fr" | "es"): WordEntity | null {
+  if (base.length < 4 || getFunctionWordSet(languageId).has(base)) return null;
+  let match: WordEntity | null = null;
+  for (const [ending, infinitive] of PRESENT_ENDINGS[languageId]) {
+    let stem = base.replace(ending, "");
+    if (stem === base || stem.length < 3) continue;
+    if (languageId === "fr" && infinitive === "er" && base.endsWith("ons")) {
+      // nous rangeons / commençons keep a soft G/C before -ons.
+      if (stem.endsWith("ge")) stem = stem.slice(0, -1);
+      else if (stem.endsWith("ç")) stem = `${stem.slice(0, -1)}c`;
+    }
+    const key = stem + infinitive;
+    const verb = maps.wordByKey.get(key);
+    if (verb?.domain !== "verbs" || verb.target_word !== key) continue;
+    if (match) return null; // More than one plausible infinitive.
+    match = verb;
+  }
+  return match;
+}
+
 function lookupWord(
   maps: LookupMaps,
   raw: string,
   normalized: string,
-  isSentenceStart: boolean
+  isSentenceStart: boolean,
+  languageId?: string
 ): WordEntity | null {
   const exactTrimmed = raw.normalize("NFC").trim();
   const exactBase = stripElision(exactTrimmed);
@@ -306,7 +340,7 @@ function lookupWord(
     exactTrimmed[0] !== exactTrimmed[0].toLocaleLowerCase() &&
     exactTrimmed.slice(1) === exactTrimmed.slice(1).toLocaleLowerCase();
 
-  for (const key of candidateKeys(normalized)) {
+  for (const key of candidateKeys(normalized, languageId)) {
     const found = maps.wordByKey.get(key);
     if (!found) continue;
     if (isCapitalizedMidSentence) {
@@ -317,6 +351,9 @@ function lookupWord(
       if (targetIsLower) continue;
     }
     return found;
+  }
+  if (!isCapitalizedMidSentence && (languageId === "fr" || languageId === "es")) {
+    return lookupPresentVerb(maps, stripElision(normalized), languageId);
   }
   return null;
 }
@@ -401,7 +438,7 @@ export function analyzeReadingText(
 
     totalWords += 1;
     const normalized = normalizeReadingToken(part);
-    const word = lookupWord(maps, part, normalized, isSentenceStart);
+    const word = lookupWord(maps, part, normalized, isSentenceStart, languageId);
     const falseFriend = lookupFalseFriend(maps, part, normalized);
     isSentenceStart = false;
 

@@ -34,7 +34,7 @@ test("loads only the opened lesson and resumes visited practice after an offline
   await page.getByRole("button", { name: /^continue/i }).click();
   await expect(page.getByText(/problem 2 of 5/i)).toBeVisible();
   const lesson = page.getByRole("dialog", { name: "Lesson 1", exact: true });
-  const matching = lesson.getByRole("group", { name: "Match each English verb with its German -en twin:" });
+  const matching = lesson.getByRole("group", { name: "Match the English words with the German verbs and body parts:" });
   await expect(matching.getByRole("button", { name: "come", exact: true })).toBeEnabled();
   expect([...new Set(lessons)]).toEqual(["/data/de/lessons/1.json"]);
 
