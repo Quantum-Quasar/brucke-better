@@ -121,6 +121,7 @@ describe("dutch course content", () => {
     const gateIds = NL_TRAIL_GATES.map((g) => g.id);
     expect(new Set(gateIds).size).toBe(gateIds.length);
 
+    expect(dutchCompendium.dailyInsights).toEqual(DUTCH_INSIGHTS);
     const days = DUTCH_INSIGHTS.map((i) => i.day);
     expect(new Set(days).size).toBe(days.length);
 

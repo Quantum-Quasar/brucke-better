@@ -182,6 +182,42 @@ export function buildArticleContextCloze(
   return null;
 }
 
+/** Keep the prompt, the answer and the case explanation on the same example. */
+export function buildArticleEntity(languageId: string, word: WordEntity): WordEntity {
+  const articleOptions = ARTICLE_OPTIONS_BY_LANG[languageId] ?? ARTICLE_OPTIONS_BY_LANG.de;
+  const baseArticle = displayArticle(word.gender, word.target_word, languageId) ?? word.gender!;
+  const contextCloze = buildArticleContextCloze(word.context_phrase, word.target_word, word.gender, languageId);
+  const correctArticle = contextCloze?.article ?? baseArticle;
+  const opts = articleOptions.includes(correctArticle)
+    ? articleOptions
+    : [correctArticle, ...articleOptions.slice(0, 3)];
+  const phraseWithArticle = (article: string) =>
+    article.endsWith("'") ? `${article}${word.target_word}` : `${article} ${word.target_word}`;
+  const anchorNote =
+    contextCloze && correctArticle !== baseArticle
+      ? `Accusative form of "${phraseWithArticle(baseArticle)}" → "${phraseWithArticle(correctArticle)}". ${word.etymology_derivation}`
+      : `Gender anchor for "${word.target_word}": ${phraseWithArticle(baseArticle)}. ${word.etymology_derivation}`;
+  return {
+    id: `article_${word.id}`,
+    target_word: correctArticle,
+    english_cognate: `- ${word.target_word}`,
+    english_meaning: `${word.english_meaning} (cognate: ${word.english_cognate})`,
+    gender: word.gender,
+    ipa: word.ipa,
+    sound_shift_ids: word.sound_shift_ids,
+    shift_rule: `Article & Gender · ${word.target_word}`,
+    context_phrase: word.context_phrase,
+    context_translation: word.context_translation,
+    etymology_derivation: anchorNote,
+    domain: word.domain,
+    supportedModes: ["mcq"],
+    customMcqOptions: opts,
+    promptLabel: contextCloze ? "article in context" : "article & gender mcq",
+    articleCloze: contextCloze?.cloze,
+    frequencyRank: null,
+  };
+}
+
 export function buildWordEntityMaps(
   languageId: string,
   data: WordEntityCompendium,
@@ -205,45 +241,15 @@ export function buildWordEntityMaps(
   }
   const sentences: WordEntity[] = [];
   const articles: WordEntity[] = [];
-  const articleOptions = ARTICLE_OPTIONS_BY_LANG[languageId] ?? ARTICLE_OPTIONS_BY_LANG.de;
 
   // Synthesize MCQ-only Article & Gender review entities for every gendered noun
   for (const word of Object.values(data.words)) {
     if (!word.gender) continue;
-    const baseArticle = displayArticle(word.gender, word.target_word, languageId) ?? word.gender;
-    const contextCloze = buildArticleContextCloze(word.context_phrase, word.target_word, word.gender, languageId);
-    const correctArticle = contextCloze?.article ?? baseArticle;
-    const id = `article_${word.id}`;
-    const opts = articleOptions.includes(correctArticle)
-      ? articleOptions
-      : [correctArticle, ...articleOptions.slice(0, 3)];
-    const anchorNote =
-      contextCloze && correctArticle !== baseArticle
-        ? `Accusative form of "${baseArticle} ${word.target_word}" → "${correctArticle} ${word.target_word}". ${word.etymology_derivation}`
-        : `Gender anchor for "${word.target_word}": ${baseArticle} ${word.target_word}. ${word.etymology_derivation}`;
-    const articleEntity: WordEntity = {
-      id,
-      target_word: correctArticle,
-      english_cognate: `- ${word.target_word}`,
-      english_meaning: `${word.english_meaning} (cognate: ${word.english_cognate})`,
-      gender: word.gender,
-      ipa: word.ipa,
-      sound_shift_ids: word.sound_shift_ids,
-      shift_rule: `Article & Gender · ${word.target_word}`,
-      context_phrase: word.context_phrase,
-      context_translation: word.context_translation,
-      etymology_derivation: anchorNote,
-      domain: word.domain,
-      supportedModes: ["mcq"],
-      customMcqOptions: opts,
-      promptLabel: contextCloze ? "article in context" : "article & gender mcq",
-      articleCloze: contextCloze?.cloze,
-      frequencyRank: null,
-    };
-    entities[id] = articleEntity;
+    const articleEntity = buildArticleEntity(languageId, word);
+    entities[articleEntity.id] = articleEntity;
     articles.push(articleEntity);
     if (word.id in wordLesson) {
-      wordLesson[id] = wordLesson[word.id];
+      wordLesson[articleEntity.id] = wordLesson[word.id];
     }
   }
 
@@ -256,7 +262,7 @@ export function buildWordEntityMaps(
       english_cognate: compound.literal_morphemes,
       english_meaning: `${compound.real_meaning} (lit. "${compound.literal_morphemes}")`,
       gender: compound.gender,
-      ipa: ipa.compound[compound.id] || "/kɔmˈpoːzɪtʊm/",
+      ipa: ipa.compound[compound.id] || (languageId === "de" ? "/kɔmˈpoːzɪtʊm/" : ""),
       sound_shift_ids: [],
       shift_rule: "Compound Calque",
       context_phrase: compound.example_sentence ?? compound.compound,
@@ -275,7 +281,7 @@ export function buildWordEntityMaps(
       english_cognate: `≠ ${falseFriend.looks_like}`,
       english_meaning: falseFriend.actual_meaning,
       gender: null,
-      ipa: ipa.falseFriend[falseFriend.id] || "/faɫʃɐ fʁɔʏ̯nt/",
+      ipa: ipa.falseFriend[falseFriend.id] || (languageId === "de" ? "/faɫʃɐ fʁɔʏ̯nt/" : ""),
       sound_shift_ids: [],
       shift_rule: "False Friend Trap",
       context_phrase: falseFriend.example_sentence ?? `${falseFriend.german_word} means "${falseFriend.actual_meaning}"`,

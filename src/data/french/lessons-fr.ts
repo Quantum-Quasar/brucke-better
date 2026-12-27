@@ -1,4 +1,6 @@
 import type { Lesson } from "@/lib/types";
+import { withSentenceFoils } from "../sentence-foils";
+import { sentenceFoils } from "../sentence-foils-fr";
 import lesson1 from "./lessons/1";
 import lesson101 from "./lessons/101";
 import lesson102 from "./lessons/102";
@@ -170,7 +172,7 @@ import lesson5231 from "./lessons/5231";
 import lesson5232 from "./lessons/5232";
 
 // Build-time aggregate only. Browsers fetch individual /data/<lang>/lessons/<id>.json payloads.
-export const FR_LESSONS: Lesson[] = [
+export const FR_LESSONS: Lesson[] = withSentenceFoils([
   lesson1,
   lesson101,
   lesson102,
@@ -340,4 +342,4 @@ export const FR_LESSONS: Lesson[] = [
   lesson5222,
   lesson5231,
   lesson5232,
-];
+], sentenceFoils);

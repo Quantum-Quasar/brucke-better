@@ -6,6 +6,7 @@ import type {
   ShiftFamily,
   WordEntity,
 } from "@/lib/types";
+import { DUTCH_INSIGHTS } from "./insights-nl";
 
 // The Dutch compendium — authored directly as typed data (not markdown).
 // word_connections.md is the German pipeline's source of truth and stays
@@ -144,7 +145,7 @@ const WORDS: WordEntity[] = [
   W("gedachte", "gedachte", "de", "thought", "thought", "/ɣəˈdɑxtə/", ["gh_ch", "th_d"], "gh ↔ ch; th ↔ d", "Die gedachte is goed.", "That thought is good.", "English thought and Dutch gedachte are the same noun; both preserve the old th/gh story.", "language"),
   W("zingen", "zingen", null, "sing", "to sing", "/ˈzɪŋən/", ["s_z"], "s ↔ Dutch z", "Wij zingen samen.", "We sing together.", "English sing and Dutch zingen are the same verb; s voiced to z.", "verbs"),
   W("vinden", "vinden", null, "find", "to find; to think (opinion)", "/ˈvɪndən/", [], "West Germanic *finþan", "Ik vind het goed.", "I think it is good.", "English find and Dutch vinden are the same verb; Dutch also uses it for opinions.", "verbs"),
-  W("geven", "geven", null, "give", "to give", "/ˈɣeːvən/", [], "West Germanic *geban", "Ik geef je het boek.", "I give you the book.", "English give and Dutch geven are the same verb; English g comes from Norse influence.", "verbs"),
+  W("geven", "geven", null, "give", "to give", "/ˈɣeːvən/", ["g_y"], "West Germanic *geban", "Ik geef je het boek.", "I give you the book.", "English give and Dutch geven are the same verb; English g comes from Norse influence.", "verbs"),
   W("nemen", "nemen", null, "take", "to take", "/ˈneːmən/", [], "West Germanic *neman", "Ik neem de trein.", "I take the train.", "English nim is archaic; Dutch nemen kept the everyday verb.", "verbs"),
   W("krijgen", "krijgen", null, "get", "to get, receive", "/ˈkrɛiɣən/", ["vowel_ij"], "ij ↔ English i", "Ik krijg een boek.", "I get a book.", "The ij vowel is the Dutch spelling of the old long i.", "verbs"),
   W("werken", "werken", null, "work", "to work", "/ˈʋɛrkən/", [], "West Germanic *werkōn", "Ik werk hier.", "I work here.", "English work and Dutch werken are the same verb.", "verbs"),
@@ -209,7 +210,7 @@ const WORDS: WordEntity[] = [
   W("moeder", "moeder", "de", "mother", "mother", "/ˈmudər/", ["th_d"], "th ↔ Dutch d", "Mijn moeder is hier.", "My mother is here.", "English mother and Dutch moeder are the same word.", "family"),
   W("broer", "broer", "de", "brother", "brother", "/brur/", ["th_d"], "th ↔ Dutch d", "Mijn broer is hier.", "My brother is here.", "English brother and Dutch broer are cognate; Dutch shortened the word.", "family"),
   W("zus", "zus", "de", "sis", "sister", "/zʏs/", [], "short for zuster", "Mijn zus is hier.", "My sister is here.", "A short form of zuster; English sis is a playful cousin.", "family"),
-  W("zoon", "zoon", "de", "son", "son", "/zoːn/", ["s_z"], "s ↔ Dutch z", "Mijn zoon werkt.", "My son works.", "English son and Dutch zoon are the same word; s voiced to z.", "family"),  W("zuid", "zuid", "het", "south", "south", "/zœyt/", ["s_z", "vowel_ui", "th_d"], "s ↔ z; ui ↔ ou; th ↔ d", "Het zuiden is koud.", "The south is cold.", "English south and Dutch zuid are cognate; the final th became d.", "place"),
+  W("zoon", "zoon", "de", "son", "son", "/zoːn/", ["s_z", "vowel_oe"], "s ↔ Dutch z", "Mijn zoon werkt.", "My son works.", "English son and Dutch zoon are the same word; s voiced to z.", "family"),  W("zuid", "zuid", "het", "south", "south", "/zœyt/", ["s_z", "vowel_ui", "th_d"], "s ↔ z; ui ↔ ou; th ↔ d", "Het zuiden is koud.", "The south is cold.", "English south and Dutch zuid are cognate; the final th became d.", "place"),
   W("dochter", "dochter", "de", "daughter", "daughter", "/ˈdɔxtər/", ["gh_ch", "th_d"], "gh ↔ ch; th ↔ d", "De dochter is hier.", "The daughter is here.", "English daughter and Dutch dochter share both the gh/ch and th/d correspondences.", "family"),
   W("vriend", "vriend", "de", "friend", "friend", "/vrint/", ["f_v"], "f ↔ Dutch v", "Mijn vriend is hier.", "My friend is here.", "English friend and Dutch vriend are the same word; the final d devoices to t.", "people"),
   W("familie", "familie", "de", "family", "family", "/faːˈmili/", [], "Latin familia", "Wij zijn familie.", "We are family.", "A Latin loan shared by English and Dutch.", "family"),
@@ -248,7 +249,7 @@ const WORDS: WordEntity[] = [
   W("deur", "deur", "de", "door", "door", "/døːr/", ["vowel_oe"], "eu ↔ English oo", "De deur is open.", "The door is open.", "English door and Dutch deur are the same word; German shifted d to t in its cognate.", "home"),
   W("raam", "raam", "het", "frame", "window", "/raːm/", [], "West Germanic *ramō", "Het raam is open.", "The window is open.", "German Rahmen ('frame') is the cousin; Dutch narrowed raam to window.", "home"),
   W("muur", "muur", "de", "mure", "wall", "/myr/", [], "Latin mūrus", "De muur is wit.", "The wall is white.", "Latin mūrus gave English mural and Dutch muur.", "home"),
-  W("vloer", "vloer", "de", "floor", "floor", "/vlur/", [], "West Germanic *flōruz", "De vloer is koud.", "The floor is cold.", "English floor and Dutch vloer are the same word; f voiced to v.", "home"),
+  W("vloer", "vloer", "de", "floor", "floor", "/vlur/", ["f_v"], "West Germanic *flōruz", "De vloer is koud.", "The floor is cold.", "English floor and Dutch vloer are the same word; f voiced to v.", "home"),
   W("tafel", "tafel", "de", "table", "table", "/ˈtaːfəl/", [], "Latin tabula", "De tafel is groot.", "The table is big.", "Latin tabula gave English table and Dutch tafel.", "home"),
   W("stoel", "stoel", "de", "stool", "chair", "/stul/", ["vowel_oe"], "oe ↔ English oo", "De stoel is oud.", "The chair is old.", "English stool and Dutch stoel are the same word; Dutch narrowed it to chair.", "home"),
   W("bed", "bed", "het", "bed", "bed", "/bɛt/", [], "West Germanic *badją", "Het bed is warm.", "The bed is warm.", "English bed and Dutch bed are direct twins.", "home"),
@@ -270,7 +271,7 @@ const WORDS: WordEntity[] = [
   W("vuur", "vuur", "het", "fire", "fire", "/vyr/", ["f_v"], "f ↔ Dutch v", "Het vuur is warm.", "The fire is warm.", "English fire and Dutch vuur are cognate; f voiced to v.", "nature"),
   W("boom", "boom", "de", "beam", "tree", "/boːm/", [], "West Germanic *baumaz", "De boom is groot.", "The tree is big.", "English beam and Dutch boom share the old 'tree' sense.", "nature"),
   W("bloem", "bloem", "de", "bloom", "flower", "/blum/", ["vowel_oe"], "oe ↔ English oo", "De bloem is rood.", "The flower is red.", "English bloom and Dutch bloem are the same word.", "nature"),
-  W("gras", "gras", "het", "grass", "grass", "/ɣrɑs/", [], "West Germanic *grasą", "Het gras is groen.", "The grass is green.", "English grass and Dutch gras are direct twins.", "nature"),
+  W("gras", "gras", "het", "grass", "grass", "/ɣrɑs/", ["g_y"], "West Germanic *grasą", "Het gras is groen.", "The grass is green.", "English grass and Dutch gras are direct twins.", "nature"),
   W("dier", "dier", "het", "deer", "animal", "/dir/", [], "West Germanic *deuzą", "Het dier slaapt.", "The animal sleeps.", "English deer narrowed the meaning to one species; Dutch kept 'animal'.", "animals"),
   W("hond", "hond", "de", "hound", "dog", "/ɦɔnt/", [], "West Germanic *hundaz", "De hond is klein.", "The dog is small.", "English hound and Dutch hond are the same word; the final d devoices.", "animals"),
   W("kat", "kat", "de", "cat", "cat", "/kɑt/", [], "West Germanic *kattuz", "De kat slaapt.", "The cat sleeps.", "The same word as English cat.", "animals"),
@@ -289,7 +290,7 @@ const WORDS: WordEntity[] = [
   // --- adjectives, time, numbers -------------------------------------------
   W("goed", "goed", null, "good", "good", "/ɣut/", ["g_y", "vowel_oe"], "g ↔ English g; oe ↔ oo", "Het boek is goed.", "The book is good.", "English good and Dutch goed are the same word.", "adjectives"),
   W("goud", "goud", "het", "gold", "gold", "/ɣɑut/", ["g_y"], "g ↔ English g", "Het goud is mooi.", "The gold is beautiful.", "English gold and Dutch goud are the same word.", "nature"),
-  W("gans", "gans", "de", "goose", "goose", "/ɣɑns/", [], "West Germanic *gans", "De gans is groot.", "The goose is big.", "English goose and Dutch gans are the same word.", "animals"),
+  W("gans", "gans", "de", "goose", "goose", "/ɣɑns/", ["g_y"], "West Germanic *gans", "De gans is groot.", "The goose is big.", "English goose and Dutch gans are the same word.", "animals"),
   W("slecht", "slecht", null, "slight", "bad", "/slɛxt/", ["gh_ch"], "gh ↔ Dutch ch", "Het weer is slecht.", "The weather is bad.", "English slight is the old cousin; Dutch slecht means bad.", "adjectives"),
   W("groot", "groot", null, "great", "big, great", "/ɣroːt/", ["g_y"], "g ↔ English g", "Het huis is groot.", "The house is big.", "English great and Dutch groot are the same word.", "adjectives"),
   W("klein", "klein", null, "clean (archaic)", "small", "/klɛin/", [], "West Germanic *klainī", "Het huis is klein.", "The house is small.", "English clean once meant 'small, fine'; Dutch kept klein for small.", "adjectives"),
@@ -433,7 +434,7 @@ const WORDS: WordEntity[] = [
   W("brief", "brief", "de", "brief", "letter", "/brif/", ["vowel_oe"], "ie ↔ English ee", "Ik schrijf een brief.", "I write a letter.", "English brief and Dutch brief are the same word; Dutch narrowed it to letter.", "language"),
   W("kop", "kop", "de", "cop", "cup; head", "/kɔp/", [], "Latin cuppa", "Een kopje koffie.", "A cup of coffee.", "The English lookalike cop is unrelated; Dutch kop is cup or head.", "food"),
   W("mes", "mes", "het", "—", "knife", "/mɛs/", [], "West Germanic *matisahs", "Het mes is scherp.", "The knife is sharp.", "English mattock is a distant cousin; Dutch mes is the everyday knife.", "food"),
-  W("zolder", "zolder", "de", "—", "attic", "/ˈzɔldər/", [], "solarium", "De dozen staan op zolder.", "The boxes are in the attic.", "English solder is unrelated; Dutch zolder is an attic.", "home"),
+  W("zolder", "zolder", "de", "—", "attic", "/ˈzɔldər/", ["s_z"], "solarium", "De dozen staan op zolder.", "The boxes are in the attic.", "English solder is unrelated; Dutch zolder is an attic.", "home"),
 
   // --- diminutives and compounds -------------------------------------------
   W("broodje", "broodje", "het", "little bread", "bread roll; sandwich", "/ˈbroːtjə/", ["vowel_oe"], "brood + -je", "Ik eet een broodje.", "I eat a roll.", "Diminutive of brood; every diminutive is het.", "food"),
@@ -545,7 +546,7 @@ const SHIFTS: Record<string, ShiftFamily> = {
       "Dutch kept a velar fricative where English kept a stop or palatalised to y. English year/jaar is y↔j, not y↔g.",
     philological_note: "Dutch g is a fricative, never the English stop in 'good'.",
     literature_source: "Donaldson (1983); Dutch phonology overviews.",
-    word_ids: ["goed", "goud", "gans", "gras", "gast", "geven", "groot", "groen", "geel", "geluk"],
+    word_ids: ["goed", "goud", "gans", "gras", "geven", "groot", "groen", "geel", "geluk"],
   },
 };
 
@@ -595,5 +596,5 @@ export const dutchCompendium: CompendiumData = {
   shifts: SHIFTS,
   compounds: COMPOUNDS,
   falseFriends: FALSE_FRIENDS,
-  dailyInsights: [],
+  dailyInsights: DUTCH_INSIGHTS,
 };

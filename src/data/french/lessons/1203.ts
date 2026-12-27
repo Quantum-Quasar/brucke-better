@@ -15,6 +15,8 @@ const lesson: Lesson = {
     "préparer",
     "continuer",
     "entrer",
+    "lire",
+    "étudier",
     "invitation"
   ],
   "table_word_ids": [
@@ -22,7 +24,9 @@ const lesson: Lesson = {
     "train_de",
     "préparer",
     "continuer",
-    "entrer"
+    "entrer",
+    "lire",
+    "étudier"
   ],
   "hook": {
     "title": "Three Moments Built with Zero New Verb Endings",
@@ -76,7 +80,7 @@ const lesson: Lesson = {
         },
         {
           "id": "p5",
-          "english": "She is right now reading",
+          "english": "She is reading right now",
           "german": "Elle est en train de lire"
         }
       ],

@@ -1,4 +1,5 @@
 import type { CompendiumData, FalseFriend, CompoundCalque, ShiftFamily, WordEntity } from "@/lib/types";
+import { SPANISH_INSIGHTS } from "./insights-es";
 
 // ---------------------------------------------------------------------------
 // The Spanish compendium — authored directly as typed data (not markdown).
@@ -495,5 +496,5 @@ export const spanishCompendium: CompendiumData = {
   shifts: SHIFTS,
   compounds: COMPOUNDS,
   falseFriends: FALSE_FRIENDS,
-  dailyInsights: [],
+  dailyInsights: SPANISH_INSIGHTS,
 };

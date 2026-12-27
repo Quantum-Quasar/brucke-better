@@ -110,6 +110,7 @@ describe("french course content", () => {
     const gateIds = FR_TRAIL_GATES.map((g) => g.id);
     expect(new Set(gateIds).size).toBe(gateIds.length);
 
+    expect(frenchCompendium.dailyInsights).toEqual(FRENCH_INSIGHTS);
     const days = FRENCH_INSIGHTS.map((i) => i.day);
     expect(new Set(days).size).toBe(days.length);
 

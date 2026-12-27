@@ -247,7 +247,7 @@ export const NL_TOPICS: TopicCluster[] = [
     blurb: "er is, er zijn, ik heb er twee: existence, place and 'of it' in one word.",
     core: authoredCore(24, "Er: The Little Word That Does Everything"),
     sprigs: [
-      shell(nlSprigId(24, 1), "Er Gym", "er is, er zijn, er van, er mee: the four jobs of er in one drill."),
+      shell(nlSprigId(24, 1), "Er Gym", "Er is water, ik ben er, ik heb er twee, ik ga ermee: the four jobs of er in one drill."),
     ],
   },
   {

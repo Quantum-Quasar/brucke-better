@@ -1,4 +1,6 @@
 import type { Lesson } from "@/lib/types";
+import { withSentenceFoils } from "../sentence-foils";
+import { sentenceFoils } from "../sentence-foils-nl";
 import lesson1 from "./lessons/1";
 import lesson101 from "./lessons/101";
 import lesson2 from "./lessons/2";
@@ -176,6 +178,7 @@ const specs: DutchLessonSpec[] = [
   lesson5151,
 ];
 
-export const NL_LESSONS: Lesson[] = specs.map((spec,index) =>
-  buildDutchLesson(spec,dutchCompendium,specs[index+1]?.title)
+export const NL_LESSONS: Lesson[] = withSentenceFoils(
+  specs.map((spec, index) => buildDutchLesson(spec, dutchCompendium, specs[index + 1]?.title)),
+  sentenceFoils,
 );

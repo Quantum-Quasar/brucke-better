@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { ReviewSessionCard } from "@/components/review/ReviewSessionCard";
 import type { ReviewController } from "@/components/review/use-review-controller";
 import germanCompendium from "@/data/compendium.json";
+import { GERMAN_ARTICLE_EXAMPLES } from "@/data/german-article-contexts";
+import { contextualArticleCard } from "@/lib/article-review";
 import { dutchCompendium } from "@/data/dutch/compendium-nl";
 import { frenchCompendium } from "@/data/french/compendium-fr";
 import { getLanguageDefinition } from "@/data/languages";
@@ -121,15 +123,58 @@ describe("Article review cards in buildWordEntityMaps & ReviewSessionCard", () =
     expect("der".toLowerCase() === donner!.target_word.toLowerCase()).toBe(false);
   });
 
-  it("falls back cleanly when a noun's context_phrase lacks a matching article", () => {
-    const arm = deMaps.entities.article_arm;
-    expect(arm?.articleCloze).toBeUndefined();
-    expect(arm?.target_word).toBe("der");
+  const deWords = (germanCompendium as unknown as CompendiumData).words;
 
-    const tisch = deMaps.entities.article_tisch;
-    expect(tisch?.articleCloze).toBeUndefined();
-    expect(tisch?.target_word).toBe("der");
+  it("offers a translated sentence and a gradeable blank for every German article, including every retry", () => {
+    const variants = new Map<string, string[]>();
+    for (const [targets, phrase] of GERMAN_ARTICLE_EXAMPLES) {
+      for (const id of targets.split(" ")) {
+        expect(deMaps.entities[`article_${id}`], phrase).toBeDefined();
+        const phrases = variants.get(id) ?? [];
+        phrases.push(phrase);
+        variants.set(id, phrases);
+      }
+    }
+    for (const article of deMaps.articles) {
+      const expected = variants.get(article.id.slice("article_".length)) ?? [];
+      const seen = new Set<string>();
+      for (let n = 0; n <= expected.length; n++) {
+        const card = contextualArticleCard(article, deWords, n === 0 ? 0 : n + 1);
+        expect(card.articleCloze, `${article.id}: ${card.context_phrase}`).toContain("___ ");
+        expect(card.context_translation.trim(), card.id).not.toBe("");
+        expect(card.customMcqOptions, card.id).toContain(card.target_word);
+        expect(card.articleCloze!.replace("___", card.target_word).toLowerCase(), card.id)
+          .toBe(card.context_phrase.toLowerCase());
+        seen.add(card.context_phrase);
+      }
+      for (const phrase of expected) expect(seen, article.id).toContain(phrase);
+    }
+  });
 
+  it("changes the graded case with the sentence after repeated lapses without changing the card id", () => {
+    const original = deMaps.entities.article_tisch;
+    const first = contextualArticleCard(original, deWords, 0);
+    expect(first.articleCloze).toBe("___ Tisch passt nicht in die Küche.");
+    expect(first.target_word).toBe("der");
+    const retry = contextualArticleCard(original, deWords, 2);
+    expect(retry.id).toBe(original.id);
+    expect(retry.articleCloze).toBe("Schieb den Stuhl unter ___ Tisch.");
+    expect(retry.target_word).toBe("den");
+    expect(retry.context_translation).toBe("Push the chair under the table.");
+    expect(contextualArticleCard(original, deWords, 3).articleCloze).toBe(first.articleCloze);
+    expect(contextualArticleCard(deMaps.entities.article_donner, deWords, 2).target_word).toBe("der");
+  });
+
+  it("uses the article for the actual plural or declined noun in the sentence", () => {
+    const siblings = contextualArticleCard(deMaps.entities.article_geschwister, deWords, 0);
+    expect(siblings.articleCloze).toBe("___ Geschwister teilen sich ein Zimmer.");
+    expect(siblings.target_word).toBe("die");
+    const adult = contextualArticleCard(deMaps.entities.article_erwachsener, deWords, 0);
+    expect(adult.articleCloze).toContain("___ Erwachsene ");
+    expect(adult.target_word).toBe("der");
+  });
+
+  it("does not turn a Dutch dummy subject into a cloze", () => {
     // Dutch dummy subject "Vandaag is het maandag." must not blank "het" for de-noun maandag
     const maandag = nlMaps.entities.article_maandag;
     if (maandag) {
@@ -138,7 +183,7 @@ describe("Article review cards in buildWordEntityMaps & ReviewSessionCard", () =
     }
   });
 
-  it("renders sentence-context cloze and English translation in ReviewSessionCard, with bare-noun fallback", () => {
+  it("renders the chosen sentence and translation in ReviewSessionCard", () => {
     const donner = deMaps.entities.article_donner!;
     const clozeHtml = renderArticleCard(donner, "de");
     expect(clozeHtml).toContain("Ich höre ");
@@ -146,11 +191,12 @@ describe("Article review cards in buildWordEntityMaps & ReviewSessionCard", () =
     expect(clozeHtml).toContain("missing article");
     expect(clozeHtml).toContain(donner.context_translation);
 
-    const arm = deMaps.entities.article_arm!;
-    const fallbackHtml = renderArticleCard(arm, "de");
-    expect(fallbackHtml).toContain("missing article");
-    expect(fallbackHtml).toContain("Arm");
-    expect(fallbackHtml).not.toContain("Mein Arm tut weh.");
+    const arm = contextualArticleCard(deMaps.entities.article_arm, deWords, 0);
+    const armHtml = renderArticleCard(arm, "de");
+    expect(armHtml).toContain("missing article");
+    expect(armHtml).toContain("Arm ist warm");
+    expect(armHtml).toContain(arm.context_translation);
+    expect(armHtml).not.toContain("Mein Arm tut weh.");
   });
 
   it("synthesizes French elided sentence clozes cleanly", () => {

@@ -47,7 +47,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "Imparfait (Scene) + Passé Composé (Event) + Plus-que-parfait (Had Already Done)",
-    "content": "Put all three together in a real mini-story: Pendant que nous marchions dans le jardin (background scene), soudain il a neigé (sudden event) — heureusement, j'avais pris mon manteau (flashback before the walk!). Same être-verb rules apply: elle était déjà partie.",
+    "content": "For lire (to read), start with nous lisons and replace -ons with -ais: je lisais (I was reading). Now put all three tenses together: Pendant que je lisais dans le jardin (background scene), soudain il a neigé (sudden event) — heureusement, j'avais pris mon manteau (flashback before I went outside!). Same être-verb rules apply: elle était déjà partie.",
     "linguist_note": "Plus-que-parfait literally means 'more than perfect (completed)' — an action already finished before another past event.",
     "trap_note": "Don't forget déjà ('already') sits right between avais/étais and the past participle: J'avais déjà fini, Il était déjà parti."
   },

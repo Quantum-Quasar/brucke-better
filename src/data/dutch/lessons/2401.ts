@@ -4,7 +4,7 @@ const lesson: DutchLessonSpec = {
   "id": 2401,
   "slug": "er-gym",
   "title": "Er Gym",
-  "subtitle": "er is, er zijn, er van, er mee — the four jobs of er in one drill",
+  "subtitle": "Er is water, ik ben er, ik heb er twee, ik ga ermee — the four jobs of er in one drill",
   "phase": 4,
   "categories": [
     "er"
@@ -18,9 +18,9 @@ const lesson: DutchLessonSpec = {
     "op"
   ],
   "hookTitle": "Where Is Er?",
-  "hook": "Er can stand alone or fuse with a preposition. Er is een boek, ik ben er, ik heb er twee, ik ga er mee. The job changes; the word stays small.",
+  "hook": "Er can stand alone or fuse with a preposition. Er is een boek, ik ben er, ik heb er twee, ik ga ermee. The job changes; the word stays small.",
   "patternTitle": "Er before the preposition or after the verb",
-  "pattern": "Alone, er follows the verb or introduces existence: ik ben er, er is water. With a preposition it fuses: ermee, ervan, erop. The fusion is optional in speech but common.",
+  "pattern": "Alone, er follows the verb or introduces existence: ik ben er, er is water. When er and its preposition are next to each other, write them as one word: ermee, ervan, erop. Another word can come between them: ik ga er niet mee (I'm not going with it).",
   "trap": "Do not confuse er (unstressed there) with daar (stressed there). Daar points; er structures.",
   "sentences": [
     {
@@ -39,8 +39,9 @@ const lesson: DutchLessonSpec = {
       "literal": "I have there two."
     },
     {
-      "nl": "Ik ga er mee.",
-      "en": "I am going with it."
+      "nl": "Ik ga ermee.",
+      "en": "I am going with it.",
+      "note": "Er and mee sit next to each other here, so write them as one word: ermee (with it)."
     }
   ],
   "twist": {

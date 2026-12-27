@@ -1,4 +1,5 @@
 import type { CompendiumData, FalseFriend, CompoundCalque, ShiftFamily, WordEntity } from "@/lib/types";
+import { FRENCH_INSIGHTS } from "./insights-fr";
 
 // ---------------------------------------------------------------------------
 // The French compendium — authored directly as typed data (not markdown).
@@ -909,11 +910,9 @@ const FALSE_FRIENDS: FalseFriend[] = [
   { id: "piece_ff", german_word: "une pièce", looks_like: "only a small piece", actual_meaning: "a room (in a home); a coin; a play", trap_note: "In real estate, un deux-pièces is a two-room apartment (living room + bedroom), not two pieces!", example_sentence: "Cet appartement lumineux a trois pièces.", example_translation: "This bright apartment has three rooms." },
   { id: "reunion_ff", german_word: "une réunion", looks_like: "family reunion only", actual_meaning: "any meeting (especially at work)", trap_note: "In French offices, every calendar meeting is une réunion.", example_sentence: "J'ai une réunion importante à dix heures.", example_translation: "I have an important meeting at ten." },
   { id: "visiter_ff", german_word: "visiter", looks_like: "visit (people or places)", actual_meaning: "to visit a PLACE only", trap_note: "Never say *je visite ma mère — use rendre visite à for people, and save visiter for cities and museums.", example_sentence: "Nous visitons Lyon, puis nous rendons visite à Paul.", example_translation: "We're visiting Lyon, then visiting Paul." },
-  { id: "journée_ff", german_word: "une journée", looks_like: "a journey / trip", actual_meaning: "a full day (as an experience)", trap_note: "Related to English 'journey' (originally a day's travel), but in modern French it simply means 'a day'.", example_sentence: "Nous avons passé une excellente journée.", example_translation: "We had a great day." },
   { id: "légume_ff", german_word: "un légume", looks_like: "legume (beans/lentils only)", actual_meaning: "any vegetable", trap_note: "At a French market, les légumes covers carrots, tomatoes, and greens — all vegetables.", example_sentence: "J'achète des légumes frais au marché.", example_translation: "I buy fresh vegetables at the market." },
   { id: "médecin_ff", german_word: "le médecin", looks_like: "medicine (pills)", actual_meaning: "the doctor / physician", trap_note: "Le médecin is the person; le médicament is the medicine you get at the pharmacy.", example_sentence: "Le médecin a prescrit un médicament.", example_translation: "The doctor prescribed a medication." },
   { id: "rester_ff", german_word: "rester", looks_like: "to rest", actual_meaning: "to stay, to remain", trap_note: "Rester means to stay (like English 'the rest' = what remains). To rest is se reposer!", example_sentence: "Je reste à la maison pour me reposer.", example_translation: "I'm staying home to rest." },
-  { id: "attendre_ff", german_word: "attendre", looks_like: "to attend (an event)", actual_meaning: "to wait for", trap_note: "Attendre means to wait for (with no 'for' needed!). To attend an event is assister à or participer à.", example_sentence: "J'attends le métro depuis dix minutes.", example_translation: "I've been waiting for the metro for ten minutes." },
 ];
 
 export const frenchCompendium: CompendiumData = {
@@ -922,5 +921,5 @@ export const frenchCompendium: CompendiumData = {
   shifts: SHIFTS,
   compounds: COMPOUNDS,
   falseFriends: FALSE_FRIENDS,
-  dailyInsights: [],
+  dailyInsights: FRENCH_INSIGHTS,
 };
