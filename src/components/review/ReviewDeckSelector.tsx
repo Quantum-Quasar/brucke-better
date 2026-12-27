@@ -118,7 +118,7 @@ export function ReviewDeckSelector({ controller }: { controller: ReviewControlle
             </div>
             <p className="text-sm font-sans text-[var(--sub-color)]">
               {dueCount === 0
-                ? "nothing due right now — words you meet today join this queue tomorrow."
+                ? "no vocabulary cards due right now — words you meet today join this queue tomorrow."
                 : "cards come back right before you'd forget them — sooner when hard, later when easy."}
             </p>
           </div>
@@ -149,8 +149,8 @@ export function ReviewDeckSelector({ controller }: { controller: ReviewControlle
             </div>
             <p className="text-sm font-sans text-[var(--sub-color)]">
               {weakestCount > 0
-                ? "words you forgot or only guessed, ordered hardest first."
-                : "no weak words yet — they appear here after a miss or a guess."}
+                ? "words you forgot or guessed, plus words from open mistakes in your notebook."
+                : "missed words, guesses and matching notebook mistakes will appear here."}
             </p>
           </div>
 

@@ -4,6 +4,7 @@ import {
   filterByLearned,
   getRecentLessonWordIds,
   sortDueCards,
+  mistakeWordIds,
   rankWeakestCards,
   prepareSession,
 } from "../lib/review-decks";
@@ -58,6 +59,34 @@ describe("review decks", () => {
     const mk = (id: string, lapses: number, guessed = 0) => ({ ...createInitialCard(id), lapses, guessed });
     const out = rankWeakestCards({ a: mk("a", 1), b: mk("b", 3), c: mk("c", 0, 2), d: mk("d", 0) });
     expect(out.map((c) => c.word_id)).toEqual(["b", "a", "c"]);
+  });
+
+  it("adds only unresolved course words to weak review, preserving priority and card controls", () => {
+    const words = ["Hand", "Arm", "Wasser", "Brot", "Hund", "Haus", "lernen", "essen", "Essen"]
+      .map((target_word) => ({ id: target_word === "Essen" ? "essen#noun" : target_word.toLowerCase(), target_word }));
+    const mistakes = [
+      ...["die Hand.", "Hand", "das Essen", "Wasser", "Brot", "Hund", "Haus", "Ich will lernen.", "Unbekannt"]
+        .map((expected) => ({ languageId: "de", expected })),
+      { languageId: "nl", expected: "leren" },
+      { languageId: "nl", expected: "lernen" },
+    ];
+    const ids = mistakeWordIds(mistakes, "de", words);
+    expect(ids).toEqual(new Set(["hand", "essen#noun", "wasser", "brot", "hund", "haus"]));
+    const cards = {
+      hand: { ...createInitialCard("hand"), lapses: 2 },
+      arm: { ...createInitialCard("arm"), guessed: 1 },
+      wasser: createInitialCard("wasser"),
+      brot: { ...createInitialCard("brot"), buriedUntil: "2026-12-01" },
+      hund: { ...createInitialCard("hund"), suspended: true },
+      haus: { ...createInitialCard("haus"), relearnRequired: true },
+    };
+    const deck = rankWeakestCards(cards, Infinity, "2026-12-01", ids);
+    expect(deck.map((card) => card.word_id)).toEqual(["hand", "arm", "wasser", "essen#noun"]);
+    expect(deck[2]).toBe(cards.wasser);
+    expect(cards).not.toHaveProperty("essen#noun");
+    expect(rankWeakestCards(cards, 2, "2026-12-01", ids)).toEqual([cards.hand, cards.arm]);
+    expect(mistakeWordIds([{ languageId: "fr", expected: "L’école" }], "fr", [{ id: "ecole", target_word: "école" }]))
+      .toEqual(new Set(["ecole"]));
   });
 
   it("caps and keeps all cards when shuffling", () => {

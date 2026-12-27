@@ -4,7 +4,7 @@ import { Check, X, AlertCircle } from "lucide-react";
 import { GermanCharBar } from "@/components/common/GermanCharBar";
 import type { ReviewController } from "./use-review-controller";
 
-export function ReviewAnswerEntry({ controller }: { controller: ReviewController }) {
+export function ReviewAnswerEntry({ controller, promptId }: { controller: ReviewController; promptId: string }) {
   const { effectiveReviewMode, isRevealed, language, setIsRevealed, settings, mcqOptions, currentWord, selectedOption, handleSelectMCQ, selectedTiles, handleUnpickTile, availableTiles, handlePickTile, handleResetTiles, handleCheckTiles, isCapsLock, inputRef, inputGuess, handleTypingInputChange, setIsCapsLock, setInputGuess, handleCheckTyping, currentFeedbackNote } = controller;
   if (!currentWord) return null;
   return <>
@@ -54,7 +54,7 @@ export function ReviewAnswerEntry({ controller }: { controller: ReviewController
                       onClick={() => handleSelectMCQ(opt)}
                       className={`p-3 rounded-lg border text-left flex items-center justify-between transition cursor-pointer font-mono ${buttonStyle}`}
                     >
-                      <span className="font-semibold text-sm">{opt}</span>
+                      <span lang={language.id} className="font-semibold text-sm">{opt}</span>
                       <div className="flex items-center gap-1.5">
                         {isRevealed && isTarget && <Check className="w-4 h-4 text-[var(--main-color)]" />}
                         {isRevealed && isSelected && !isTarget && <X className="w-4 h-4 text-[var(--error-color)]" />}
@@ -85,7 +85,7 @@ export function ReviewAnswerEntry({ controller }: { controller: ReviewController
           {effectiveReviewMode === "tiles" && (
             <div className="space-y-4 max-w-lg mx-auto py-2">
               {/* Selected Tiles Assembly Rack */}
-              <div className="p-3.5 rounded-lg bg-[var(--bg-color)] border border-[var(--sub-color)]/25 min-h-[60px] flex flex-wrap items-center justify-center gap-2">
+              <div aria-live="polite" className="p-3.5 rounded-lg bg-[var(--bg-color)] border border-[var(--sub-color)]/25 min-h-[60px] flex flex-wrap items-center justify-center gap-2">
                 {selectedTiles.length === 0 ? (
                   <span className="text-sm font-mono text-[var(--sub-color)]/60 italic">{currentWord.id.startsWith("sentence_") ? "tap word tiles below in sentence order (or press 1–9)..." : "tap tiles below to assemble word..."}</span>
                 ) : (
@@ -95,10 +95,10 @@ export function ReviewAnswerEntry({ controller }: { controller: ReviewController
                       type="button"
                       disabled={isRevealed}
                       onClick={() => handleUnpickTile(tile, idx)}
-                      className="px-3 py-1.5 rounded bg-[var(--main-color)]/15 hover:bg-[var(--error-color)]/20 border border-[var(--main-color)]/40 hover:border-[var(--error-color)]/40 text-[var(--main-color)] hover:text-[var(--error-color)] font-bold font-mono text-sm transition cursor-pointer"
-                      title="Tap to remove"
+                      className="min-h-11 min-w-11 px-3 py-1.5 rounded bg-[var(--main-color)]/15 hover:bg-[var(--error-color)]/20 border border-[var(--main-color)]/40 hover:border-[var(--error-color)]/40 text-[var(--main-color)] hover:text-[var(--error-color)] font-bold font-mono text-sm transition cursor-pointer"
+                      title="Remove tile"
                     >
-                      {tile}
+                      <span lang={language.id}>{tile}</span>
                     </button>
                   ))
                 )}
@@ -113,19 +113,19 @@ export function ReviewAnswerEntry({ controller }: { controller: ReviewController
                         key={`${tile}-${idx}`}
                         type="button"
                         onClick={() => handlePickTile(tile, idx)}
-                        className="px-3.5 py-2 rounded-lg bg-[var(--bg-color)] hover:border-[var(--main-color)] border border-[var(--sub-color)]/25 text-[var(--text-color)] font-bold font-mono text-sm transition cursor-pointer active:scale-95"
+                        className="min-h-11 min-w-11 px-3.5 py-2 rounded-lg bg-[var(--bg-color)] hover:border-[var(--main-color)] border border-[var(--sub-color)]/25 text-[var(--text-color)] font-bold font-mono text-sm transition cursor-pointer active:scale-95"
                       >
-                        {tile}
+                        <span lang={language.id}>{tile}</span>
                       </button>
                     ))}
                   </div>
 
-                  <div className="flex items-center justify-center gap-3 pt-2">
+                  <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                     <button
                       type="button"
                       onClick={handleResetTiles}
                       disabled={selectedTiles.length === 0}
-                      className="px-3 py-1.5 rounded-lg bg-[var(--bg-color)] hover:bg-[var(--sub-color)]/10 border border-[var(--sub-color)]/20 text-sm font-mono text-[var(--sub-color)] transition cursor-pointer disabled:opacity-40"
+                      className="min-h-11 px-3 py-1.5 rounded-lg bg-[var(--bg-color)] hover:bg-[var(--sub-color)]/10 border border-[var(--sub-color)]/20 text-sm font-mono text-[var(--sub-color)] transition cursor-pointer disabled:opacity-40"
                     >
                       reset
                     </button>
@@ -134,7 +134,7 @@ export function ReviewAnswerEntry({ controller }: { controller: ReviewController
                       type="button"
                       onClick={handleCheckTiles}
                       disabled={selectedTiles.length === 0}
-                      className="px-5 py-1.5 rounded-lg bg-[var(--main-color)] hover:opacity-90 text-[var(--bg-color)] font-bold text-xs font-mono transition cursor-pointer disabled:opacity-40 flex items-center gap-1.5"
+                      className="min-h-11 px-5 py-1.5 rounded-lg bg-[var(--main-color)] hover:opacity-90 text-[var(--bg-color)] font-bold text-xs font-mono transition cursor-pointer disabled:opacity-40 flex items-center gap-1.5"
                     >
                       <span>check</span>
                       {settings.showKeyTips && (
@@ -145,7 +145,7 @@ export function ReviewAnswerEntry({ controller }: { controller: ReviewController
                     <button
                       type="button"
                       onClick={() => setIsRevealed(true)}
-                      className="px-3 py-1.5 rounded-lg bg-[var(--bg-color)] hover:bg-[var(--sub-color)]/10 border border-[var(--sub-color)]/20 text-sm font-mono text-[var(--sub-color)] transition cursor-pointer flex items-center gap-1.5"
+                      className="min-h-11 px-3 py-1.5 rounded-lg bg-[var(--bg-color)] hover:bg-[var(--sub-color)]/10 border border-[var(--sub-color)]/20 text-sm font-mono text-[var(--sub-color)] transition cursor-pointer flex items-center gap-1.5"
                     >
                       <span>show</span>
                       {settings.showKeyTips && (
@@ -178,6 +178,7 @@ export function ReviewAnswerEntry({ controller }: { controller: ReviewController
                 autoCorrect="off"
                 autoCapitalize="off"
                 onKeyDown={(e) => {
+                  if (e.ctrlKey || e.altKey || e.metaKey || e.nativeEvent.isComposing) return;
                   if (e.getModifierState) {
                     setIsCapsLock(e.getModifierState("CapsLock"));
                   }
@@ -197,6 +198,7 @@ export function ReviewAnswerEntry({ controller }: { controller: ReviewController
                   }
                 }}
                 aria-label={`Type the ${language.name} answer`}
+                aria-describedby={promptId}
                 placeholder={`type ${language.name.toLowerCase()} derivation...`}
                 className="w-full px-4 py-3 rounded-lg bg-[var(--bg-color)] border border-[var(--sub-color)]/30 text-[var(--main-color)] text-center font-mono font-bold text-lg outline-none focus:border-[var(--main-color)] placeholder:text-[var(--sub-color)]/40 transition"
               />

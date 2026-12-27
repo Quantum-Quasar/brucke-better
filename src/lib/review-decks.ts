@@ -7,7 +7,8 @@ import type { CompendiumData, MasteryState, ReviewMode, SRSCard, WordEntity } fr
 import { shuffleArray } from "./review-modes";
 import { getAtlasFamilies, getAtlasFamily } from "./atlas-families";
 import { compareFrequencyRanks } from "./frequency";
-import { isReviewable, localDateKey } from "./srs";
+import { createInitialCard, isReviewable, localDateKey } from "./srs";
+import { ARTICLES_BY_LANGUAGE, type MistakeEntry, type MistakeLanguageId } from "./mistake-notebook";
 
 /** Sentinel select value meaning "every atlas family". */
 export const ALL_FAMILIES_ID = "all";
@@ -206,21 +207,65 @@ export function sortDueCards(cards: SRSCard[], words: Readonly<Record<string, Pi
   );
 }
 
-/**
- * Words that are actually hard: lapses first, then "I guessed" answers,
- * then low ease. Includes guessed-but-never-lapsed words, which the plain
- * lapses filter missed.
- */
-export function rankWeakestCards(cards: Record<string, SRSCard>, limit = Infinity, today = localDateKey()): SRSCard[] {
-  return Object.values(cards)
-    .filter((c) => isReviewable(c, today) && (c.lapses > 0 || (c.guessed ?? 0) > 0))
-    .sort(
-      (a, b) =>
-        b.lapses - a.lapses ||
-        (b.guessed ?? 0) - (a.guessed ?? 0) ||
-        a.ease_factor - b.ease_factor
-    )
-    .slice(0, limit);
+/** Match complete expected answers, never guesses or individual tokens of failed sentences. */
+export function mistakeWordIds(
+  mistakes: readonly Pick<MistakeEntry, "languageId" | "expected">[],
+  languageId: string,
+  words: readonly Pick<WordEntity, "id" | "target_word">[],
+): Set<string> {
+  const articles = ARTICLES_BY_LANGUAGE[languageId as MistakeLanguageId];
+  const wanted = new Map<string, Set<string>>();
+  for (const mistake of mistakes) {
+    if (mistake.languageId !== languageId) continue;
+    let term = mistake.expected.trim().normalize().replace(/^[¿¡]+|[.,!?;:]+$/g, "").trim();
+    const space = term.indexOf(" ");
+    if (space > 0 && articles?.has(term.slice(0, space).toLowerCase())) {
+      term = term.slice(space + 1).trimStart();
+    } else if (languageId === "fr") {
+      term = term.replace(/^l['’]\s*/i, "");
+    }
+    const key = term.toLowerCase();
+    const forms = wanted.get(key);
+    if (forms) forms.add(term);
+    else wanted.set(key, new Set([term]));
+  }
+
+  const matches = new Map<string, string>();
+  if (wanted.size) {
+    for (const word of words) {
+      const forms = wanted.get(word.target_word.toLowerCase());
+      if (!forms) continue;
+      // Prefer the exact case for homographs such as German essen and Essen.
+      for (const form of forms) {
+        if (form === word.target_word || !matches.has(form)) matches.set(form, word.id);
+      }
+    }
+  }
+  return new Set(matches.values());
+}
+
+/** Keep lapse/guess priority. A notebook match with no schedule is a practice
+ * candidate only: do not seed the learner's queue until they actually grade it. */
+export function rankWeakestCards(
+  cards: Record<string, SRSCard>,
+  limit = Infinity,
+  today = localDateKey(),
+  mistakeIds?: ReadonlySet<string>,
+): SRSCard[] {
+  const candidates = Object.values(cards).filter((c) =>
+    isReviewable(c, today) && (c.lapses > 0 || (c.guessed ?? 0) > 0 || mistakeIds?.has(c.word_id))
+  );
+  if (mistakeIds) {
+    for (const id of mistakeIds) {
+      if (!Object.hasOwn(cards, id)) candidates.push(createInitialCard(id));
+    }
+  }
+  candidates.sort((a, b) =>
+    b.lapses - a.lapses ||
+    (b.guessed ?? 0) - (a.guessed ?? 0) ||
+    a.ease_factor - b.ease_factor
+  );
+  return candidates.length > limit ? candidates.slice(0, limit) : candidates;
 }
 
 /** Shuffle (optional) and cap a deck to the chosen session size. */

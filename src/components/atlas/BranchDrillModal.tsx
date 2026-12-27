@@ -82,7 +82,7 @@ export const BranchDrillModal: React.FC<BranchDrillModalProps> = ({ family, data
         };
       }
       if (idx === 1) {
-        const tileData = generateWordTiles(w);
+        const tileData = generateWordTiles(w, data.wordList, activeLanguageId);
         return {
           id: `drill_${w.id}_${idx}`,
           type: "morpheme_tiles",
@@ -116,7 +116,7 @@ export const BranchDrillModal: React.FC<BranchDrillModalProps> = ({ family, data
         explanation,
       };
     });
-  }, [family, data, language.name, wordDetails]);
+  }, [family, data, activeLanguageId, language.name, wordDetails]);
 
   if (!isOpen) return null;
 

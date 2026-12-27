@@ -370,7 +370,7 @@ function ExpReviewSession({ c }: { c: ReviewController }) {
               </p>
               <h2 className="x-display x-session-prompt">
                 {isArticle
-                  ? (word.articleCloze ?? `___ ${word.english_cognate.replace(/^_\s*/, "")}`).replace("___", "____")
+                  ? (word.articleCloze ?? `___ ${word.english_cognate.replace(/^-\s*/, "")}`).replace("___", "____")
                   : word.english_cognate}
               </h2>
               {(isArticle || word.english_meaning.toLowerCase() !== word.english_cognate.toLowerCase()) && (

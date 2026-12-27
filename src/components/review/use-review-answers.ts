@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { hasBlockingKeyboardDialog } from "@/components/common/ModalDialog";
+import { matchesAnswerPrefix } from "@/lib/letter-diff";
 import { expandGermanTargets, isUnspecifiedYouPrompt } from "@/lib/german-alternatives";
 import { gradeLessonAnswer } from "@/lib/lesson-grading";
 import { soundEngine } from "@/lib/sound";
 import type { ReviewGrade } from "@/lib/srs";
-import { useAppStore } from "@/lib/store";
 import type { ReviewMode, WordEntity } from "@/lib/types";
 import type { CustomizationSettings } from "@/data/settings";
 
 interface Options {
+  languageId: string;
   currentWord: WordEntity | undefined;
   currentCardId: string | undefined;
   currentIndex: number;
@@ -21,8 +23,9 @@ interface Options {
   activeDeck: string | null;
   effectiveReviewMode: ReviewMode;
 }
-export function useReviewAnswers({ currentWord, currentCardId, currentIndex, sessionEpoch, tileData, isRevealed, setIsRevealed, settings, activeDeck, effectiveReviewMode }: Options) {
+export function useReviewAnswers({ languageId, currentWord, currentCardId, currentIndex, sessionEpoch, tileData, isRevealed, setIsRevealed, settings, activeDeck, effectiveReviewMode }: Options) {
   const [inputGuess, setInputGuess] = useState("");
+  const [typingTarget, setTypingTarget] = useState<string | null>(null);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [selectedTiles, setSelectedTiles] = useState<string[]>([]);
   const [availableTiles, setAvailableTiles] = useState<string[]>([]);
@@ -33,6 +36,7 @@ export function useReviewAnswers({ currentWord, currentCardId, currentIndex, ses
   useEffect(() => {
     setIsRevealed(false);
     setInputGuess("");
+    setTypingTarget(null);
     setSelectedOption(null);
     setSelectedTiles([]);
     setCurrentAutoGrade(null);
@@ -87,6 +91,7 @@ export function useReviewAnswers({ currentWord, currentCardId, currentIndex, ses
     const isSentenceCard = currentWord.id.startsWith("sentence_") || currentWord.target_word.includes(" ");
     const assembled = isSentenceCard ? selectedTiles.join(" ") : selectedTiles.join("");
     const { result: evalResult } = gradeLessonAnswer([assembled], [currentWord.target_word, ...(currentWord.accepted_answers ?? [])], {
+      languageId,
       umlautTolerance: Boolean(settings.lazyMode),
       capitalizationTolerance: Boolean(settings.capitalizationTolerance),
       allowGermanRegister: isSentenceCard && isUnspecifiedYouPrompt(currentWord.english_cognate),
@@ -112,11 +117,13 @@ export function useReviewAnswers({ currentWord, currentCardId, currentIndex, ses
 
     const isSentenceCard = currentWord.id.startsWith("sentence_") || currentWord.target_word.includes(" ");
     const evalOptions = {
+      languageId,
       umlautTolerance: Boolean(settings.lazyMode),
       capitalizationTolerance: Boolean(settings.capitalizationTolerance),
       allowGermanRegister: isSentenceCard && isUnspecifiedYouPrompt(currentWord.english_cognate),
     };
-    const { result: evaluation } = gradeLessonAnswer([guess], [currentWord.target_word, ...(currentWord.accepted_answers ?? [])], evalOptions);
+    const { result: evaluation, target } = gradeLessonAnswer([guess], [currentWord.target_word, ...(currentWord.accepted_answers ?? [])], evalOptions);
+    setTypingTarget(target);
     if (evaluation.accuracy === "exact") {
       void soundEngine.playClick(settings.playSoundOnClick, settings.soundVolume);
       setCurrentAutoGrade(4);
@@ -134,39 +141,24 @@ export function useReviewAnswers({ currentWord, currentCardId, currentIndex, ses
     setIsRevealed(true);
   };
 
+  const prefixTargets = useMemo(() => {
+    if (!currentWord || settings.stopOnError !== "letter" || effectiveReviewMode !== "typing") return null;
+    const targets = [currentWord.target_word, ...(currentWord.accepted_answers ?? [])];
+    if (languageId !== "de") return targets;
+    const isSentence = currentWord.id.startsWith("sentence_") || currentWord.target_word.includes(" ");
+    return expandGermanTargets(targets, {
+      allowV2: true,
+      allowRegister: isSentence && isUnspecifiedYouPrompt(currentWord.english_cognate),
+    });
+  }, [currentWord, effectiveReviewMode, languageId, settings.stopOnError]);
+
   const handleTypingInputChange = (val: string) => {
-    if (val.length > inputGuess.length) {
-      if (settings.stopOnError === "letter" && currentWord) {
-        const isSentenceCard = currentWord.id.startsWith("sentence_") || currentWord.target_word.includes(" ");
-        const baseTargets = [currentWord.target_word, ...(currentWord.accepted_answers ?? [])];
-        const activeLanguageId = useAppStore.getState().activeLanguageId ?? "de";
-        const targets = activeLanguageId === "de"
-          ? expandGermanTargets(baseTargets, {
-              allowV2: true,
-              allowRegister: isSentenceCard && isUnspecifiedYouPrompt(currentWord.english_cognate),
-            })
-          : baseTargets;
-        const normalizePrefix = (text: string) => {
-          let normalized = text.toLowerCase().replace(/\s*,\s*/g, " ").replace(/[.!?;:]+$/, "").replace(/\s+/g, " ").trimStart();
-          if (settings.lazyMode) {
-            normalized = normalized.replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss");
-          }
-          return normalized;
-        };
-        const prefix = normalizePrefix(val);
-        const isMatch = targets.some((target) => {
-          const expected = normalizePrefix(target);
-          return expected.startsWith(prefix) || prefix.startsWith(expected);
-        });
-        if (!isMatch) {
-          void soundEngine.playError(settings.playSoundOnError, settings.soundVolume);
-          return;
-        }
-      }
-      void soundEngine.playClick(settings.playSoundOnClick, settings.soundVolume);
-    } else if (val.length < inputGuess.length) {
-      void soundEngine.playClick(settings.playSoundOnClick, settings.soundVolume);
+    if (prefixTargets && val.length >= inputGuess.length &&
+        !matchesAnswerPrefix(val, prefixTargets, languageId, Boolean(settings.lazyMode))) {
+      void soundEngine.playError(settings.playSoundOnError, settings.soundVolume);
+      return;
     }
+    if (val !== inputGuess) void soundEngine.playClick(settings.playSoundOnClick, settings.soundVolume);
     setInputGuess(val);
     setCurrentFeedbackNote(null);
   };
@@ -174,13 +166,13 @@ export function useReviewAnswers({ currentWord, currentCardId, currentIndex, ses
   useEffect(() => {
     if (activeDeck && !isRevealed && effectiveReviewMode === "typing") {
       const timer = setTimeout(() => {
-        inputRef.current?.focus();
+        if (!hasBlockingKeyboardDialog()) inputRef.current?.focus();
       }, 50);
       return () => clearTimeout(timer);
     }
-  }, [activeDeck, currentIndex, isRevealed, effectiveReviewMode]);
+  }, [activeDeck, currentCardId, currentIndex, isRevealed, effectiveReviewMode]);
   return {
-    inputGuess, setInputGuess, selectedOption, setSelectedOption, selectedTiles, setSelectedTiles,
+    inputGuess, setInputGuess, typingTarget, selectedOption, setSelectedOption, selectedTiles, setSelectedTiles,
     availableTiles, setAvailableTiles, currentAutoGrade, setCurrentAutoGrade, currentFeedbackNote,
     setCurrentFeedbackNote, inputRef, handleSelectMCQ, handlePickTile, handleUnpickTile,
     handleResetTiles, handleCheckTiles, handleCheckTyping, handleTypingInputChange,

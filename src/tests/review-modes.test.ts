@@ -71,6 +71,26 @@ describe("Review Modes Engine & Question Generators", () => {
     expect(tiles.length).toBeGreaterThanOrEqual(3);
   });
 
+  it("splits words and supplies two distinct non-answer endings in the active language", () => {
+    for (const [language, stem, ending, allowed] of [
+      ["de", "lern", "en", ["heit", "keit", "isch", "ung", "el", "er", "ig", "st", "te"]],
+      ["fr", "fin", "ir", ["ment", "tion", "ique", "eur", "eux", "ais", "er", "re", "ée"]],
+      ["es", "habl", "ar", ["mente", "ción", "dad", "ado", "ido", "er", "ir", "os", "as"]],
+      ["nl", "vriend", "elijk", ["heid", "lijk", "baar", "tje", "ing", "en", "er", "je"]],
+    ] as const) {
+      const target = { ...words[0], target_word: stem + ending, english_cognate: "forest" };
+      const { tiles, targetChunks } = generateWordTiles(target, [], language);
+      expect(targetChunks).toEqual([stem, ending]);
+      expect(tiles).toEqual(expect.arrayContaining(targetChunks));
+      const foils = tiles.filter((tile) => !targetChunks.includes(tile));
+      expect(new Set(foils).size).toBe(2);
+      for (const foil of foils) expect(allowed).toContain(foil);
+    }
+    const single = generateWordTiles({ ...words[0], target_word: "à" }, [], "fr");
+    expect(single.targetChunks).toEqual(["à"]);
+    expect(single.tiles).not.toContain("");
+  });
+
   it("shuffles arrays without losing elements", () => {
     const items = [1, 2, 3, 4, 5, 6, 7];
     const shuffled = shuffleArray(items);
@@ -93,6 +113,7 @@ describe("Sentence-Level SRS Deck across German, French, and Spanish", () => {
   it("uses only authored invalid sentence choices, never shuffled or unrelated answers", () => {
     const sentence = getSentenceEntities("de").find((s) => s.id === "sentence_2")!;
     const options = generateMCQOptions(sentence, getSentenceEntities("de"));
+    expect(options).toHaveLength(4);
     expect(new Set(options)).toEqual(new Set([
       sentence.target_word,
       ...modalLesson.summary.use_example.mcq_distractors!,
@@ -102,14 +123,27 @@ describe("Sentence-Level SRS Deck across German, French, and Spanish", () => {
     expect(sentence.supportedModes).toContain("mcq");
   });
 
+  it.each(["de", "fr", "es", "nl"])("offers four distinct choices for every %s example, never an accepted translation as a foil", (language) => {
+    for (const sentence of getSentenceEntities(language)) {
+      const options = generateMCQOptions(sentence, []);
+      expect(options, `${language}/${sentence.id}`).toHaveLength(4);
+      expect(new Set(options).size).toBe(4);
+      expect(options).toContain(sentence.target_word);
+      for (const alternate of sentence.accepted_answers ?? []) expect(options).not.toContain(alternate);
+    }
+  });
+
   it("keeps sentences without vetted foils usable in existing non-MCQ modes", () => {
     for (const language of ["de", "fr", "es", "nl"]) {
-      const sentence = getSentenceEntities(language).find((s) => !s.customMcqOptions)!;
+      const sentence = buildWordEntityMaps(language, data, [{
+        ...modalLesson,
+        summary: { use_example: { german: "Ich kann kommen.", english: "I can come." } },
+      }]).sentences[0];
       expect(sentence.supportedModes).toEqual(["flashcard", "tiles", "typing"]);
       expect(generateMCQOptions(sentence, words)).toEqual([]);
       expect(resolveCardReviewMode(sentence, "mcq", "sentences")).toBe("flashcard");
       expect(resolveCardReviewMode(sentence, "typing", "everything")).toBe("typing");
-      expect(generateWordTiles(sentence).tiles.length).toBeGreaterThan(0);
+      expect(generateWordTiles(sentence, [], language).tiles.length).toBeGreaterThan(0);
     }
   });
 
@@ -161,12 +195,25 @@ describe("Sentence-Level SRS Deck across German, French, and Spanish", () => {
 
   it("splits sentence SRS entities into word-level tiles rather than character fragments", () => {
     const frSentence = getSentenceEntities("fr")[0];
-    const { tiles, targetChunks, targetAnswer } = generateWordTiles(frSentence, words);
+    const { tiles, targetChunks, targetAnswer } = generateWordTiles(frSentence, [], "fr");
     expect(targetChunks.length).toBeGreaterThanOrEqual(2);
     expect(targetChunks.join(" ")).toBe(targetAnswer.replace(/,/g, ""));
     for (const chunk of targetChunks) {
       expect(tiles).toContain(chunk);
     }
+  });
+
+  it("never adds the complete target as a distractor tile and keeps French structural foils word-sized", () => {
+    for (const [language, word] of [["nl", "er"], ["es", "ir"], ["de", "er"], ["fr", "re"]] as const) {
+      const target = { ...words[0], id: word, target_word: word, english_cognate: "x" };
+      const { tiles } = generateWordTiles(target, [], language);
+      expect(tiles).not.toContain(word);
+    }
+    const sentence = { ...words[0], id: "sentence_fr_space", target_word: "Je vais au café" };
+    const { tiles } = generateWordTiles(sentence, [], "fr");
+    expect(tiles.every((tile) => !/\s/.test(tile))).toBe(true);
+    const elided = generateWordTiles({ ...words[0], id: "elided", target_word: "c'est" }, [], "fr");
+    expect(elided.targetChunks).toEqual(["c'", "est"]);
   });
 });
 

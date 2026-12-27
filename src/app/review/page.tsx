@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import { hasBlockingKeyboardDialog } from "@/components/common/ModalDialog";
 import { CheckCircle2, Clock, Download, RefreshCw, RotateCcw } from "lucide-react";
 import { GenderGuideBanner } from "@/components/common/GenderGuideBanner";
 import { useAppStore } from "@/lib/store";
@@ -64,17 +66,30 @@ export default function ReviewPage() {
 function ReviewHub(props: ReviewHubProps) {
   const controller = useReviewController(props);
   const {
-    recallSource, mounted, language, activeDeck, hasAnyCards, masteredCount, activeCount, dueCards,
+    recallSource, mounted, language, activeDeck, hasAnyCards, masteredCount, activeCount, dueProcessCount,
     hasSeenGenderIntro, reviewMode, setReviewMode, setPreferredReviewMode, setIsModeSelectorOpen,
     currentCard, currentWord, sessionComplete, sessionStats, completedDeck, dueCount, weakestCount, startDeck,
-    srsCards, starredWordIds, allWordsMap,
+    srsCards, starredWordIds, allWordsMap, dailyBudget, dailyCapOverridden,
   } = controller;
 
+  const canStartAnotherDeck = !dailyBudget.capReached || dailyCapOverridden;
+
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const completeRef = useRef<HTMLHeadingElement>(null);
+  const wasReviewing = useRef(Boolean(activeDeck));
+  useEffect(() => {
+    if (wasReviewing.current && !activeDeck && !hasBlockingKeyboardDialog()) {
+      (sessionComplete ? completeRef : headingRef).current?.focus();
+    }
+    wasReviewing.current = Boolean(activeDeck);
+  }, [activeDeck, sessionComplete]);
+
   const handleExport = (format: "csv" | "tsv") => {
-    const queueIds = Array.from(new Set([...Object.keys(srsCards), ...starredWordIds]));
+    const queueIds = Array.from(new Set([...Object.keys(srsCards), ...starredWordIds]))
+      .filter((id) => Object.hasOwn(allWordsMap, id));
     const wordsToExport =
       queueIds.length > 0
-        ? queueIds.map((id) => allWordsMap[id]).filter((w): w is NonNullable<typeof w> => Boolean(w))
+        ? queueIds.map((id) => allWordsMap[id])
         : props.data.wordList;
     downloadReviewExport(props.activeLanguageId, wordsToExport, srsCards, format, queueIds.length > 0 ? "my-queue" : "vocabulary");
   };
@@ -89,7 +104,14 @@ function ReviewHub(props: ReviewHubProps) {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold font-mono text-[var(--text-color)] tracking-tight">review</h1>
+            <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold font-mono text-[var(--text-color)] tracking-tight">review</h1>
+            {mounted && !activeDeck && (hasAnyCards || dueProcessCount > 0) && (
+              <p role="status" className="text-sm font-mono text-[var(--text-color)]">
+                <strong>{dueCount + dueProcessCount} due today</strong>
+                {" · "}{dueCount} vocabulary {dueCount === 1 ? "card" : "cards"}
+                {" · "}{dueProcessCount} sentence {dueProcessCount === 1 ? "replay" : "replays"}
+              </p>
+            )}
             <p className="text-[var(--sub-color)] text-sm font-mono">
               recall practice powered by {recallSource} — hard words come back sooner, easy ones later.
             </p>
@@ -135,14 +157,13 @@ function ReviewHub(props: ReviewHubProps) {
 
       {language.status === "available" && (
       <>
-      {!activeDeck && <SentenceReviewDeck languageId={props.activeLanguageId} resetAt={props.progressResetAt} resetActor={props.progressResetActor} data={props.data} />}
+      {!activeDeck && <SentenceReviewDeck languageId={props.activeLanguageId} resetAt={props.progressResetAt} resetActor={props.progressResetActor} data={props.data} dueCount={dueProcessCount} />}
       {/* Stats Bar — day zero has its own empty state instead of three zeros */}
       {!activeDeck && hasAnyCards && (
       <div className="p-3 rounded-lg bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/20 flex flex-wrap items-center justify-between gap-4 text-xs font-mono">
         <div className="flex items-center gap-6">
           <span className="text-[var(--main-color)] font-bold">{mounted ? masteredCount : 0} mastered</span>
           <span className="text-[var(--sub-color)] font-bold">{mounted ? activeCount : 0} in queue</span>
-          <span className="text-[var(--text-color)] font-bold">{mounted ? dueCards.length : 0} due today</span>
         </div>
         <div className="flex items-center gap-4">
           {hasSeenGenderIntro && <GenderGuideBanner compact />}
@@ -188,7 +209,7 @@ function ReviewHub(props: ReviewHubProps) {
                 <CheckCircle2 className="w-4 h-4" /> review complete
               </div>
               <div>
-                <h2 className="text-lg font-bold text-[var(--text-color)]">Nice work — session logged</h2>
+                <h2 ref={completeRef} tabIndex={-1} className="text-lg font-bold text-[var(--text-color)]">Nice work — session logged</h2>
                 <p className="text-xs text-[var(--sub-color)] mt-1">
                   You completed {sessionStats.reviewed} {sessionStats.reviewed === 1 ? "card" : "cards"} in this session.
                 </p>
@@ -211,13 +232,14 @@ function ReviewHub(props: ReviewHubProps) {
                 {completedDeck === "due" && dueCount === 0 ? (
                   <>
                     <span className="text-xs font-mono text-[var(--sub-color)]">
-                      All due cards are scheduled. Your next intervals are saved.
+                      All due vocabulary cards are scheduled. Your next intervals are saved.
                     </span>
                     {weakestCount > 0 && (
                       <button
                         type="button"
+                        disabled={!canStartAnotherDeck}
                         onClick={() => startDeck("weakest")}
-                        className="px-4 py-2 rounded bg-[var(--main-color)] text-[var(--bg-color)] font-bold text-xs font-mono hover:opacity-90 transition"
+                        className="px-4 py-2 rounded bg-[var(--main-color)] text-[var(--bg-color)] font-bold text-xs font-mono hover:opacity-90 transition disabled:opacity-40 disabled:cursor-not-allowed"
                       >
                         review weakest instead
                       </button>
@@ -227,16 +249,18 @@ function ReviewHub(props: ReviewHubProps) {
                   <>
                     <button
                       type="button"
-                      disabled={!completedDeck}
+                      disabled={!completedDeck || !canStartAnotherDeck}
                       onClick={() => {
-                        if (completedDeck) startDeck(completedDeck);
+                        if (completedDeck && canStartAnotherDeck) startDeck(completedDeck);
                       }}
-                      className="px-4 py-2 rounded bg-[var(--main-color)] text-[var(--bg-color)] font-bold text-xs font-mono hover:opacity-90 transition disabled:opacity-40"
+                      className="px-4 py-2 rounded bg-[var(--main-color)] text-[var(--bg-color)] font-bold text-xs font-mono hover:opacity-90 transition disabled:opacity-40 disabled:cursor-not-allowed"
                     >
                       review again
                     </button>
                     <span className="text-[11px] font-mono text-[var(--sub-color)]">
-                      Your next intervals are saved automatically.
+                      {canStartAnotherDeck
+                        ? "Your next intervals are saved automatically."
+                        : "Daily review cap reached — use “Keep going anyway” below to continue."}
                     </span>
                   </>
                 )}

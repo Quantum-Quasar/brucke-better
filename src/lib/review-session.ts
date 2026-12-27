@@ -131,7 +131,12 @@ function parseSnapshot(raw: unknown): ReviewSnapshot | null {
       : typeof raw.mastery === "string" && MASTERY_STATES.has(raw.mastery)
       ? (raw.mastery as MasteryState)
       : null;
-  return { card, mastery, ...(typeof raw.version === "string" ? { version: raw.version } : {}) };
+  return {
+    card,
+    mastery,
+    ...(typeof raw.version === "string" ? { version: raw.version } : {}),
+    ...(raw.wasAbsent === true ? { wasAbsent: true } : {}),
+  };
 }
 
 /** Validate a raw sessionStorage payload; a bad snapshot is discarded whole. */

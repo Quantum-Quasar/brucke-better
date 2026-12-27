@@ -1,19 +1,22 @@
 "use client";
 
-import { useState, useEffect, useRef, useMemo, useCallback, type Dispatch, type SetStateAction, type RefObject } from "react";
+import { useState, useEffect, useEffectEvent, useRef, useMemo, useCallback, type Dispatch, type SetStateAction, type RefObject } from "react";
 import { clozeSentence } from "@/lib/sentence";
 import { useBackDismiss } from "@/lib/use-back-dismiss";
 import { useAppStore } from "@/lib/store";
 import { useAppNavigation } from "@/lib/app-navigation";
 import { readReviewSession } from "@/lib/review-session";
 import { getDueCards, isReviewable, needsRelearn, localDateKey, type ReviewGrade } from "@/lib/srs";
-import { DECK_CAPABILITIES, ALL_FAMILIES_ID, getAtlasFamilyWordIds, resolveCardReviewMode, filterByLearned, getRecentLessonWordIds, rankWeakestCards, sortDueCards, getDailyReviewBudget, type DailyReviewBudget, type LearnedFilter, type SessionSize, type ReviewDeckType } from "@/lib/review-decks";
+import { DECK_CAPABILITIES, ALL_FAMILIES_ID, getAtlasFamilyWordIds, resolveCardReviewMode, filterByLearned, getRecentLessonWordIds, mistakeWordIds, rankWeakestCards, sortDueCards, getDailyReviewBudget, type DailyReviewBudget, type LearnedFilter, type SessionSize, type ReviewDeckType } from "@/lib/review-decks";
+import { loadMistakes, MISTAKE_NOTEBOOK_EVENT, MISTAKE_NOTEBOOK_STORAGE_KEY } from "@/lib/mistake-notebook";
+import { dueSentenceCards } from "@/lib/sentence-review";
 import { generateMCQOptions, generateWordTiles } from "@/lib/review-modes";
 import { getAtlasFamilies, getAtlasFamily } from "@/lib/atlas-families";
 import { playTargetAudio } from "@/lib/audio";
 import { spokenWordEntity } from "@/lib/gender";
 import { getLanguageDefinition, type LanguageDefinition } from "@/data/languages";
 import { buildWordEntityMaps } from "@/lib/word-entities-core";
+import { contextualArticleCard } from "@/lib/article-review";
 import type { CompendiumData, LessonIndexEntry, MasteryState, ReviewMode, ShiftFamily, SRSCard, WordEntity } from "@/lib/types";
 import type { ReviewSnapshot } from "@/lib/store/types";
 import { hasBlockingKeyboardDialog } from "@/components/common/ModalDialog";
@@ -137,7 +140,26 @@ export function useReviewController({ activeLanguageId, progressResetAt, progres
   const sessionRef = useRef<HTMLDivElement>(null);
 
 
-  const srsCards = useAppStore((s) => s.srsCards);
+  const wordEntityMaps = useMemo(
+    () => buildWordEntityMaps(activeLanguageId, data, lessons),
+    [activeLanguageId, data, lessons]
+  );
+  const allWordsMap = wordEntityMaps.entities;
+  const storedCards = useAppStore((s) => s.srsCards);
+  // A removed course item must not block an otherwise usable session. Keep
+  // the original schedule in storage in case the item is restored later.
+  const srsCards = useMemo(() => {
+    let available: Record<string, SRSCard> | undefined;
+    for (const id in storedCards) {
+      if (!Object.hasOwn(allWordsMap, id)) {
+        available ??= { ...storedCards };
+        delete available[id];
+      }
+    }
+    return available ?? storedCards;
+  }, [storedCards, allWordsMap]);
+  const sentenceSchedule = useAppStore((s) => s.sentenceCards);
+  const dueProcessCount = useMemo(() => dueSentenceCards(sentenceSchedule, today).length, [sentenceSchedule, today]);
   const starredWordIds = useAppStore((s) => s.starredWordIds[activeLanguageId] ?? EMPTY_STARRED);
   const toggleStarWord = useAppStore((s) => s.toggleStarWord);
   const wordMastery = useAppStore((s) => s.wordMastery);
@@ -148,7 +170,7 @@ export function useReviewController({ activeLanguageId, progressResetAt, progres
   useEffect(() => {
     if (!activeDeck) return;
     const retained = sessionCards.map((card, index) => ({ card, index }))
-      .filter(({ card }) => isReviewable(srsCards[card.word_id] ?? card, today));
+      .filter(({ card }) => Object.hasOwn(allWordsMap, card.word_id) && isReviewable(srsCards[card.word_id] ?? card, today));
     if (retained.length === sessionCards.length) return;
     setSessionCards(retained.map(({ card }) => card));
     setSessionGrades(retained.map(({ index }) => sessionGrades[index] ?? null));
@@ -156,7 +178,7 @@ export function useReviewController({ activeLanguageId, progressResetAt, progres
     setIsRevealed(false);
     setSessionEpoch((epoch) => epoch + 1);
     if (!retained.length || !retained.some(({ index }) => index >= currentIndex)) setActiveDeck(null);
-  }, [srsCards, activeDeck, sessionCards, sessionGrades, currentIndex, today]);
+  }, [srsCards, activeDeck, sessionCards, sessionGrades, currentIndex, today, allWordsMap]);
 
   const completedLessons = useAppStore((s) => s.completedLessons);
   const vocabularyCoverage = useMemo(
@@ -185,7 +207,24 @@ export function useReviewController({ activeLanguageId, progressResetAt, progres
     data.compounds.slice(0, 2).map((c) => c.compound.toLowerCase()).join(", ") || "compound words";
   const trapExamples =
     data.falseFriends.slice(0, 2).map((f) => f.german_word.toLowerCase()).join(", ") || "false friends";
-  const weakestCards = useMemo(() => rankWeakestCards(srsCards, Infinity, today), [srsCards, today]);
+  const [notebookIds, setNotebookIds] = useState<Set<string>>(() => new Set());
+  useEffect(() => {
+    const refresh = () => setNotebookIds(mistakeWordIds(loadMistakes(), activeLanguageId, data.wordList));
+    const onStorage = (event: StorageEvent) => {
+      if (!event.key || event.key === MISTAKE_NOTEBOOK_STORAGE_KEY) refresh();
+    };
+    refresh();
+    window.addEventListener(MISTAKE_NOTEBOOK_EVENT, refresh);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(MISTAKE_NOTEBOOK_EVENT, refresh);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, [activeLanguageId, data.wordList]);
+  const weakestCards = useMemo(
+    () => rankWeakestCards(srsCards, Infinity, today, notebookIds),
+    [srsCards, today, notebookIds]
+  );
 
   /** Fresh un-seen SM-2 card, so a word with no history is still reviewable. */
   const blankCard = useCallback(
@@ -219,12 +258,6 @@ export function useReviewController({ activeLanguageId, progressResetAt, progres
     isRevealed, sessionStats, sessionGrades, preGradeSnapshots: preGradeSnapshots.current, reviewMode,
   }, sessionRef);
 
-  // Shared map keeps core words, compound calques, and false friends on the same detail path.
-  const wordEntityMaps = useMemo(
-    () => buildWordEntityMaps(activeLanguageId, data, lessons),
-    [activeLanguageId, data, lessons]
-  );
-  const allWordsMap: Record<string, WordEntity> = wordEntityMaps.entities;
   const dueCards = useMemo(() => sortDueCards(getDueCards(srsCards, today), allWordsMap), [srsCards, allWordsMap, today]);
   const dailyBudget = useMemo(
     () => getDailyReviewBudget(settings.dailyMinutes, srsCards, today),
@@ -441,7 +474,7 @@ export function useReviewController({ activeLanguageId, progressResetAt, progres
   const starredCards = useMemo(
     () =>
       starredWordIds
-        .filter((id) => Boolean(allWordsMap[id]) && isReviewable(srsCards[id], today))
+        .filter((id) => Object.hasOwn(allWordsMap, id) && isReviewable(srsCards[id], today))
         .map((id) => blankCard(id)),
     [starredWordIds, allWordsMap, srsCards, today, blankCard]
   );
@@ -500,7 +533,14 @@ export function useReviewController({ activeLanguageId, progressResetAt, progres
   };
 
   const currentCard = sessionCards[currentIndex];
-  const currentWord: WordEntity | undefined = currentCard ? allWordsMap[currentCard.word_id] : undefined;
+  // Use the session's lapse count, not live progress: grading must not change
+  // the prompt or its accepted article while the learner reads the answer.
+  const currentWord = useMemo(() => {
+    const word = currentCard && allWordsMap[currentCard.word_id];
+    return word && word.id.startsWith("article_") && activeLanguageId === "de"
+      ? contextualArticleCard(word, data.words, currentCard.lapses)
+      : word;
+  }, [currentCard, allWordsMap, activeLanguageId, data.words]);
   // Revisiting a graded card must retain its original direction until re-graded.
   // A newer cross-tab grade, however, takes precedence over this session's snapshot.
   const readinessSnapshot = currentCard && sessionGrades[currentIndex] != null
@@ -557,11 +597,11 @@ export function useReviewController({ activeLanguageId, progressResetAt, progres
     return generateWordTiles(currentWord, data.wordList, language.id);
   }, [currentWord, data, language.id]);
   const {
-    inputGuess, setInputGuess, selectedOption, setSelectedOption, selectedTiles, setSelectedTiles,
+    inputGuess, setInputGuess, typingTarget, selectedOption, setSelectedOption, selectedTiles, setSelectedTiles,
     availableTiles, setAvailableTiles, currentAutoGrade, setCurrentAutoGrade, currentFeedbackNote,
     setCurrentFeedbackNote, inputRef, handleSelectMCQ, handlePickTile, handleUnpickTile,
     handleResetTiles, handleCheckTiles, handleCheckTyping, handleTypingInputChange,
-  } = useReviewAnswers({ currentWord, currentCardId: currentCard?.word_id, currentIndex,
+  } = useReviewAnswers({ languageId: language.id, currentWord, currentCardId: currentCard?.word_id, currentIndex,
     sessionEpoch, tileData, isRevealed, setIsRevealed, settings, activeDeck, effectiveReviewMode });
 
   const { handleGrade, goBack, goForward, canGoBack, canGoForward } = createReviewGrading({
@@ -601,9 +641,9 @@ export function useReviewController({ activeLanguageId, progressResetAt, progres
   //     - Tiles: Enter checks, Space reveals
   //     - Typing: Enter checks the typed answer
   //   - Revealed: 1-4 grades, Space/Enter quick-advances with auto-grade or Good (4)
-  useEffect(() => {
-    const handleGlobalKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || hasBlockingKeyboardDialog(isModeSelectorOpen ? modeDialogRef.current : undefined)) return;
+  const onReviewKey = useEffectEvent((e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.repeat || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
+      if (hasBlockingKeyboardDialog(isModeSelectorOpen ? modeDialogRef.current : undefined)) return;
       const editable = e.target instanceof Element && e.target.closest("input, textarea, select, [contenteditable='true']");
       if (editable && e.target !== inputRef.current) return;
       if (e.target === inputRef.current && isRevealed && !["Escape", "Enter"].includes(e.key)) return;
@@ -623,8 +663,8 @@ export function useReviewController({ activeLanguageId, progressResetAt, progres
         setSelectedOption(null);
         setSelectedTiles([]);
         setCurrentAutoGrade(null);
-    setCurrentFeedbackNote(null);
-        if (tileData) setAvailableTiles(tileData.tiles);
+        setCurrentFeedbackNote(null);
+        setAvailableTiles(tileData.tiles);
         return;
       }
 
@@ -691,24 +731,24 @@ export function useReviewController({ activeLanguageId, progressResetAt, progres
       // 3. Card is UNREVEALED
       if (!isRevealed) {
         if (effectiveReviewMode === "flashcard") {
-          if (e.key === "Enter" || e.key === " " || e.code === "Space") {
+          if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             setIsRevealed(true);
           }
         } else if (effectiveReviewMode === "mcq") {
-          if (e.key === "1" || e.code === "Digit1" || e.code === "Numpad1") {
+          if (e.key === "1") {
             e.preventDefault();
             if (mcqOptions[0]) handleSelectMCQ(mcqOptions[0]);
-          } else if (e.key === "2" || e.code === "Digit2" || e.code === "Numpad2") {
+          } else if (e.key === "2") {
             e.preventDefault();
             if (mcqOptions[1]) handleSelectMCQ(mcqOptions[1]);
-          } else if (e.key === "3" || e.code === "Digit3" || e.code === "Numpad3") {
+          } else if (e.key === "3") {
             e.preventDefault();
             if (mcqOptions[2]) handleSelectMCQ(mcqOptions[2]);
-          } else if (e.key === "4" || e.code === "Digit4" || e.code === "Numpad4") {
+          } else if (e.key === "4") {
             e.preventDefault();
             if (mcqOptions[3]) handleSelectMCQ(mcqOptions[3]);
-          } else if (e.key === "Enter" || e.key === " " || e.code === "Space") {
+          } else if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             setIsRevealed(true);
           }
@@ -720,7 +760,7 @@ export function useReviewController({ activeLanguageId, progressResetAt, progres
             } else {
               setIsRevealed(true);
             }
-          } else if (e.key === " " || e.code === "Space") {
+          } else if (e.key === " ") {
             e.preventDefault();
             setIsRevealed(true);
           } else if (e.key === "Backspace") {
@@ -749,7 +789,7 @@ export function useReviewController({ activeLanguageId, progressResetAt, progres
           if (e.key === "Enter") {
             e.preventDefault();
             handleCheckTyping();
-          } else if ((e.key === " " || e.code === "Space") && e.target !== inputRef.current) {
+          } else if (e.key === " " && e.target !== inputRef.current) {
             e.preventDefault();
             handleCheckTyping();
           }
@@ -766,52 +806,33 @@ export function useReviewController({ activeLanguageId, progressResetAt, progres
         }
 
         // SM-2 1-4 grading & quick advance
-        if (e.key === "1" || e.code === "Digit1" || e.code === "Numpad1") {
+        if (e.key === "1") {
           e.preventDefault();
           handleGrade(1);
-        } else if (e.key === "2" || e.code === "Digit2" || e.code === "Numpad2") {
+        } else if (e.key === "2") {
           e.preventDefault();
           handleGrade(3);
-        } else if (e.key === "3" || e.code === "Digit3" || e.code === "Numpad3") {
+        } else if (e.key === "3") {
           e.preventDefault();
           handleGrade(4);
-        } else if (e.key === "4" || e.code === "Digit4" || e.code === "Numpad4") {
+        } else if (e.key === "4") {
           e.preventDefault();
           handleGrade(5);
-        } else if (e.key === "Enter" || e.key === " " || e.code === "Space") {
+        } else if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           handleGrade(currentAutoGrade || 4);
         }
       }
-    };
+  });
 
+  useEffect(() => {
+    if (!activeDeck && !isModeSelectorOpen) return;
+    const handleGlobalKeyDown = (event: KeyboardEvent) => onReviewKey(event);
     window.addEventListener("keydown", handleGlobalKeyDown);
     return () => window.removeEventListener("keydown", handleGlobalKeyDown);
-  }, [
-    isModeSelectorOpen,
-    activeDeck,
-    sessionCards,
-    sessionGrades,
-    isRevealed,
-    reviewMode,
-    effectiveReviewMode,
-    isRecognitionFirst,
-    mcqOptions,
-    selectedTiles,
-    availableTiles,
-    currentWord,
-    currentAutoGrade,
-    currentIndex,
-    sessionStats,
-    settings,
-    restoreSrsCard,
-    srsCards,
-    blankCard,
-    goBack,
-    goForward,
-  ]);
+  }, [activeDeck, isModeSelectorOpen]);
 
-  const masteredCount = Object.values(wordMastery).filter((m) => m === "mastered").length;
+  const masteredCount = Object.entries(wordMastery).filter(([id, m]) => m === "mastered" && Object.hasOwn(allWordsMap, id)).length;
   const activeCount = Object.values(srsCards).filter((card) => isReviewable(card)).length;
 
   // Store-derived counts are only trustworthy after hydration. Render the same
@@ -850,7 +871,7 @@ export function useReviewController({ activeLanguageId, progressResetAt, progres
     goBack, canGoBack, settings, goForward, canGoForward, exitDeck, wordMastery, isRevealed, currentCloze, setIsRevealed,
     mcqOptions, selectedOption, handleSelectMCQ, selectedTiles, handleUnpickTile, availableTiles, handlePickTile, handleResetTiles,
     handleCheckTiles, isCapsLock, inputRef, inputGuess, handleTypingInputChange, setIsCapsLock, setInputGuess, handleCheckTyping,
-    currentFeedbackNote, handleGrade, sessionComplete, sessionStats, completedDeck, dueCount, weakestCount, startDeck, requestDeckStart,
+    currentFeedbackNote, currentAutoGrade, typingTarget, handleGrade, sessionComplete, sessionStats, completedDeck, dueCount, dueProcessCount, weakestCount, startDeck, requestDeckStart,
     learnedFilter, setLearnedFilter, sessionSize, setSessionSize, shuffleSession, setShuffleSession, familyNoun,
     selectedShiftId, setSelectedShiftId, allFamilyWordIds, atlasFamilies, selectedShiftFamily, shiftCount, selectedDomainId,
     setSelectedDomainId, data, domainGroups, domainCount, recentCount, compoundExamples, trapExamples, compoundCount,
@@ -922,11 +943,14 @@ export interface ReviewController extends Pick<ReviewHubProps, "activeLanguageId
   setInputGuess: StateSetter<string>;
   handleCheckTyping: () => void;
   currentFeedbackNote: string | null;
+  currentAutoGrade: ReviewGrade | null;
+  typingTarget: string | null;
   handleGrade: (grade: ReviewGrade) => void;
   sessionComplete: boolean;
   sessionStats: ReviewSessionStats;
   completedDeck: DeckType | null;
   dueCount: number;
+  dueProcessCount: number;
   weakestCount: number;
   learnedCount: number;
   startDeck: (deck: DeckType, customCards?: SRSCard[]) => void;

@@ -10,13 +10,13 @@ import { sentenceReplayVariant } from "@/lib/retry-variation";
 import { assessedGermanSurfaces } from "@/lib/curriculum-recurrence";
 import type { CompendiumData, ExerciseItem, Lesson, SentenceCard } from "@/lib/types";
 
-interface Props { languageId: string; resetAt: number; resetActor: string; data: CompendiumData; }
-export function SentenceReviewDeck({ languageId, resetAt, resetActor, data }: Props) {
+interface Props { languageId: string; resetAt: number; resetActor: string; data: CompendiumData; dueCount?: number; }
+export function SentenceReviewDeck({ languageId, resetAt, resetActor, data, dueCount }: Props) {
   const cards = useAppStore((state) => state.sentenceCards);
   const [session, setSession] = useState(() => readSentenceReviewSession(languageId, resetAt, resetActor, cards));
   const [complete, setComplete] = useState(false);
   const sessionRef = useRef(session);
-  const due = dueSentenceCards(cards);
+  const due = dueCount ?? dueSentenceCards(cards).length;
   const commit = (next: SentenceReviewSession | null) => {
     sessionRef.current = next;
     writeSentenceReviewSession(languageId, next);
@@ -47,11 +47,11 @@ export function SentenceReviewDeck({ languageId, resetAt, resetActor, data }: Pr
   return <section aria-label="Sentence process review" className="p-5 rounded-lg border border-[var(--sub-color)]/25 bg-[var(--sub-alt-color)] space-y-4">
     <div className="flex justify-between gap-3 items-center">
       <div><h2 className="font-mono font-bold text-[var(--text-color)]">sentence process review</h2>
-        <p className="text-xs text-[var(--sub-color)]">{due.length} due · up to 15 processes per session · no stars or word mastery</p></div>
+        <p className="text-xs text-[var(--sub-color)]">{due} due · up to 15 processes per session · no stars or word mastery</p></div>
       {session && <button type="button" className="text-sm underline min-h-11" onClick={() => commit(null)}>exit process review</button>}
     </div>
     {complete && !session && <p role="status">Process review complete. Your next intervals are saved.</p>}
-    {!session ? <button type="button" disabled={!due.length} className="px-4 py-3 rounded bg-[var(--main-color)] text-[var(--bg-color)] font-mono disabled:opacity-40" onClick={() => {
+    {!session ? <button type="button" disabled={!due} className="px-4 py-3 rounded bg-[var(--main-color)] text-[var(--bg-color)] font-mono disabled:opacity-40" onClick={() => {
       const entries = prepareSentenceSession(cards).map((item) => ({ id: item.id, attempt: item.lapses + item.repetitions + 1, graded: false }));
       if (entries.length) { setComplete(false); commit({ resetAt, resetActor, entries, index: 0 }); }
     }}>review sentence processes</button> : <>

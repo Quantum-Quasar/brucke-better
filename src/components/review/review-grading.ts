@@ -89,6 +89,7 @@ export function createReviewGrading(options: GradingOptions) {
       preGradeSnapshots.current[currentCard.word_id] = {
         card: srsCards[currentCard.word_id] ?? blankCard(currentCard.word_id),
         mastery: wordMastery[currentCard.word_id] ?? null,
+        wasAbsent: !Object.hasOwn(srsCards, currentCard.word_id),
       };
     }
 
@@ -161,6 +162,7 @@ export function createReviewGrading(options: GradingOptions) {
     };
     undoPosition(currentIndex);
     undoPosition(currentIndex - 1);
+    setIsRevealed(false);
     setCurrentIndex((i) => Math.max(0, i - 1));
   };
 
@@ -168,6 +170,7 @@ export function createReviewGrading(options: GradingOptions) {
   const goForward = () => {
     if (currentIndex + 1 >= sessionCards.length) return;
     void soundEngine.playClick(settings.playSoundOnClick, settings.soundVolume);
+    setIsRevealed(false);
     setCurrentIndex((i) => Math.min(sessionCards.length - 1, i + 1));
   };
 

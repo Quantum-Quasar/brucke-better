@@ -362,7 +362,7 @@ function E11ReviewSession({ c }: { c: ReviewController }) {
                 {!c.wordMastery[card.word_id] ? " · new" : ""}
               </p>
               <h2 className="x11-head">
-                {isArticle ? (word.articleCloze ?? `___ ${word.english_cognate.replace(/^_\s*/, "")}`).replace("___", "____") : word.english_cognate}
+                {isArticle ? (word.articleCloze ?? `___ ${word.english_cognate.replace(/^-\s*/, "")}`).replace("___", "____") : word.english_cognate}
               </h2>
               {(isArticle || word.english_meaning.toLowerCase() !== word.english_cognate.toLowerCase()) && (
                 <p className="x11-lead">{isArticle ? word.context_translation || word.english_meaning : `“${word.english_meaning}”`}</p>
