@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ModalDialog } from "@/components/common/ModalDialog";
-import { ArrowRight, BookOpen, Check, GitBranch, Info, Lock, Sparkles, Star, X } from "lucide-react";
+import { ArrowRight, BookOpen, Check, Dumbbell, GitBranch, Info, Lock, Sparkles, Star, X } from "lucide-react";
 import { useBackDismiss } from "@/lib/use-back-dismiss";
 import type { TrailNode, NodeStatus, GateView, NodeGateInfo, GateMarker } from "@/lib/trail-map";
 import { loadLesson } from "@/lib/content-client";
@@ -54,6 +54,7 @@ export const LessonNodeDrawer: React.FC<LessonNodeDrawerProps> = ({
 
   const { status, star } = view;
   const playable = node.authored && status !== "locked";
+  const KindIcon = node.kind === "branch" ? GitBranch : node.kind === "sprig" ? Dumbbell : BookOpen;
 
   return (
     <ModalDialog onClose={onClose} aria-label={node.title} className="open:block z-50">
@@ -65,7 +66,7 @@ export const LessonNodeDrawer: React.FC<LessonNodeDrawerProps> = ({
           <div className="flex items-start justify-between gap-3">
             <div className="space-y-1 min-w-0">
               <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-[var(--main-color)] font-semibold">
-                {node.kind === "branch" ? <GitBranch className="w-3 h-3" /> : <BookOpen className="w-3 h-3" />}
+                <KindIcon className="w-3 h-3" aria-hidden />
                 {kindLabel(node)}
               </span>
               <h2 className="text-lg font-bold text-[var(--text-color)] tracking-tight leading-snug">{node.title}</h2>

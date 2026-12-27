@@ -127,6 +127,27 @@ describe("resolveNextAction (#18 unified What's next engine)", () => {
     expect(rec?.gateId).toBe(1);
   });
 
+  it("offers both review decks on completion, without inferring completion from a missing lesson", () => {
+    const input = {
+      nextLesson: null,
+      completedCount: 10,
+      lessonProgress: {},
+      missedIds: [],
+      requiredIds: new Set<number>(),
+      srsCards: {},
+      dailyMinutes: 10,
+      today,
+    };
+    expect(resolveNextAction(input)).toBeNull();
+    const due = Object.fromEntries(Array.from({ length: 6 }, (_, i) => [`w${i}`, makeDueCard(`w${i}`, today)]));
+    for (const srsCards of [{}, due]) {
+      const rec = resolveNextAction({ ...input, srsCards, trailComplete: true });
+      expect(rec?.kind).toBe("review");
+      expect(rec?.eyebrow).toBe("Trail complete");
+      expect(rec?.ariaLabel).toMatch(/due cards and weak words/i);
+    }
+  });
+
   it("shows below-threshold due cards or unresolved mistakes as quiet secondary pills", () => {
     const srsCards: Record<string, SRSCard> = {
       w1: makeDueCard("w1", today),
@@ -194,6 +215,29 @@ describe("corrupt storage detection and quarantine", () => {
       expect(store.get(QUARANTINED_STORAGE_KEY)).toBe("{broken-json");
 
       dismissStorageCorruption();
+      expect(getStorageHealth()).toBe("ok");
+      expect(getQuarantinedStoragePayload()).toBeNull();
+    } finally {
+      Object.defineProperty(globalThis, "window", { value: origWindow, configurable: true });
+      Object.defineProperty(globalThis, "localStorage", { value: origLocalStorage, configurable: true });
+    }
+  });
+
+  it("does not quarantine an empty localStorage value", () => {
+    const store = new Map<string, string>([[STORAGE_KEY, ""]]);
+    const origWindow = globalThis.window;
+    const origLocalStorage = globalThis.localStorage;
+    Object.defineProperty(globalThis, "window", { value: globalThis, configurable: true });
+    Object.defineProperty(globalThis, "localStorage", {
+      value: {
+        getItem: (k: string) => store.get(k) ?? null,
+        setItem: (k: string, v: string) => { store.set(k, v); },
+        removeItem: (k: string) => { store.delete(k); },
+      },
+      configurable: true,
+    });
+    try {
+      expect(loadSavedState()).toEqual({});
       expect(getStorageHealth()).toBe("ok");
       expect(getQuarantinedStoragePayload()).toBeNull();
     } finally {

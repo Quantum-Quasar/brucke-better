@@ -16,6 +16,7 @@ import { resolveNextAction } from "@/lib/next-action";
 export function NextLessonBar() {
   const router = useRouter();
   const languageId = useAppStore((s) => s.activeLanguageId);
+  const storeHydrated = useAppStore((s) => s.storeHydrated);
   const progress = useAppStore((s) => s.lessonProgress);
   const completed = useAppStore((s) => s.completedLessons);
   const srsCards = useAppStore((s) => s.srsCards);
@@ -40,9 +41,10 @@ export function NextLessonBar() {
       if (event.key !== "Tab" || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.defaultPrevented || useViewStore.getState().subView || document.querySelector('[aria-modal="true"]')) return;
       if (document.activeElement !== document.body && document.activeElement !== document.documentElement) return;
-      if (!startRef.current) return;
+      const start = startRef.current ?? document.querySelector<HTMLAnchorElement>(".first-visit-hero [data-next-lesson-start]");
+      if (!start) return;
       event.preventDefault();
-      startRef.current.focus({ preventScroll: true });
+      start.focus({ preventScroll: true });
     };
     window.addEventListener("keydown", handleTab);
     return () => window.removeEventListener("keydown", handleTab);
@@ -64,6 +66,7 @@ export function NextLessonBar() {
         nextLesson,
         forwardLesson,
         checkpoint,
+        trailComplete: state.trailComplete,
         completedCount: completed.length,
         lessonProgress: progress,
         missedIds: state.missedIds,
@@ -76,6 +79,7 @@ export function NextLessonBar() {
       nextLesson,
       forwardLesson,
       checkpoint,
+      state.trailComplete,
       completed.length,
       progress,
       state.missedIds,
@@ -87,7 +91,7 @@ export function NextLessonBar() {
   );
 
   const isFirstVisit = completed.length === 0 && Object.keys(progress).length === 0;
-  if (!ready || !recommendation || isFirstVisit) return null;
+  if (!storeHydrated || !ready || !recommendation || isFirstVisit) return null;
 
   const exerciseCount =
     recommendation.lessonId !== undefined

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { TOPICS, TRAIL_BRANCHES, flattenTrailNodes } from "../data/curriculum";
 import { requiredLessonIds } from "../data/curriculum-core";
-import { getTrailState, buildTrailLayout } from "../lib/trail-map";
+import { GERMAN_TRAIL_DATA, getTrailState, buildTrailLayout, windowTrailData } from "../lib/trail-map";
 
 // The required-grammar mapping (docs/grammar-gap-placement.md, "Implemented"):
 // seven core-grammar topics promoted out of the skippable containers. Demoting
@@ -62,11 +62,26 @@ describe("completion requires every required lesson", () => {
       const completed = authoredIds().filter((x) => x !== id);
       const state = getTrailState(completed, {}, undefined, undefined, ALL_GATE_IDS);
       expect(state.recommendedId, `trail must still point at required lesson ${id}`).toBe(id);
+      expect(state.trailComplete).toBe(false);
     }
   });
 
   it("reports the trail done only when everything, including Part 2, is complete", () => {
-    expect(getTrailState(authoredIds(), {}, undefined, undefined, ALL_GATE_IDS).recommendedId).toBeNull();
+    const state = getTrailState(authoredIds(), {}, undefined, undefined, ALL_GATE_IDS);
+    expect(state.recommendedId).toBeNull();
+    expect(state.trailComplete).toBe(true);
+  });
+
+  it("does not mistake a placement gap, skipped extra or closed checkpoint for a finished trail", () => {
+    const completed = authoredIds();
+    const placed = getTrailState(completed.filter((id) => id !== 5061), {}, undefined, undefined, ALL_GATE_IDS, { placedAtTopic: 12 });
+    const skipped = getTrailState(completed.filter((id) => id !== 101), {}, undefined, undefined, ALL_GATE_IDS, { bypasses: { 101: 3 } });
+    const blocked = getTrailState(completed, {}, undefined, undefined, ALL_GATE_IDS.slice(0, -1));
+    const empty = getTrailState([], {}, undefined, { topics: [], branches: [], gates: [], totalTopics: 0 });
+    for (const state of [placed, skipped, blocked, empty]) {
+      expect(state.recommendedId).toBeNull();
+      expect(state.trailComplete).toBe(false);
+    }
   });
 });
 
@@ -153,12 +168,16 @@ describe("Part 2 renders as its own labeled region", () => {
     }
   });
 
-  it("keeps the imperative branch required in topic 9's pocket", () => {
-    for (const id of REQUIRED_BRANCH_LESSONS[5060]) {
-      const node = layout.nodes.find((n) => n.id === id)!;
-      expect(node.required).toBe(true);
-      expect(node.topicId).toBe(9);
-      expect(node.groupId).toBeUndefined();
+  it("keeps the imperative branch in topic 9's pocket even when the visible trail ends there", () => {
+    const windowed = buildTrailLayout(640, windowTrailData(GERMAN_TRAIL_DATA, 9));
+    expect(windowed.topicAnchors.some((anchor) => anchor.epilogue)).toBe(false);
+    for (const map of [windowed, layout]) {
+      for (const id of REQUIRED_BRANCH_LESSONS[5060]) {
+        const node = map.nodes.find((n) => n.id === id)!;
+        expect(node.required).toBe(true);
+        expect(node.topicId).toBe(9);
+        expect(node.groupId).toBeUndefined();
+      }
     }
   });
 

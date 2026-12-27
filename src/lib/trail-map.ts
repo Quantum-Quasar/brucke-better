@@ -34,6 +34,7 @@ export interface TrailData {
   topics: TopicCluster[];
   branches: TrailBranch[];
   gates: TrailGate[];
+  /** Full course size, even when the layout shows only the first few topics. */
   totalTopics: number;
   /** Label for the required region below the final topic (see CurriculumData.epilogueTitle). */
   epilogueTitle?: string;
@@ -192,9 +193,23 @@ export function buildTrailPrerequisites(data: TrailData = GERMAN_TRAIL_DATA): Ma
   return prerequisites;
 }
 
-
-/** Unique undirected edge pairs of the German trail (legacy export, German-bound). */
-
+/** Limit the rendered graph without changing which topic ends the course. */
+export function windowTrailData(data: TrailData, maxVisibleTopic: number): TrailData {
+  if (maxVisibleTopic >= data.totalTopics) return data;
+  const topics = data.topics.filter((topic) => topic.id <= maxVisibleTopic);
+  const visibleLessonIds = new Set<number>();
+  for (const topic of topics) {
+    visibleLessonIds.add(topic.core.id);
+    for (const sprig of topic.sprigs) visibleLessonIds.add(sprig.id);
+    for (const story of topic.stories ?? []) visibleLessonIds.add(story.id);
+  }
+  return {
+    ...data,
+    topics,
+    branches: data.branches.filter((branch) => visibleLessonIds.has(branch.attach)),
+    gates: data.gates.filter((gate) => gate.afterTopic < maxVisibleTopic),
+  };
+}
 
 /**
  * Full layout for a given canvas width. Deterministic — same width, same map.
@@ -212,9 +227,9 @@ export function buildTrailLayout(width: number, data: TrailData = GERMAN_TRAIL_D
 
   // Required branches on the final topic form the "Part 2" region rendered after
   // every topic cluster (below topic 30 in trail order, top of the flipped map).
-  const lastTopicCoreId = data.topics[data.topics.length - 1]?.core.id;
+  const epilogueCoreId = data.topics[data.totalTopics - 1]?.core.id;
   const epilogueBranches = data.branches.filter(
-    (branch) => branch.required && branch.attach === lastTopicCoreId
+    (branch) => branch.required && branch.attach === epilogueCoreId
   );
   const epilogueGroupId = data.totalTopics + 1;
   const partLabel = (data.epilogueTitle ?? "Part 2").split(":")[0].trim();
@@ -492,6 +507,7 @@ export interface TrailState {
   /** edge is lit when it touches completed territory or opens available ground */
   litEdges: Set<string>;
   recommendedId: number | null;
+  trailComplete: boolean;
   forwardId: number | null;
   missedIds: number[];
   gates: Map<number, GateView>;
@@ -656,7 +672,8 @@ export function getTrailState(
     }
   }
 
-  const ordered = orderedTrailLessons(data.topics, data.branches).filter((lesson) => lesson.authored);
+  const lessons = orderedTrailLessons(data.topics, data.branches);
+  const ordered = lessons.filter((lesson) => lesson.authored);
   const started = recommendation.lessonProgress ?? {};
   const bypasses = recommendation.bypasses ?? {};
   const requiredIds = requiredLessonIds(data.topics, data.branches);
@@ -687,7 +704,15 @@ export function getTrailState(
   const recommendedId = pendingRequired?.id ?? missedIds[0] ??
     available.find((lesson) => !isInPlacedPast(lesson.id) && ((bypasses[lesson.id] ?? 0) < 3 || requiredIds.has(lesson.id)))?.id ?? null;
 
-  return { nodes: view, litEdges, recommendedId, forwardId, missedIds, gates: gateViews, requiredIds };
+  // Placement and bypasses can exhaust recommendations without completing lessons.
+  const trailComplete =
+    data.totalTopics > 0 &&
+    data.topics.length === data.totalTopics &&
+    completedSet.size >= lessons.length &&
+    lessons.every((lesson) => lesson.authored && completedSet.has(lesson.id)) &&
+    gates.every((gate) => gateViews.get(gate.id)!.open);
+
+  return { nodes: view, litEdges, recommendedId, trailComplete, forwardId, missedIds, gates: gateViews, requiredIds };
 }
 
 /** topic range each gate closes: (previous gate's afterTopic, gate.afterTopic] */

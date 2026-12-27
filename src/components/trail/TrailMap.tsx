@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BookOpen, Check, Clock, GitBranch, Lock, Star } from "lucide-react";
+import { BookOpen, Check, Clock, Dumbbell, GitBranch, Lock, Star } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 import { useViewStore, EMPTY_TRAIL_POSITION } from "@/lib/view-store";
 import { hasSavedPosition, hasVisited } from "@/lib/scroll-memory";
 import { useAppNavigation } from "@/lib/app-navigation";
-import { buildTrailPrerequisites, buildTrailLayout, type TrailNode, type GateView } from "@/lib/trail-map";
+import { buildTrailPrerequisites, buildTrailLayout, windowTrailData, type TrailNode, type GateView } from "@/lib/trail-map";
 import { getLanguageDefinition } from "@/data/languages";
 import { useCourseRecommendation } from "@/lib/use-course-recommendation";
 import { NextLessonBar } from "./NextLessonBar";
@@ -111,25 +111,10 @@ export const TrailMap: React.FC = () => {
     : Math.min(trailData.totalTopics, Math.max(4, frontierTopic + 2));
   const hasHiddenUpperTopics = maxVisibleTopic < trailData.totalTopics;
 
-  const visibleTrailData = useMemo(() => {
-    if (!hasHiddenUpperTopics) return trailData;
-    const topics = trailData.topics.filter((t) => t.id <= maxVisibleTopic);
-    const visibleLessonIds = new Set<number>();
-    for (const t of topics) {
-      visibleLessonIds.add(t.core.id);
-      for (const s of t.sprigs) visibleLessonIds.add(s.id);
-      for (const st of t.stories ?? []) visibleLessonIds.add(st.id);
-    }
-    const branches = trailData.branches.filter((b) => visibleLessonIds.has(b.attach));
-    const gates = trailData.gates.filter((g) => g.afterTopic < maxVisibleTopic);
-    return {
-      ...trailData,
-      topics,
-      branches,
-      gates,
-      totalTopics: topics.length,
-    };
-  }, [hasHiddenUpperTopics, maxVisibleTopic, trailData]);
+  const visibleTrailData = useMemo(
+    () => windowTrailData(trailData, maxVisibleTopic),
+    [maxVisibleTopic, trailData]
+  );
 
   const decoChars = getLanguageDefinition(activeLanguageId).decoChars;
   const layout = useMemo(() => buildTrailLayout(width, visibleTrailData, decoChars), [width, visibleTrailData, decoChars]);
@@ -270,7 +255,7 @@ export const TrailMap: React.FC = () => {
           <BookOpen className="w-3 h-3" aria-hidden /> required story
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <BookOpen className="w-3 h-3" aria-hidden /> extra practice
+          <Dumbbell className="w-3 h-3" aria-hidden /> extra practice
         </span>
         <span className="inline-flex items-center gap-1.5">
           <GitBranch className="w-3 h-3" aria-hidden /> support branch

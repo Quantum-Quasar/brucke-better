@@ -1,7 +1,7 @@
 "use client";
 
 import { memo } from "react";
-import { BookOpen, GitBranch, Lock, Star } from "lucide-react";
+import { BookOpen, Dumbbell, GitBranch, Lock, Star } from "lucide-react";
 import type { TrailNode, NodeStatus } from "@/lib/trail-map";
 
 export const GOLD_STAR = "#eab308";
@@ -83,7 +83,7 @@ export const TrailMapNode = memo(function TrailMapNode({ node, sectionTop, statu
         )}
         {node.kind === "sprig" && (
           <span className="flex flex-col items-center gap-0.5">
-            <BookOpen className="w-3.5 h-3.5" />
+            <Dumbbell className="w-3.5 h-3.5" />
             <span className="font-mono text-[11px] font-bold">{node.id % 100}</span>
           </span>
         )}

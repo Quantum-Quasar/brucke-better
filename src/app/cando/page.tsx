@@ -76,7 +76,7 @@ export default function CanDoChecklistPage() {
           </span>
         </div>
         <p className="text-sm text-[var(--sub-color)] leading-relaxed">
-          Real-world milestones mapped across all 30 core topics (A1.1 → A2.2). Topics you complete on the trail are checked off below — use Review and Practice Studio to test independent recall.
+          Real-world milestones mapped across all 30 core topics (A1.1 → A2.2). A topic you finish on the trail is marked as studied below — this tracks coverage, not independent mastery. Use Review and Practice Studio to test independent recall.
         </p>
       </div>
 
@@ -110,7 +110,7 @@ export default function CanDoChecklistPage() {
                 <div className="text-2xl font-bold font-mono text-[var(--text-color)] mt-0.5">
                   {summary.completedCount} / {summary.totalCount}{" "}
                   <span className="text-sm font-normal text-[var(--sub-color)]">
-                    milestones ({summary.percent}%)
+                    topics studied ({summary.percent}%)
                   </span>
                 </div>
               </div>
@@ -241,7 +241,7 @@ export default function CanDoChecklistPage() {
                       <p className="text-xs text-[var(--sub-color)] mt-0.5">{band.subtitle}</p>
                     </div>
                     <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-[var(--bg-color)] border border-[var(--sub-color)]/20 text-[var(--main-color)]">
-                      {completedCount}/{totalCount} complete
+                      {completedCount}/{totalCount} studied
                     </span>
                   </div>
 
@@ -259,13 +259,13 @@ export default function CanDoChecklistPage() {
                                 <CheckCircle2
                                   role="img"
                                   className="w-5 h-5 text-emerald-600 dark:text-emerald-400"
-                                  aria-label="Completed"
+                                  aria-label="Studied on trail"
                                 />
                               ) : (
                                 <Circle
                                   role="img"
                                   className="w-5 h-5 text-[var(--sub-color)]/50"
-                                  aria-label="Not yet completed"
+                                  aria-label="Not yet studied"
                                 />
                               )}
                             </div>

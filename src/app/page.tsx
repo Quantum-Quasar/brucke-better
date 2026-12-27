@@ -149,14 +149,14 @@ export default function HomePage() {
                     event.preventDefault();
                     openLesson(activeLanguageId, firstLessonId);
                   }}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded bg-[var(--main-color)] hover:opacity-90 text-[var(--bg-color)] font-bold text-sm font-mono transition"
+                  className="inline-flex min-h-11 items-center gap-2 px-4 py-2 rounded bg-[var(--main-color)] hover:opacity-90 text-[var(--bg-color)] font-bold text-sm font-mono transition"
                 >
                   Start topic 1 <ArrowRight className="w-4 h-4" />
                 </Link>
                 <button
                   type="button"
                   onClick={openOnboarding}
-                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded bg-[var(--bg-color)] hover:border-[var(--main-color)] border border-[var(--sub-color)]/30 text-[var(--text-color)] font-bold text-sm font-mono transition cursor-pointer"
+                  className="inline-flex min-h-11 items-center gap-2 px-3.5 py-2 rounded bg-[var(--bg-color)] hover:border-[var(--main-color)] border border-[var(--sub-color)]/30 text-[var(--text-color)] font-bold text-sm font-mono transition cursor-pointer"
                 >
                   <PlayCircle className="w-4 h-4 text-[var(--main-color)]" />
                   60-second intro

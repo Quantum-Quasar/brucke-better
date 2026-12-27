@@ -32,6 +32,7 @@ export interface NextActionInput {
   nextLesson: { id: number; title: string } | null;
   forwardLesson?: { id: number; title: string } | null;
   checkpoint?: Pick<TrailGate, "id" | "title"> | null;
+  trailComplete?: boolean;
   completedCount: number;
   lessonProgress: Readonly<Record<number, LessonProgress>>;
   missedIds: readonly number[];
@@ -95,6 +96,20 @@ export function resolveNextAction(input: NextActionInput): NextActionRecommendat
               title: `Review ${dueCount} due ${dueCount === 1 ? "card" : "cards"}`,
             }
           : undefined,
+    };
+  }
+
+  // Both primary decks live on Review. Keep the finish visible even on a busy review day.
+  if (input.trailComplete && !nextLesson && !checkpoint) {
+    return {
+      kind: "review",
+      eyebrow: "Trail complete",
+      title: "Due cards & weak words",
+      actionLabel: "Review",
+      ariaLabel: "Review due cards and weak words",
+      dueCount,
+      mistakeCount,
+      dailyCapReached,
     };
   }
 

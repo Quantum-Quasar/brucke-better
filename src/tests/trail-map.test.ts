@@ -325,11 +325,29 @@ describe("Thinking Method trail invariants", () => {
 
   it("gives all seven word-order clusters at least one literal_gloss", () => {
     const WORD_ORDER_CLUSTERS = [2, 12, 13, 14, 15, 20, 27];
-    for (const topic of WORD_ORDER_CLUSTERS) {
-      const core = LESSONS.find((l) => l.id === topic);
-      expect(core, `core lesson ${topic} exists`).toBeDefined();
-      const glosses = core!.exercises.filter((e) => e.type === "literal_gloss");
-      expect(glosses.length, `core ${topic} has a literal_gloss`).toBeGreaterThanOrEqual(1);
+    for (const topicId of WORD_ORDER_CLUSTERS) {
+      const topic = TOPICS.find((item) => item.id === topicId);
+      expect(topic, `topic ${topicId} exists`).toBeDefined();
+      const clusterLessons = [topic!.core.id, ...topic!.sprigs.map((sprig) => sprig.id)]
+        .map((id) => LESSONS.find((lesson) => lesson.id === id))
+        .filter((lesson): lesson is (typeof LESSONS)[number] => Boolean(lesson));
+      const glosses = clusterLessons.flatMap((lesson) =>
+        lesson.exercises
+          .filter((exercise) => exercise.type === "literal_gloss")
+          .map((exercise) => ({ lesson, exercise }))
+      );
+      expect(glosses.length, `topic ${topicId} cluster has a literal_gloss`).toBeGreaterThanOrEqual(1);
+      for (const { lesson, exercise } of glosses) {
+        const ctx = `topic ${topicId} lesson ${lesson.id} ${exercise.id}`;
+        expect(exercise.german?.trim(), `${ctx} german`).toBeTruthy();
+        expect(exercise.natural?.trim(), `${ctx} natural`).toBeTruthy();
+        expect(exercise.options, `${ctx} options`).toBeDefined();
+        expect(exercise.options!.length, `${ctx} option count`).toBeGreaterThanOrEqual(3);
+        expect(exercise.options!.length, `${ctx} option count`).toBeLessThanOrEqual(4);
+        expect(new Set(exercise.options).size, `${ctx} unique options`).toBe(exercise.options!.length);
+        expect(exercise.options, `${ctx} includes target`).toContain(exercise.target_answer);
+        expect(exercise.target_answer, `${ctx} literal differs from natural`).not.toBe(exercise.natural);
+      }
     }
   });
 
