@@ -146,7 +146,7 @@ const lesson: Lesson = {
       "type": "dictation",
       "prompt": "Listen and write the German sentence you hear:",
       "target_answer": "Könnten Sie mir helfen",
-      "meaning": "Könnten Sie mir helfen = could you help me (formal)",
+      "meaning": "Could you help me? (formal)",
       "vocab_hints": [
         {
           "word": "Könnten",
@@ -171,7 +171,7 @@ const lesson: Lesson = {
       "spoken": "Könnten Sie mir helfen",
       "replays": 3,
       "cues": [
-        "Meaning: \"Könnten Sie mir helfen = could you help me (formal)\"",
+        "Meaning: Could you help me? (formal)",
         "Opens with \"Könnten Sie\" and ends with \"helfen\"."
       ]
     }

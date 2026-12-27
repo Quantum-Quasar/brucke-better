@@ -55,7 +55,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "The PF- Family at the Front Door",
-    "content": "English p + everything = German Pf- at the start of a native word: path → Pfad, pound → Pfund, pepper → Pfeffer, pipe → Pfeife, plow → Pflug, pan → Pfanne, plant → Pflanze. Watch for double duty inside a word: Pfeffer shifts twice (initial p → pf AND medial pp → ff), and Pfeife does the same trick (p → pf, then p → f). Even horse got the treatment: Pferd. Read any German PF- word aloud and the English twin falls out of your mouth.",
+    "content": "English p + everything = German Pf- at the start of a native word: path → Pfad, pound → Pfund, pepper → Pfeffer, pipe → Pfeife, plow → Pflug, pan → Pfanne, plant → Pflanze. Watch for double duty inside a word: Pfeffer shifts twice (initial p → pf AND medial pp → ff), and Pfeife does the same trick (p → pf, then p → f). Even horse got the treatment: Pferd. Read any German PF- word aloud and the English twin falls out of your mouth.\n\nTo ask for a pound of something, start with ein Pfund. Put the item straight after the measure, without of, then put a comma before bitte (please).",
     "footnotes": [
       {
         "interest": true,
@@ -143,7 +143,7 @@ const lesson: Lesson = {
       "target_answer": "Pfad, Pfund, Pfeffer, Pflug, Pfirsich, einsteigen, aussteigen, der Apfel ist reif, das Schiff",
       "meaning": "path; pound; pepper; plow; peach; to board / get on; to get off; the apple is ripe; the ship",
       "shift_hint": "P → PF",
-      "explanation": "Word-initial p exploded into the affricate pf in native German words — and the last two are the bracket infinitives from the modal topic, back for another ride."
+      "explanation": "Pfad and Pfund start with pf, where path and pound start with p. Read einsteigen and aussteigen together: get on and get off."
     },
     {
       "id": "l301_e3",
@@ -177,10 +177,10 @@ const lesson: Lesson = {
       "cues": [
         "English p explodes to Pf- at the front door: pound → Pfund, pepper → Pfeffer",
         "German drops the 'of' in measure phrases: ein Pfund Pfeffer",
-        "Seal it with 'please': bitte — the cognate of English 'bid'"
+        "Add a comma, then seal it with 'please': bitte — the cognate of English 'bid'"
       ],
-      "target_answer": "Ein Pfund Pfeffer bitte",
-      "meaning": "A pound of pepper please",
+      "target_answer": "Ein Pfund Pfeffer, bitte",
+      "meaning": "A pound of pepper, please",
       "vocab_hints": [
         {
           "word": "bitte",
@@ -196,11 +196,11 @@ const lesson: Lesson = {
         "und",
         "Pfanne"
       ],
-      "explanation": "Measure phrase without 'of', PF- receipts on both nouns, and bitte to close — you just ordered at a German market."
+      "explanation": "Measure phrase without 'of', a comma before bitte, and PF- receipts on both nouns — you just ordered at a German market."
     }
   ],
   "summary": {
-    "outcome": "Read PF- words as English p-words and want things out loud in the modal bracket.",
+    "outcome": "Recognize familiar Pf- words and ask for a quantity at the market.",
     "use_example": {
       "german": "Ein Pfund Pfeffer, bitte.",
       "english": "A pound of pepper, please."
@@ -210,7 +210,7 @@ const lesson: Lesson = {
   },
   "twist": {
     "prompt": "Without looking back — rebuild the core sentence from PF- Openers (A pound of pepper please):",
-    "target_answer": "Ein Pfund Pfeffer bitte",
+    "target_answer": "Ein Pfund Pfeffer, bitte",
     "word_bank": [
       "Pfeffer",
       "heute",
@@ -219,7 +219,7 @@ const lesson: Lesson = {
       "Pfund",
       "bitte"
     ],
-    "explanation": "Re-assembling \"Ein Pfund Pfeffer bitte\" from scratch locks in the structural pattern of PF- Openers without relying on short-term echo."
+    "explanation": "Re-assembling \"Ein Pfund Pfeffer, bitte\" from scratch locks in the structural pattern of PF- Openers without relying on short-term echo."
   }
 };
 

@@ -50,7 +50,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "Read the Frames",
-    "content": "The household row: Krankenhaus (sick-house), Krankenschwester (sick-sister, a nurse), Staubsauger (dust-sucker), Flugzeug (flight-stuff), Feuerzeug (fire-stuff), Fahrzeug (drive-stuff), Spielzeug (play-stuff), Werkzeug (work-stuff) — the -zeug family alone is a toolbox. The body row: Zahnarzt (tooth-doctor), Fingerhut (finger-hat, a thimble), Glühbirne (glowing-pear). The city row: Spätkauf (late-buy, the Berlin corner store), Autobahn (car-track), Eisenbahn (iron-track). The time row: Donnerstag (thunder-day), übermorgen (over-morrow), vorgestern (before-yesterday). Each one is an app in two words.",
+    "content": "The household row: das Krankenhaus ('hospital'), literally a house for sick people, Krankenschwester (sick-sister, a nurse), Staubsauger (dust-sucker), Flugzeug (flight-stuff), Feuerzeug (fire-stuff), Fahrzeug (drive-stuff), Spielzeug (play-stuff), Werkzeug (work-stuff) — the -zeug family alone is a toolbox. The body row: Zahnarzt (tooth-doctor), Fingerhut (finger-hat, a thimble), Glühbirne (glowing-pear). The city row: Spätkauf (late-buy, the Berlin corner store), Autobahn (car-track), Eisenbahn (iron-track). The time row: Donnerstag (thunder-day), übermorgen (over-morrow), vorgestern (before-yesterday). Each one is an app in two words.\n\nFor the playground, use spielen (to play). With die Kinder (the children), keep the -en ending. Im means in the.",
     "footnotes": [],
     "linguist_note": "The -zeug family (das) and the -er agent family (der) are gender laws doing double duty as compound factories — the suffix court from the Gender lesson runs the gallery's grammar."
   },
@@ -190,7 +190,7 @@ const lesson: Lesson = {
         "in the kindergarten (verb in position 2)"
       ],
       "cues": [
-        "Start with \"Die\" and anchor \"Kinder\" in position 2.",
+        "Start with \"Die Kinder\", then put the verb \"spielen\" next.",
         "Close the frame with \"Kindergarten\"."
       ]
     }

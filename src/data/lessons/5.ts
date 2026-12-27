@@ -53,7 +53,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "T after vowels becomes S / SS",
-    "content": "Water becomes Wasser. Eat becomes essen. Better becomes besser. Hate becomes hassen. Out becomes aus. What becomes was. Great becomes groß (think of 'gross income' or 'gross error' = large/total, not yuck!). At word beginnings, English 'TW-' maps to German 'ZW-': two becomes zwei, twig becomes Zweig (a two-fork split), twice becomes zweimal, and twenty becomes zwanzig.",
+    "content": "Water becomes Wasser. Eat becomes essen. Better becomes besser. Hate becomes hassen. Out becomes aus. What becomes was. Great becomes groß (think of 'gross income' or 'gross error' = large/total, not yuck!). At word beginnings, English 'TW-' maps to German 'ZW-': two becomes zwei, twig becomes Zweig (a two-fork split), twice becomes zweimal, and twenty becomes zwanzig.\n\nRecall the th/d pairs in der Dorn (thorn), der Daumen (thumb) and Durst (thirst). Erde means earth. Dick means thick, the opposite of dünn. Die Pflanze is a plant.\n\nOrdering a drink? Ein Glas means a glass. Put the drink right after it, without a word for of, then write a comma before bitte (please).",
     "footnotes": [
       {
         "marker": "2",
@@ -175,12 +175,24 @@ const lesson: Lesson = {
     },
     {
       "id": "l5_e4",
-      "type": "reverse_cognate",
-      "prompt": "What native English word shares the root of 'essen'?",
-      "target_answer": "eat",
-      "meaning": "to eat (twin of German essen)",
-      "affirmation": "You swapped the ss for a t and eat stepped out — one sibilant, one ancient stem.",
-      "explanation": "German 'essen' and English 'eat' are identical Germanic stems with T → SS shift."
+      "type": "dictation",
+      "prompt": "What does the speaker want to eat? Write the whole German sentence.",
+      "spoken": "Ich will Brot essen",
+      "replays": 3,
+      "target_answer": "Ich will Brot essen",
+      "meaning": "I want to eat bread",
+      "vocab_hints": [
+        {
+          "word": "Brot",
+          "translation": "bread",
+          "note": "a noun — capitalize it"
+        }
+      ],
+      "cues": [
+        "Start with I want. Put the food before the final verb.",
+        "Bread is Brot. The verb for eat has a short e followed by ss."
+      ],
+      "explanation": "Listen for ss in essen where eat has a t. Ich will opens the sentence and essen closes it, with Brot in between."
     },
     {
       "id": "l5_e5",
@@ -190,10 +202,10 @@ const lesson: Lesson = {
       "cues": [
         "English t hisses into ss after a vowel: water → Wasser",
         "Measure phrase, no 'of': ein Glas Wasser",
-        "Seal it with bitte — the cognate of English 'bid'"
+        "Add a comma, then seal it with bitte — the cognate of English 'bid'"
       ],
-      "target_answer": "Ein Glas Wasser bitte",
-      "meaning": "A glass of water please",
+      "target_answer": "Ein Glas Wasser, bitte",
+      "meaning": "A glass of water, please",
       "vocab_hints": [
         {
           "word": "bitte",
@@ -214,7 +226,7 @@ const lesson: Lesson = {
         "und",
         "Ein"
       ],
-      "explanation": "Measure phrase without 'of', the T → SS receipt on Wasser, and bitte to close — your first café order, built from a thought."
+      "explanation": "Measure phrase without 'of', a comma before bitte, the T → SS receipt on Wasser — your first café order, built from a thought."
     }
   ],
   "summary": {
@@ -228,7 +240,7 @@ const lesson: Lesson = {
   },
   "twist": {
     "prompt": "Same order, but you're thirsty times two: a glass of water becomes two glasses of water. (German measure words don't take a plural ending.)",
-    "target_answer": "Zwei Glas Wasser bitte",
+    "target_answer": "Zwei Glas Wasser, bitte",
     "word_bank": [
       "Zwei",
       "Glas",
@@ -236,7 +248,7 @@ const lesson: Lesson = {
       "Wasser",
       "bitte"
     ],
-    "explanation": "After a number the measure word stays bare: zwei Glas Wasser — Gläser, the true plural, waits for other jobs. Friction on purpose: this exact slip is common and harmless."
+    "explanation": "After a number the measure word stays bare: zwei Glas Wasser — Gläser, the true plural, waits for other jobs. The comma before bitte stays too. Friction on purpose: this exact slip is common and harmless."
   }
 };
 

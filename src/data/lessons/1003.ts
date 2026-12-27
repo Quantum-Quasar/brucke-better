@@ -106,12 +106,6 @@ const lesson: Lesson = {
       ],
       "target_answer": "die = she/they, der = he, das = it",
       "meaning": "die = sie, der = er, das = es",
-      "vocab_hints": [
-        {
-          "word": "sie",
-          "translation": "she / they"
-        }
-      ],
       "explanation": "die is D- + sie, der is D- + er, das is D- + es. The D is shared; the tail tells you the noun class. No third list to memorise.",
       "affirmation": "D- plus sie, er, es — you just derived the whole nominative grid from three words you already speak."
     },
@@ -174,13 +168,6 @@ const lesson: Lesson = {
       ],
       "target_answer": "Das Buch ist gut",
       "meaning": "The book is good",
-      "vocab_hints": [
-        {
-          "word": "hier",
-          "translation": "here",
-          "note": "dort is 'there' — a distractor on purpose"
-        }
-      ],
       "explanation": "das is D- + es because the pronoun test says 'it'. After a noun in position 1 the verb takes position 2, and a describing word after ist stays bare — gut, not gutes. English does the same thing: 'the book is good', never 'the book is a good'.",
       "affirmation": "You built that from the pronoun test and the position-2 rule — two laws, zero memorising.",
       "diagnosis": {

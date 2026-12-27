@@ -142,27 +142,12 @@ const lesson: Lesson = {
       "type": "dictation",
       "prompt": "Listen and write the German sentence you hear:",
       "target_answer": "Kannst du das bitte buchstabieren",
-      "meaning": "Kannst du das bitte buchstabieren = can you spell that please",
+      "meaning": "Can you spell that please?",
       "vocab_hints": [
         {
           "word": "buchstabieren",
           "translation": "to spell",
           "note": "Buchstabe (letter) + -ieren"
-        },
-        {
-          "word": "Öl",
-          "translation": "oil",
-          "note": "spelled on the phone as Ö wie Öl — Germans use a familiar word when a letter is hard to name"
-        },
-        {
-          "word": "Tüte",
-          "translation": "bag",
-          "note": "T wie Theodor, Ü wie Übermut, T wie Theodor, E wie Emil — the chain that spells the bag you are holding"
-        },
-        {
-          "word": "ausziehen",
-          "translation": "to take off (clothes)",
-          "note": "sich ausziehen — reflexive, with the aus- 'out' prefix from topic 15 — and it hides a Z, the tsett-letter from exercise one"
         }
       ],
       "word_bank": [
@@ -178,7 +163,7 @@ const lesson: Lesson = {
       "spoken": "Kannst du das bitte buchstabieren",
       "replays": 3,
       "cues": [
-        "Meaning: \"Kannst du das bitte buchstabieren = can you spell that please\"",
+        "Meaning: Can you spell that please?",
         "Opens with \"Kannst du\" and ends with \"buchstabieren\"."
       ]
     }

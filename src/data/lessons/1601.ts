@@ -123,9 +123,9 @@ const lesson: Lesson = {
       "prompt": "Which root hides inside 'verbinden' (to connect)?",
       "options": [
         "finden (to find)",
-        "Brücke (bridge)",
+        "bringen (to bring)",
         "binden (to bind)",
-        "bidden (to ask)"
+        "denken (to think)"
       ],
       "target_answer": "binden (to bind)",
       "meaning": "verbinden = ver- + binden",
@@ -143,7 +143,7 @@ const lesson: Lesson = {
       "id": "l1601_e5",
       "type": "syntax_builder",
       "prompt": "Assemble: 'I try to understand German' (versuchen + zu + verstehen)",
-      "target_answer": "Ich versuche Deutsch zu verstehen",
+      "target_answer": "Ich versuche, Deutsch zu verstehen",
       "meaning": "I try to understand German",
       "word_bank": [
         "verstehen",
@@ -169,7 +169,7 @@ const lesson: Lesson = {
   },
   "twist": {
     "prompt": "Without looking back — rebuild the core sentence from ver ↔ for- Cognate Set (I try to understand German):",
-    "target_answer": "Ich versuche Deutsch zu verstehen",
+    "target_answer": "Ich versuche, Deutsch zu verstehen",
     "word_bank": [
       "Ich",
       "versuche",
@@ -179,7 +179,7 @@ const lesson: Lesson = {
       "heute",
       "verstehen"
     ],
-    "explanation": "Re-assembling \"Ich versuche Deutsch zu verstehen\" from scratch locks in the structural pattern of ver ↔ for- Cognate Set without relying on short-term echo."
+    "explanation": "Re-assembling \"Ich versuche, Deutsch zu verstehen\" from scratch locks in the structural pattern of ver ↔ for- Cognate Set without relying on short-term echo."
   }
 };
 

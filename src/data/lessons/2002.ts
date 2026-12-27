@@ -141,14 +141,14 @@ const lesson: Lesson = {
       ],
       "target_answer": "I give the brother the book",
       "meaning": "I give the brother the book",
-      "explanation": "'dem Bruder' carries the 'to the brother' role inside the article 'dem' itself — English can express it either by word order or with 'to'. [Ref: Sie hilft ihm heute]"
+      "explanation": "'dem Bruder' carries the 'to the brother' role inside the article 'dem' itself — English can express it either by word order or with 'to'."
     },
     {
       "id": "l2002_e5",
       "type": "transcribe",
       "prompt": "Say in German: \"Give me the salt please\"",
-      "target_answer": "Gib mir das Salz bitte",
-      "meaning": "Give me the salt please",
+      "target_answer": "Gib mir das Salz, bitte",
+      "meaning": "Give me the salt, please",
       "vocab_hints": [
         {
           "word": "Gib",
@@ -172,7 +172,7 @@ const lesson: Lesson = {
         "the salt please (verb in position 2)"
       ],
       "cues": [
-        "Start with \"Gib\" and anchor \"mir\" in position 2.",
+        "Start with \"Gib\", then put the receiver \"mir\" next.",
         "Close the frame with \"bitte\"."
       ]
     }
@@ -180,15 +180,15 @@ const lesson: Lesson = {
   "summary": {
     "outcome": "Use mir/dir/ihm/ihr/Ihnen at reflex speed with geben, danken, helfen, gefallen.",
     "use_example": {
-      "german": "Gib mir das Salz bitte.",
-      "english": "Give me the salt please."
+      "german": "Gib mir das Salz, bitte.",
+      "english": "Give me the salt, please."
     },
     "takeaway": "Receiver in the sentence → dative pronoun. Sehen takes ihn; helfen takes ihm — the verb decides, the case obeys.",
     "curiosity_teaser": "Next: Dative Verbs — helfen, danken, gefallen — the club that refuses the accusative."
   },
   "twist": {
     "prompt": "Without looking back — rebuild the core sentence from mir / dir / ihm Pronoun Gym (Give me the salt please):",
-    "target_answer": "Gib mir das Salz bitte",
+    "target_answer": "Gib mir das Salz, bitte",
     "word_bank": [
       "nicht",
       "mir",
@@ -198,7 +198,7 @@ const lesson: Lesson = {
       "bitte",
       "das"
     ],
-    "explanation": "Re-assembling \"Gib mir das Salz bitte\" from scratch locks in the structural pattern of mir / dir / ihm Pronoun Gym without relying on short-term echo."
+    "explanation": "Re-assembling \"Gib mir das Salz, bitte\" from scratch locks in the structural pattern of mir / dir / ihm Pronoun Gym without relying on short-term echo."
   }
 };
 

@@ -56,7 +56,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "Culture Words Through the D-Lens",
-    "content": "The TH → D shift is not just body parts and function words — it runs through culture. Thunder → Donner, bath → Bad (the verb is baden, 'to bathe'; final -d is pronounced [t]: Bad sounds like 'baht'), thou → du with thee → dich/dir. And the think/thank pair shines again: danken (to thank) is just 'a good thought' spoken aloud — ich danke dir, I thank thee. Three, drei, counts itself.",
+    "content": "The TH → D shift is not just body parts and function words — it runs through culture. Thunder → Donner, bath → Bad (the verb is baden, 'to bathe'; final -d is pronounced [t]: Bad sounds like 'baht'), thou → du with thee → dich/dir. And the think/thank pair shines again: danken (to thank) is just 'a good thought' spoken aloud — ich danke dir, I thank thee. Three, drei, counts itself.\n\nTo say that you have a brother, start with du hast. A brother is ein Bruder, but as the object of haben the masculine article changes to einen: einen Bruder.",
     "footnotes": [],
     "linguist_note": "German weekday names are a cultural fossil map: Donnerstag (Thunder's day) kept Thor's element where English kept Thor's name. Mittwoch replaced Woden with 'mid-week' — the one weekday that broke the god-name pattern entirely."
   },
@@ -167,14 +167,14 @@ const lesson: Lesson = {
       "id": "l401_e5",
       "type": "transcribe",
       "prompt": "You want to say:",
-      "idea": "someone just helped you, and you want to thank them personally: I thank thee",
+      "idea": "Someone just helped you. Thank your friend directly: I thank you.",
       "cues": [
         "Who thanks? → ich danke (thank with TH → D)",
         "German thanks TO a person: danke + dir",
         "dir is the 'to thee' form of du — the thanks travel TO someone"
       ],
       "target_answer": "Ich danke dir",
-      "meaning": "I thank thee / I thank you",
+      "meaning": "I thank you.",
       "vocab_hints": [
         {
           "word": "dir",
@@ -193,10 +193,10 @@ const lesson: Lesson = {
     }
   ],
   "summary": {
-    "outcome": "Use the cultural TH→D words: thunder-day, bath, thou — and say what you like in German.",
+    "outcome": "Recognize common th/d pairs and thank a friend in German.",
     "use_example": {
-      "german": "Ich mag das Kleid.",
-      "english": "I like the dress."
+      "german": "Ich danke dir.",
+      "english": "I thank you."
     },
     "takeaway": "German culture words carry the shift: Donner = thunder, Bad = bath, du = thou — and final -d sounds like [t].",
     "curiosity_teaser": "Next: cross-shift drills — separate the true TH→D words from the D→T impostors."

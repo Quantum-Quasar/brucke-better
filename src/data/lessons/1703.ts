@@ -54,7 +54,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "Two Clocks, One Answer",
-    "content": "Formal (always safe): Es ist sieben Uhr dreißig — seven thirty, digits read aloud. Colloquial, moving forward: Viertel nach sieben (7:15), halb acht (7:30!), fünf nach halb acht (7:35). Colloquial, approaching: Viertel vor acht (7:45), zehn vor acht (7:50). Questions: Wie viel Uhr ist es? (literally 'how much clock is it?') or the idiom Wie spät ist es? ('how late is it?'). Calendar glue: gestern, heute, morgen slot before the time: Morgen um acht Uhr — tomorrow at eight. At? = um. Um acht Uhr trinken wir Kaffee.",
+    "content": "Formal (always safe): Es ist sieben Uhr dreißig — seven thirty, digits read aloud. Viertel ('quarter') is fifteen minutes. Colloquial, moving forward: Viertel nach sieben (7:15), halb acht (7:30!), fünf nach halb acht (7:35). Colloquial, approaching: Viertel vor acht (7:45), zehn vor acht (7:50). Questions: Wie viel Uhr ist es? (literally 'how much clock is it?') or the idiom Wie spät ist es? ('how late is it?'). Calendar glue: gestern, heute, morgen slot before the time: Morgen um acht Uhr — tomorrow at eight. At? = um. Um acht Uhr trinken wir Kaffee.",
     "footnotes": [],
     "linguist_note": "halb acht's 'half toward' logic once existed in English too — archaic texts say 'half seven' the same way. English standardized on 'half past'; German kept the older directional count."
   },

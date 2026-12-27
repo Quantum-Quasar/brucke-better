@@ -46,7 +46,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "The Pronoun Proof Grid",
-    "content": "Read the grid as evidence, not vocabulary: I ↔ ich, me ↔ mich; thou ↔ du, thee ↔ dich; he ↔ er, him ↔ ihn; who ↔ wer, whom ↔ wen. The English forms are not translations — they are the same words with the same job. And the feminine/neuter pair stays flat on both sides of the North Sea: she/her collapsed early, and German sie/sie, das/das never bothered. Witness statements: 'I see him' = Ich sehe ihn. 'Whom do you seek?' = Wen suchst du? — verb first, like Knowest thou?",
+    "content": "Read the grid as evidence, not vocabulary: I ↔ ich, me ↔ mich; thou ↔ du, thee ↔ dich; he ↔ er, him ↔ ihn; who ↔ wer, whom ↔ wen. The English forms are not translations — they are the same words with the same job. And the feminine/neuter pair stays flat on both sides of the North Sea: she/her collapsed early, and German sie/sie, das/das never bothered. Try sehen (to see): ich sehe ('I see'), er sieht ('he sees'). The person you see is the object: Ich sehe ihn. In Wen suchst du? (Whom are you looking for?), the object comes first and the verb comes second.",
     "footnotes": [],
     "linguist_note": "wen ↔ whom is the cleanest pair: both carry the full nasal marker, one as -m, one as -n. wen suchst du? is the register of courtroom English 'whom do you seek?' — German never dropped whom."
   },
@@ -159,7 +159,7 @@ const lesson: Lesson = {
       },
       "target_answer": "mich",
       "meaning": "me (accusative of ich — English 'me' wears the same nasal)",
-      "explanation": "ich → mich and du → dich: the object case adds the nasal English still wears in 'me' and 'thee'. [Ref: ihn]"
+      "explanation": "ich → mich and du → dich: the object case adds the nasal English still wears in 'me' and 'thee'."
     },
     {
       "id": "l1002_e5",

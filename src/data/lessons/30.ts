@@ -179,11 +179,17 @@ const lesson: Lesson = {
     },
     {
       "id": "l30_e4",
-      "type": "reverse_cognate",
-      "prompt": "The story's morning line hides a shift family: 'Morgen' is the twin of which English word?",
-      "target_answer": "morrow",
-      "meaning": "morrow (to-morrow) ↔ morgen",
-      "explanation": "The very first sprig taught you this pair — the bridge begins and ends with twins."
+      "type": "dictation",
+      "prompt": "Write the sentence from the story. Listen for the train and how fast it was.",
+      "spoken": "Der Zug war schnell",
+      "replays": 2,
+      "target_answer": "Der Zug war schnell",
+      "meaning": "The train was fast",
+      "cues": [
+        "Der Zug means the train. war is the past form of sein, like English was.",
+        "schnell means fast."
+      ],
+      "explanation": "Der Zug war schnell: der Zug is the train, war ↔ was, and schnell means fast."
     },
     {
       "id": "l30_e5",

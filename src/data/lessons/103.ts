@@ -167,7 +167,7 @@ const lesson: Lesson = {
       },
       "target_answer": "wir singen",
       "meaning": "we sing",
-      "explanation": "With 'wir', the verb keeps the full -en infinitive ending: wir singen, wir finden, wir wandern. [Ref: warnen]"
+      "explanation": "With 'wir', the verb keeps the full -en infinitive ending: wir singen, wir finden, wir wandern."
     },
     {
       "id": "l103_e5",

@@ -138,11 +138,17 @@ const lesson: Lesson = {
     },
     {
       "id": "l16_e4",
-      "type": "reverse_cognate",
-      "prompt": "What archaic English adjective meaning 'abandoned / hopeless' preserves the old participle of 'verlieren'?",
-      "target_answer": "forlorn",
-      "meaning": "forlorn — 'utterly lost' (for- + lost)",
-      "explanation": "forlorn is for- + the same lose-root as verlieren: the identical prefix, the identical verb, fossilized in English."
+      "type": "dictation",
+      "prompt": "Write what you hear. Notice the quiet first syllable of the final verb.",
+      "spoken": "Ich will dich nicht verlieren",
+      "replays": 2,
+      "target_answer": "Ich will dich nicht verlieren",
+      "meaning": "I don't want to lose you",
+      "cues": [
+        "Dich is the person the speaker doesn't want to lose.",
+        "The unstressed prefix sounds like fer- but is written ver-."
+      ],
+      "explanation": "Verlieren means to lose. The prefix ver- never separates, even when the verb changes form: ich verliere."
     },
     {
       "id": "l16_e5",

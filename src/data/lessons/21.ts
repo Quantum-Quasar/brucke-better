@@ -54,7 +54,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "Split, Read, Predict",
-    "content": "Splitting: Handschuh = Hand + Schuh. Feuerzeug = Feuer + Zeug ('fire-stuff' — a lighter). Fernseher = fern + Seher ('far-seer' — a television). Staubsauger = Staub + Sauger ('dust-sucker' — a vacuum cleaner). Reading rule: split at the last plausible noun, then ask what a 'X-Y' would literally be. Gender rule: der Apfel + der Kuchen = der Apfelkuchen — the head (Kuchen) donates the article. Your own vocabulary compounds for free: Haus + Tür? Tür is taught — Haustür, the front door, literally house-door.",
+    "content": "Splitting: Handschuh = Hand + Schuh ('shoe'). A dentist combines Zahn ('tooth') and Arzt ('doctor'): only the first letter of Zahnarzt stays capitalized. Feuerzeug = Feuer + Zeug ('fire-stuff' — a lighter). Fernseher = fern + Seher ('far-seer' — a television). Staubsauger = Staub + Sauger ('dust-sucker' — a vacuum cleaner). Reading rule: split at the last plausible noun, then ask what a 'X-Y' would literally be. Gender rule: der Apfel + der Kuchen = der Apfelkuchen — the head (Kuchen) donates the article. Your own vocabulary compounds for free: Haus + Tür? Tür is taught — Haustür, the front door, literally house-door.",
     "footnotes": [],
     "trap_note": "Your mind will offer: “a compound's gender is a new thing to learn.” It is not. The LAST word is the head and it donates its gender to the whole compound: das Krankenhaus, because Haus is das. Never memorise a compound's article — read the tail.",
     "linguist_note": "English and German both inherited compounding from Proto-Germanic; English then wore its compounds smooth (lord ← hlāf-weard, 'loaf-ward' — the bread-keeper!). German's transparent writing system is the conservative option, not the strange one."
@@ -76,11 +76,17 @@ const lesson: Lesson = {
     },
     {
       "id": "l21_e2",
-      "type": "reverse_cognate",
-      "prompt": "Split it: 'Handschuh' is literally 'hand-shoe' — what is the real word in English?",
-      "target_answer": "glove",
-      "meaning": "Handschuh = glove (hand-shoe)",
-      "explanation": "German describes the function; English kept a Norse word. Both languages agree a glove is footwear for your hand. And when the compound cake schmeckt — taste ↔ schmecken, smack's cousin — the compound rule still holds: der Kuchen donates the gender."
+      "type": "dictation",
+      "prompt": "Write the full sentence. Listen for two familiar nouns joined into one.",
+      "spoken": "Das ist mein Handschuh",
+      "replays": 2,
+      "target_answer": "Das ist mein Handschuh",
+      "meaning": "That's my glove",
+      "cues": [
+        "The last word literally means hand-shoe.",
+        "Join Hand and Schuh without a space. Only the first letter gets a capital."
+      ],
+      "explanation": "Hand and Schuh form one noun, Handschuh. The last part, der Schuh, determines the gender: der Handschuh, mein Handschuh."
     },
     {
       "id": "l21_e3",

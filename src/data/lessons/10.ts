@@ -132,13 +132,17 @@ const lesson: Lesson = {
     },
     {
       "id": "l10_e4",
-      "type": "derive",
-      "prompt": "Complete with the masculine accusative: 'Ich habe _____ Traum' (ein + masculine direct object ending):",
-      "english_hint": "ein + en",
-      "shift_hint": "der Traum → einen Traum",
-      "target_answer": "einen",
-      "meaning": "Ich habe einen Traum = I have a dream",
-      "explanation": "'Traum' is masculine (der Traum). As the direct object of haben, it takes the accusative 'einen'."
+      "type": "dictation",
+      "prompt": "Write what you hear, including the article before the noun.",
+      "spoken": "Ich habe einen Traum",
+      "replays": 3,
+      "target_answer": "Ich habe einen Traum",
+      "meaning": "I have a dream",
+      "cues": [
+        "Start with Ich habe for I have.",
+        "The noun is masculine: der Traum. Listen for the ending on ein."
+      ],
+      "explanation": "The dream is what I have. As a masculine direct object, der Traum takes the accusative form einen Traum."
     },
     {
       "id": "l10_e5",

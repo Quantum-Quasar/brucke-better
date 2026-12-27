@@ -153,8 +153,8 @@ const lesson: Lesson = {
       "id": "l5081_e5",
       "type": "syntax_builder",
       "prompt": "Assemble the wish, both verbs: 'If I had time, I would be glad'",
-      "target_answer": "Wenn ich Zeit hätte wäre ich froh",
-      "meaning": "Wenn ich Zeit hätte, wäre ich froh = if I had time, I would be glad",
+      "target_answer": "Wenn ich Zeit hätte, wäre ich froh",
+      "meaning": "If I had time, I would be glad.",
       "vocab_hints": [
         {
           "word": "hätte",
@@ -201,8 +201,8 @@ const lesson: Lesson = {
     "curiosity_teaser": "Next: könnte, würde & the politeness escalator — could's old job, would's machine, and four ways to order a coffee."
   },
   "twist": {
-    "prompt": "Without looking back — rebuild the core sentence from hätte & wäre: The Subjunctive Twins (Wenn ich Zeit hätte, wäre ich froh = if I had time, I would be glad):",
-    "target_answer": "Wenn ich Zeit hätte wäre ich froh",
+    "prompt": "Can you say it again in German? If I had time, I would be glad.",
+    "target_answer": "Wenn ich Zeit hätte, wäre ich froh",
     "word_bank": [
       "ich",
       "ich",
@@ -214,7 +214,7 @@ const lesson: Lesson = {
       "Zeit",
       "hätte"
     ],
-    "explanation": "Re-assembling \"Wenn ich Zeit hätte wäre ich froh\" from scratch locks in the structural pattern of hätte & wäre: The Subjunctive Twins without relying on short-term echo."
+    "explanation": "The whole condition takes the first position. After the comma, put wäre before ich."
   }
 };
 

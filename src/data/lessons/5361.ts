@@ -79,7 +79,7 @@ const lesson: Lesson = {
     {
       "id": "l5361_e1",
       "type": "matching_pairs",
-      "prompt": "Reading check — match each story sentence with its English meaning. Then recall earlier vocabulary in the short phrases:",
+      "prompt": "The red scarf — match each sentence with its English meaning, then recall earlier words:",
       "matching_pairs": [
         {
           "id": "m1",

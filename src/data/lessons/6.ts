@@ -51,7 +51,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "Ach-Laut vs. Ich-Laut: The Vowel Compass",
-    "content": "German 'ch' produces two distinct sounds dictated entirely by the preceding vowel. After back vowels (a, o, u), the tongue pulls back into the throat to produce the rough 'Ach-Laut' [x] (as in Scottish loch: machen, kochen, Buch). After front vowels (e, i, ä, ö, ü) or consonants (l, r), the tongue arches forward to whisper the soft 'Ich-Laut' [ç] (identical to the first sound in English 'huge' or 'human': sprechen, brechen, Milch, Küche). English even kept this soft shift in noun-verb pairs: seek vs. beseech, and speak vs. speech!",
+    "content": "Listen to the sound before ch. After a, o or u, say a rough ch like the one in Scottish loch: machen, kochen, Buch. After e, i, ä, ö, ü or a consonant like l, use a softer sound: sprechen, brechen, Milch, Küche. Two kitchen words: die Küche (the kitchen) and das Salz (the salt).\n\nMachen can mean make or do. For du, replace -en with -st: du machst (you do), du kochst (you cook). To ask what, put Was first, the verb second and du after it: Was kochst du? Add the place last. Learn in der Küche (in the kitchen) as one chunk.",
     "footnotes": [
       {
         "marker": "2",
@@ -61,10 +61,10 @@ const lesson: Lesson = {
       {
         "marker": "3",
         "title": "Say What You Read",
-        "content": "German spells the way it sounds: each vowel letter holds one sound — the i of finden is short, like the i of English 'bit' — and the letter laws own the consonants, so every word you read tells you how to say it. When a cluster like the schl- of schlafen tangles on your tongue, slow down; the sounds sit together fine at half speed. And don't let regional accents shake you: you might hear a harder /ick/ in Berlin or an /ish/-tinged ich in the south — variants to recognize, never to learn."
+        "content": "The same vowel letter can sound different: the i in finden is short, but ie in die is long. Read the letters together. For a cluster like schl- in schlafen, start slowly, then speed up."
       }
     ],
-    "trap_note": "Your mind will offer: “German ch is one sound.” It is two, and the vowel *before* it decides which: after a, o, u it is the Scots ch of loch (Buch, machen); after i, e and the consonants it is the soft h of “hue” (ich, Milch). One letter, two sounds, one rule."
+    "trap_note": "Your mind will offer one sound for every ch. Compare Buch with Küche: the u gives you the rough sound, ü the soft one."
   },
   "exercises": [
     {
@@ -91,12 +91,12 @@ const lesson: Lesson = {
       "matching_pairs": [
         {
           "id": "k1",
-          "english": "seek / beseech",
+          "english": "seek",
           "german": "suchen"
         },
         {
           "id": "k2",
-          "english": "speak / speech",
+          "english": "speak",
           "german": "sprechen"
         },
         {
@@ -116,7 +116,7 @@ const lesson: Lesson = {
         }
       ],
       "target_answer": "suchen, sprechen, Buch, Milch, das Salz",
-      "meaning": "seek / beseech; speak / speech; book; milk; the salt",
+      "meaning": "seek; speak; book; milk; the salt",
       "shift_hint": "K → CH",
       "explanation": "Medial and final English K regularly shifts to German CH ([x] after back vowels, [ç] after front vowels and consonants)."
     },
@@ -136,14 +136,17 @@ const lesson: Lesson = {
     },
     {
       "id": "l6_e4",
-      "type": "derive",
-      "prompt": "Apply the K → CH shift: English 'to make' → German verb:",
-      "english_hint": "ma·k·e → ma·ch·en",
-      "shift_hint": "K → CH",
-      "affirmation": "You heard make soften to machen — the ghost in the throat, found again.",
-      "target_answer": "machen",
-      "meaning": "to make / to do",
-      "explanation": "Voiceless stop K shifted to velar fricative CH + infinitive suffix -en."
+      "type": "dictation",
+      "prompt": "Write the whole question. Listen for the rough sound after a.",
+      "spoken": "Was können wir machen",
+      "replays": 3,
+      "target_answer": "Was können wir machen",
+      "meaning": "What can we do?",
+      "cues": [
+        "The question starts with Was, then the word for can.",
+        "Wir means we. Write ch where make has a k."
+      ],
+      "explanation": "The rough sound in machen is written ch. Here machen means do. Können comes right after Was and machen comes last."
     },
     {
       "id": "l6_e5",
@@ -183,7 +186,11 @@ const lesson: Lesson = {
         "Was",
         "Küche"
       ],
-      "explanation": "Question order: W-word, verb in position 2, subject, then the place — the frame you just built, from a thought."
+      "explanation": "Question order: W-word, verb in position 2, subject, then the place — the frame you just built, from a thought.",
+      "diagnosis": {
+        "slip": "put du before the verb in a question starting with Was",
+        "cue": "What takes the first spot. Put the verb with its -st ending next."
+      }
     }
   ],
   "summary": {
@@ -192,8 +199,8 @@ const lesson: Lesson = {
       "german": "Was machst du in der Küche?",
       "english": "What are you doing in the kitchen?"
     },
-    "takeaway": "English 'k' after vowels systematically softens to German 'ch' ([x] after a/o/u, [ç] after e/i/ä/ö/ü).",
-    "curiosity_teaser": "Next: the kitchen & book set — Küche, Buch, Milch, suchen: and the seek/beseech proof that English ran this shift too."
+    "takeaway": "Listen for a rough ch in Buch and a soft one in Küche. To ask what someone does, use Was + verb + du.",
+    "curiosity_teaser": "Next: the kitchen & book set — Küche, Buch, Milch, suchen: rough and soft ch sounds side by side."
   },
   "twist": {
     "prompt": "Same question, sharper nose: what are you COOKING in the kitchen? (Same shift, different root.)",

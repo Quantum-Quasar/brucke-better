@@ -132,8 +132,8 @@ const lesson: Lesson = {
       "id": "l5112_e5",
       "type": "dictation",
       "prompt": "Listen and write the German sentence you hear:",
-      "target_answer": "Ich weiß nicht ob er Zeit hat",
-      "meaning": "Ich weiß nicht, ob er Zeit hat",
+      "target_answer": "Ich weiß nicht, ob er Zeit hat",
+      "meaning": "I don’t know whether he has time.",
       "vocab_hints": [
         {
           "word": "ob",
@@ -153,11 +153,11 @@ const lesson: Lesson = {
         "Ich"
       ],
       "explanation": "weiß holds position 2 of the main clause; hat waits at the basement end — ob's clause runs on weil's rules.",
-      "spoken": "Ich weiß nicht ob er Zeit hat",
+      "spoken": "Ich weiß nicht, ob er Zeit hat",
       "replays": 3,
       "cues": [
-        "Meaning: \"Ich weiß nicht, ob er Zeit hat\"",
-        "Opens with \"Ich weiß\" and ends with \"hat\"."
+        "Meaning: I don’t know whether he has time.",
+        "After the comma, use the word for whether. Put the second verb last."
       ]
     }
   ],
@@ -171,8 +171,8 @@ const lesson: Lesson = {
     "curiosity_teaser": "This whether-branch ends here — more side paths wait on the map, and the whole compendium waits in review."
   },
   "twist": {
-    "prompt": "Without looking back — rebuild the core sentence from ob: Whether or Not (Ich weiß nicht, ob er Zeit hat):",
-    "target_answer": "Ich weiß nicht ob er Zeit hat",
+    "prompt": "Can you say it again in German? I don’t know whether he has time.",
+    "target_answer": "Ich weiß nicht, ob er Zeit hat",
     "word_bank": [
       "weiß",
       "heute",
@@ -183,7 +183,7 @@ const lesson: Lesson = {
       "Zeit",
       "nicht"
     ],
-    "explanation": "Re-assembling \"Ich weiß nicht ob er Zeit hat\" from scratch locks in the structural pattern of ob: Whether or Not without relying on short-term echo."
+    "explanation": "The comma goes before ob. Put the second verb at the end of the indirect question."
   }
 };
 

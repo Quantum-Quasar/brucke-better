@@ -54,7 +54,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "The Decision Tree",
-    "content": "Branch one: is there a direct object (something acted on)? → haben, always: Ich habe den Kaffee getrunken. Branch two: motion or change of state with no object? → sein: Ich bin gekommen, Wir sind gegangen, sie ist eingeschlafen (she fell asleep — a change of state). Branch three: the sneaky verbs — bleiben (stay) and sein itself take sein despite zero motion: Wir sind zu Hause geblieben. When in doubt: 'could I do it TO something?' haben. 'did I move or change?' sein.",
+    "content": "Branch one: is there a direct object (something acted on)? → haben, always: Ich habe den Kaffee getrunken. With fahren, compare the trip with the object you drove: das Auto ('car'). Branch two: motion or change of state with no object? → sein: Ich bin gekommen, Wir sind gegangen, sie ist eingeschlafen (she fell asleep — a change of state). Branch three: the sneaky verbs — bleiben (stay) and sein itself take sein despite zero motion: Wir sind zu Hause geblieben. When in doubt: 'could I do it TO something?' haben. 'did I move or change?' sein.",
     "footnotes": [],
     "linguist_note": "Some verbs flip meaning with the auxiliary: Ich habe das Auto gefahren (I drove the car — transitive) versus Ich bin gefahren (I traveled — motion). The auxiliary is doing grammar work, not decoration."
   },

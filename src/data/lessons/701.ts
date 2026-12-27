@@ -43,7 +43,7 @@ const lesson: Lesson = {
   ],
   "hook": {
     "title": "When Two Rules Share One Word",
-    "content": "Some words could not decide which shift to attend, so they went to both. Deep carried a d AND a p: High German hardened the d to t and breathed the p into f — deep → tief. Daughter carried d and a guttural gh: d → t, gh → ch — daughter → Tochter. Drop became Tropfen, thatch became Dach, and thousand became tausend. These double-shift words look the most foreign and are actually the most rule-abiding: every letter changed according to a law you already know.",
+    "content": "In deep → tief, compare the first and last sounds: d matches t and p matches f. Now try daughter → Tochter. You can see both d/t and gh/ch. Some words show two familiar patterns, others just one.",
     "footnotes": [
       {
         "marker": "1",
@@ -54,15 +54,14 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "Stack the Rules, Read the Word",
-    "content": "Read a double-shift word rule by rule. tief: t (from d) + ie (long vowel) + f (from p) = deep. Tochter: T (d) + och (gh) + ter = daughter. Tropfen: T + ropp... p → pf = drop. Dampf keeps its initial D and only shifts p → pf (damp → Dampf), showing that not every d-word doubled up. Dach: th → d, t → ch = thatch (a roof's thatch and a Dach are the same word wearing two spelling systems). Tausend: th → t AND d → t — thousand. The devil is in there too: Teufel shifted its d the same way as devil's cousins.",
-    "footnotes": [],
-    "linguist_note": "Double shifts are your proof that the shift laws are systematic, not coincidences. Wherever two shiftable consonants co-occur, both shift — tief, Tochter, Tropfen, Dach, and tausend all obey two laws simultaneously (while Dampf kept its D and only shifted p → pf)."
+    "content": "Read the words one step at a time. Compare deep with tief, then drop with Tropfen. Both start with t in German, but one ends in f and the other has pf. Now try Dampf (steam). The p/pf in damp and Dampf can help you remember it, but Dampf keeps its initial D.\n\nUse meine for my before the feminine noun Tochter. For one person, change trinken to trinkt.",
+    "footnotes": []
   },
   "exercises": [
     {
       "id": "l701_e1",
       "type": "matching_pairs",
-      "prompt": "Match the double-shift words with their English twins:",
+      "prompt": "Match each German word with its English meaning:",
       "matching_pairs": [
         {
           "id": "ds1",
@@ -81,7 +80,7 @@ const lesson: Lesson = {
         },
         {
           "id": "ds4",
-          "english": "damp",
+          "english": "steam",
           "german": "Dampf"
         },
         {
@@ -101,9 +100,9 @@ const lesson: Lesson = {
         }
       ],
       "target_answer": "tief, Tochter, Tropfen, Dampf, Dach, Teufel, tausend",
-      "meaning": "deep, daughter, drop, damp, roof, devil, thousand",
+      "meaning": "deep, daughter, drop, steam, roof, devil, thousand",
       "shift_hint": "D → T + P → F / GH → CH",
-      "explanation": "Each German word obeyed two shift laws at once — read it rule by rule, devil and thousand included."
+      "explanation": "Compare the first letters: tief and Tochter start with T, but Dampf (steam) keeps its D."
     },
     {
       "id": "l701_e2",
@@ -126,7 +125,7 @@ const lesson: Lesson = {
       "english_hint": "ch ↔ k — English ran the velar shift here, German never did",
       "target_answer": "kauen",
       "meaning": "to chew",
-      "explanation": "chew → kauen: English hardened its k into ch (as in speech/beseech), German kept the ancient k. The mirror image of kirk ↔ Kirche — direction is the whole game."
+      "explanation": "chew → kauen: English turned the k into ch, while German kept the hard k. The mirror image of kirk ↔ Kirche — direction is the whole game."
     },
     {
       "id": "l701_e4",
@@ -172,7 +171,7 @@ const lesson: Lesson = {
       "german": "Meine Tochter trinkt kaltes Wasser.",
       "english": "My daughter drinks cold water."
     },
-    "takeaway": "When two shiftable consonants share a word, both shift: tief, Tochter, Tropfen, Dampf, Dach, tausend.",
+    "takeaway": "Deep → tief shows two changes. Dampf means steam and keeps its initial D. Use the patterns as clues, not predictions.",
     "curiosity_teaser": "Next: the full discrimination gauntlet — all five shifts, both directions, mixed at speed."
   },
   "twist": {

@@ -67,7 +67,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "Derive, Then Verify",
-    "content": "Derivation drill: make → machen (Ach), cook → kochen (Ach), break → brechen (Ich — front vowel e), book → Buch (Ach), milk → Milch (Ich via l). Impostor check: Kaffee, Kamera, Kind — hard k stays (Latin loans, or k in a safe position). And the finished-shift words: Kirche (church/kirk), Rauch (reek/smoke), acht (eight), recht (right) — their ch is the ghost of an English gh. One root, three costumes: k, ch, and silent gh.",
+    "content": "Derivation drill: make → machen (Ach), cook → kochen (Ach), break → brechen (Ich — front vowel e), book → Buch (Ach), milk → Milch (Ich via l). Impostor check: Kaffee ('coffee'), Kamera and Kind ('child') all start with a hard k. And the finished-shift words: Kirche (church/kirk), Rauch (reek/smoke), acht (eight), recht (right) — their ch is the ghost of an English gh. One root, three costumes: k, ch, and silent gh.\n\nFor the tasting exercise, der Koch (the cook) is doing the tasting. Der Kuchen (the cake) is the object, so use den Kuchen.",
     "footnotes": [],
     "linguist_note": "The compass has one refinement: ch after consonants l and r takes the Ich-Laut even after back vowels (Milch, Kirche) — the consonant pulls the tongue forward with it."
   },
@@ -76,6 +76,7 @@ const lesson: Lesson = {
       "id": "l602_e1",
       "type": "shift_select",
       "prompt": "Predict the sound: how does the 'ch' of 'brechen' sound?",
+      "spoken": "brechen",
       "options": [
         "Silent, like English gh",
         "Ach-Laut [x] — a throaty growl after a back vowel",
@@ -141,6 +142,7 @@ const lesson: Lesson = {
       "id": "l602_e3",
       "type": "shift_select",
       "prompt": "Which of these German k-words will NEVER become a ch — and why?",
+      "spoken": "Kaffee, Koch, Kuchen, Küche",
       "options": [
         "Kaffee — loanwords kept their hard k",
         "Koch — the shift skips cook-words",

@@ -181,7 +181,7 @@ const lesson: Lesson = {
       },
       "target_answer": "einen",
       "meaning": "a (masculine accusative)",
-      "explanation": "ein marches in step with der: in the accusative Him-Case, der → den and ein → einen (kurz gesagt). [Ref: der Kaffee, die Zeit, das Wasser]"
+      "explanation": "ein marches in step with der: in the accusative Him-Case, der → den and ein → einen (kurz gesagt)."
     },
     {
       "id": "l1101_e5",

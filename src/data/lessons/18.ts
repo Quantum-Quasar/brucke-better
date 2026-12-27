@@ -170,7 +170,7 @@ const lesson: Lesson = {
         "The participle is the melody's third note",
         "getrunken sits at the very end"
       ],
-      "explanation": "The Perfekt bracket: habe in position 2, the strong participle getrunken at the very end. trinken, trank, getrunken — the third note of the melody closes the door.",
+      "explanation": "The Perfekt bracket: habe in position 2, the strong participle getrunken at the end. trinken, trank, getrunken — the third note closes the door.",
       "affirmation": "You caught the participle at the end of the sentence — that is where German always puts it."
     },
     {

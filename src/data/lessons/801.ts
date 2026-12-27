@@ -4,7 +4,7 @@ const lesson: Lesson = {
   "id": 801,
   "slug": "ieren-verb-builder",
   "title": "-ieren Verb Builder",
-  "subtitle": "-ate, -ize, -ify → -ieren: the factory that turns English verbs into German",
+  "subtitle": "Recognize familiar -ieren verbs and reserve a table",
   "phase": 1,
   "shift_categories": [
     "latin_ieren"
@@ -47,7 +47,7 @@ const lesson: Lesson = {
   ],
   "hook": {
     "title": "The Verb Factory",
-    "content": "English borrowed its intellectual verbs from Latin and French — analyze, organize, copy, produce. German borrowed the exact same loans, then stamped one native suffix on them: -ieren. Because both languages took the same Latin parts, every English -ate/-ize verb you own already exists in German with a German ending. This lesson is the assembly manual: copy → kopieren, produce → produzieren, correct → korrigieren, reduce → reduzieren, activate → aktivieren. You are not learning 500 verbs. You are learning one stamp.",
+    "content": "Compare copy → kopieren, produce → produzieren and correct → korrigieren. Each German verb has a familiar part and the same ending, -ieren. Use that ending as a clue when you read. It won’t turn every English verb into a German one.",
     "footnotes": [
       {
         "marker": "1",
@@ -57,8 +57,8 @@ const lesson: Lesson = {
     ]
   },
   "pattern": {
-    "title": "Three Formulas, Five Hundred Verbs",
-    "content": "Formula one — -ate → -ieren: reserve → reservieren, activate → aktivieren, inform → informieren (and argue → argumentieren — the -ate vanished into the stamp). Formula two — -ize → -isieren: organize → organisieren. But watch the -ce words: produce keeps its z — produzieren, reduce → reduzieren. Formula three — -ify → -ifizieren: identify → identifizieren. The one iron rule: stress lands on the -IE- (stu-DIE-ren, ko-PIE-ren) and never moves, no matter how long the verb gets.",
+    "title": "Finding the stressed syllable",
+    "content": "Listen for the long ie in stu-DIE-ren and ko-PIE-ren. You’ll hear it in aktivieren (activate), organisieren (organize) and identifizieren (identify) too. The spelling before -ieren can change: produce → produzieren, reduce → reduzieren. Learn the verb as a whole.\n\nFor a reservation, use reservieren (to reserve). With wir (we), keep -en. A table is ein Tisch, but as a masculine direct object it takes einen: einen Tisch.",
     "footnotes": [],
     "linguist_note": "The stress rule is why -ieren verbs reject ge- (next lesson) and why you can always hear a -ieren verb in fast speech: the long German [iː] of -IE- rings out like a bell in every sentence."
   },
@@ -199,12 +199,12 @@ const lesson: Lesson = {
     }
   ],
   "summary": {
-    "outcome": "Derive German -ieren verbs from English -ate/-ize/-ify verbs and stress them correctly.",
+    "outcome": "Recognize the stressed syllable in -ieren verbs and reserve a table.",
     "use_example": {
       "german": "Wir reservieren einen Tisch.",
       "english": "We reserve a table."
     },
-    "takeaway": "English -ate/-ize/-ify and German -ieren/-isieren/-ifizieren are one Latin loan wearing two flags — stress stays on -IE-.",
+    "takeaway": "Listen for the stressed ie in -ieren. Learn each verb with its spelling, as in organisieren and aktivieren.",
     "curiosity_teaser": "Next: the No-ge- Club — why 'gestudiert' is impossible and 'studiert' is the law."
   },
   "twist": {

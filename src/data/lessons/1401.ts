@@ -48,7 +48,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "Front Anything, Move Nothing Else",
-    "content": "Neutral: Ich lerne morgen Deutsch. Fronted time: Morgen lerne ich Deutsch — verb glued at 2, subject slides to 3. Fronted object: Das Buch lese ich heute — same glue. Fronted place: Im Haus lerne ich — same glue. The subject must still appear somewhere: if it is not in position 1, it lands immediately after the verb. One warning pair: Ich will... (modal in 2, infinitive at the end) versus Willst du...? (flipped question) — both keep the verb in the wall.",
+    "content": "Neutral: Ich lerne morgen Deutsch. Fronted time: Morgen lerne ich Deutsch — verb glued at 2, subject slides to 3. Fronted object: Das Buch lese ich heute — same glue. Fronted place: Im Haus lerne ich — same glue. The subject must still appear somewhere: if it is not in position 1, it lands immediately after the verb. One warning pair: Ich will... (modal in 2, infinitive at the end) versus Willst du...? (flipped question) — both keep the verb in the wall.\n\nTry starting with jetzt ('now'). As with morgen, it takes position 1, so the verb comes next.",
     "footnotes": [],
     "linguist_note": "Adverb order inside the sentence follows the famous TeKaMoLo guideline — Time, Cause, Manner, Place — but at your level one adverb at a time is plenty: Morgen lerne ich. Heute trinken wir."
   },
@@ -136,7 +136,7 @@ const lesson: Lesson = {
       ],
       "target_answer": "I know that he is coming today",
       "meaning": "I know that he is coming today",
-      "explanation": "Even though 'dass' sends 'kommt' to the end of the German clause, natural English keeps the verb right after 'he' (jetzt weiß ich es). [Ref: will]"
+      "explanation": "Even though 'dass' sends 'kommt' to the end of the German clause, natural English keeps the verb right after 'he' (jetzt weiß ich es)."
     },
     {
       "id": "l1401_e5",

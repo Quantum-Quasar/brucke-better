@@ -49,7 +49,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "The Calendar Grid",
-    "content": "Montag (moon-day) — der, like every weekday. Dienstag (the thing-god's day; th → d). Mittwoch (mid-week — Mitte + Woche, the only one without -tag). Donnerstag (thunder-day — Thor's element where English kept Thor's name). Freitag (the goddess's day). Samstag/Sonnabend (the borrowed day). Sonntag (sun-day, t → z). All weekdays are der, all capitalize, and the calendar formula you already own slots them in: Am Montag lerne ich Deutsch — 'am' is an + dem, 'on the', the dative of time wearing a contraction.",
+    "content": "Montag (moon-day) — der, like every weekday. Dienstag (the thing-god's day; th → d). Mittwoch ('Wednesday') means midweek: Mitte + Woche. Donnerstag (thunder-day — Thor's element where English kept Thor's name). Freitag (the goddess's day). Samstag/Sonnabend (the borrowed day). Sonntag (sun-day, t → z). All weekdays are der, all capitalize, and the calendar formula you already own slots them in: Am Montag lerne ich Deutsch — 'am' is an + dem, 'on the', the dative of time wearing a contraction.",
     "footnotes": [],
     "linguist_note": "The Germanic weekday names are calques of the Latin planetary week (dies Lunae, dies Martis...), which is why both languages match god-for-god. Mittwoch replaced Woden deliberately: the church preferred 'mid-week' to a pagan god's name — and English is the only Germanic language that kept Woden."
   },
@@ -107,16 +107,16 @@ const lesson: Lesson = {
     {
       "id": "l1702_e2",
       "type": "shift_select",
-      "prompt": "Which German weekday swapped its god-name for plain geography?",
+      "prompt": "Which of these weekdays literally means midweek?",
       "options": [
         "Sonntag",
         "Montag",
-        "Mittwoch (mid-week) — the church replaced Woden",
+        "Mittwoch",
         "Freitag"
       ],
-      "target_answer": "Mittwoch (mid-week) — the church replaced Woden",
+      "target_answer": "Mittwoch",
       "meaning": "Mittwoch = Mitte + Woche",
-      "explanation": "English kept Woden's name; German swapped it for geography. It is also the only weekday not ending in -tag."
+      "explanation": "Mittwoch combines Mitte (middle) and Woche (week). Mittwoch is the only one of these four names without -tag."
     },
     {
       "id": "l1702_e3",
@@ -169,7 +169,7 @@ const lesson: Lesson = {
         "we drink beer (verb in position 2)"
       ],
       "cues": [
-        "Start with \"Am\" and anchor \"Donnerstag\" in position 2.",
+        "Start with \"Am Donnerstag\", then put the verb \"trinken\" next.",
         "Close the frame with \"Bier\"."
       ]
     }

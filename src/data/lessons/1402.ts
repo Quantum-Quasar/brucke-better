@@ -64,7 +64,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "Build the Basement",
-    "content": "Main clause first, verb in position 2: Ich weiß. Ich lerne. Then the door + subclause, verb last: ...dass du kommst. ...weil ich wandern will — watch that one: the modal will takes the very end and its infinitive wandern waits just before it, so the basement stacks: ...weil ich wandern will. Contrast the two architectures side by side: Ich kann nicht kommen (bracket) versus ..., weil ich nicht kommen kann (basement, kann at the end). Same words, different floor plan.",
+    "content": "Main clause first, verb in position 2: Ich weiß. Ich lerne. Then the door + subclause, verb last: ...dass du kommst. ...weil ich wandern will — watch that one: the modal will takes the very end and its infinitive wandern waits just before it, so the basement stacks: ...weil ich wandern will. Contrast the two architectures side by side: Ich kann nicht kommen (bracket) versus ..., weil ich nicht kommen kann (basement, kann at the end). Same words, different floor plan.\n\nCompare ich bin müde ('tired') with ich bin traurig (sad). Listen for bin at the end of a standard weil clause.",
     "footnotes": [],
     "linguist_note": "dass is the doublet of das — Old High German daȥ, Old English þæt, one word. The spelling split is purely orthographic convention, a fact the German Duden itself states."
   },
@@ -160,7 +160,7 @@ const lesson: Lesson = {
       "id": "l1402_e5",
       "type": "syntax_builder",
       "prompt": "Build in German: \"I know that he is afraid (has fear)\"",
-      "target_answer": "Ich weiß dass er Angst hat",
+      "target_answer": "Ich weiß, dass er Angst hat",
       "meaning": "I know that he has fear",
       "word_bank": [
         "Ich",
@@ -186,7 +186,7 @@ const lesson: Lesson = {
   },
   "twist": {
     "prompt": "Without looking back — build in German: \"I am coming because I have time\"",
-    "target_answer": "Ich komme weil ich Zeit habe",
+    "target_answer": "Ich komme, weil ich Zeit habe",
     "word_bank": [
       "Ich",
       "komme",

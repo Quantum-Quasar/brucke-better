@@ -152,7 +152,7 @@ const lesson: Lesson = {
       },
       "target_answer": "keinen",
       "meaning": "no / not a (masculine accusative)",
-      "explanation": "kein is simply k- + ein: wherever ein becomes einen, kein becomes keinen (Ich bekomme keinen Kaffee, ich weiß es). [Ref: Ich habe kein Haus, Ich weiß es nicht, Das ist nicht gut, Ich bekomme keinen Kaffee]"
+      "explanation": "kein is simply k- + ein: wherever ein becomes einen, kein becomes keinen (Ich bekomme keinen Kaffee, ich weiß es)."
     },
     {
       "id": "l1201_e5",

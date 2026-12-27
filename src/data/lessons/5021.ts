@@ -54,7 +54,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "The Antidote Table",
-    "content": "Poison → das Gift; present → das Geschenk. Get → bekommen; become → werden. Boss → der Chef; cook → der Koch. Advice → der Rat; rodent → die Ratte. Almost → fast; quick → schnell. Soon → bald; hairless → kahl. The memory trick is the drift story: Gift once meant any administered dose (a gift can kill); bekommen is 'come by' (packages come by); bald was 'boldly soon' (*balþaz, kin to bold). Know the story and the trap disarms itself.",
+    "content": "Poison → das Gift; present → das Geschenk. Get → bekommen; become → werden. Boss → der Chef; cook → der Koch. Advice → der Rat; rodent → die Ratte. Almost → fast; quick → schnell. Soon → bald; hairless → kahl. Two more to file: Herr fronts a surname as Mister, and die Art is the kind or type (art is die Kunst). The memory trick is the drift story: Gift once meant any administered dose (a gift can kill); bekommen is 'come by' (packages come by); bald was 'boldly soon' (*balþaz, kin to bold). Know the story and the trap disarms itself.",
     "footnotes": [],
     "linguist_note": "False friends cluster in high-frequency function words precisely because those words had time to drift. The rare words stayed put. Guard the small words hardest."
   },
@@ -156,16 +156,6 @@ const lesson: Lesson = {
           "word": "vom",
           "translation": "from the (von + dem)",
           "note": "vom = von + dem — the dative contraction"
-        },
-        {
-          "word": "Herr",
-          "translation": "Mister",
-          "note": "the honorific that fronts a surname — Herr Chef, or Herr Braun when no job title fits"
-        },
-        {
-          "word": "die Art",
-          "translation": "the kind / type",
-          "note": "die Art = KIND, not art — art is die Kunst"
         }
       ],
       "word_bank": [
@@ -177,7 +167,7 @@ const lesson: Lesson = {
         "bekomme",
         "eine"
       ],
-      "explanation": "All three traps used CORRECTLY: bekomme (get), Rat (advice), Chef (boss) — the minefield, disarmed. The hints carry two more small ones: die Art is the kind (art is die Kunst), and Herr is the Mister in front of a surname."
+      "explanation": "All three traps used CORRECTLY: bekomme (get), Rat (advice), Chef (boss) — the minefield, disarmed. The pattern files two more small ones: die Art is the kind (art is die Kunst), and Herr is the Mister in front of a surname."
     }
   ],
   "summary": {

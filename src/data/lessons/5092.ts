@@ -179,7 +179,7 @@ const lesson: Lesson = {
         "= my grandma is very old (verb in position 2)"
       ],
       "cues": [
-        "Start with \"Meine\" and anchor \"Oma\" in position 2.",
+        "Start with \"Meine Oma\", then put the verb \"ist\" next.",
         "Close the frame with \"alt\"."
       ]
     }

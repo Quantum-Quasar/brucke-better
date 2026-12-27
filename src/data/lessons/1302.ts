@@ -141,13 +141,13 @@ const lesson: Lesson = {
       ],
       "target_answer": "Come you tomorrow with?",
       "meaning": "Are you coming along tomorrow?",
-      "explanation": "German flips the conjugated verb to position 1 ('Kommst du...'), and the separable prefix 'mit' waits at the end of the clause (weißt du das?). [Ref: Tust du morgen kommen?]"
+      "explanation": "German flips the conjugated verb to position 1 ('Kommst du...'), and the separable prefix 'mit' waits at the end."
     },
     {
       "id": "l1302_e5",
       "type": "syntax_builder",
       "prompt": "Assemble: 'Do you know where the coffee is?'",
-      "target_answer": "Weißt du wo der Kaffee ist",
+      "target_answer": "Weißt du, wo der Kaffee ist",
       "meaning": "Do you know where the coffee is?",
       "vocab_hints": [
         {
@@ -180,7 +180,7 @@ const lesson: Lesson = {
   },
   "twist": {
     "prompt": "Without looking back — rebuild the core sentence from No-do-support Drills (Do you know where the coffee is):",
-    "target_answer": "Weißt du wo der Kaffee ist",
+    "target_answer": "Weißt du, wo der Kaffee ist",
     "word_bank": [
       "Kaffee",
       "ist",
@@ -191,7 +191,7 @@ const lesson: Lesson = {
       "heute",
       "der"
     ],
-    "explanation": "Re-assembling \"Weißt du wo der Kaffee ist\" from scratch locks in the structural pattern of No-do-support Drills without relying on short-term echo."
+    "explanation": "Re-assembling \"Weißt du, wo der Kaffee ist\" from scratch locks in the structural pattern of No-do-support Drills without relying on short-term echo."
   }
 };
 

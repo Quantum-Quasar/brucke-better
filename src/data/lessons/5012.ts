@@ -135,8 +135,8 @@ const lesson: Lesson = {
       "id": "l5012_e5",
       "type": "dictation",
       "prompt": "Listen and write the German sentence you hear:",
-      "target_answer": "Guten Tag wie geht es Ihnen",
-      "meaning": "Good day! How goes it to-you-formal?",
+      "target_answer": "Guten Tag, wie geht es Ihnen",
+      "meaning": "Good day, how goes it to-you-formal?",
       "word_bank": [
         "geht",
         "es",
@@ -147,27 +147,27 @@ const lesson: Lesson = {
         "wie",
         "kein"
       ],
-      "explanation": "The full formal opener: Guten Tag + the dative question — es geht ES Ihnen (to-you-formal), capital I.",
-      "spoken": "Guten Tag wie geht es Ihnen",
+      "explanation": "The full formal opener: a comma after Guten Tag, then the dative question — es geht ES Ihnen (to-you-formal), capital I.",
+      "spoken": "Guten Tag, wie geht es Ihnen",
       "replays": 3,
       "cues": [
-        "Meaning: \"Good day! How goes it to-you-formal?\"",
-        "Opens with \"Guten Tag\" and ends with \"Ihnen\"."
+        "Meaning: \"Good day, how goes it to-you-formal?\"",
+        "Opens with \"Guten Tag\", then a comma; ends with \"Ihnen\"."
       ]
     }
   ],
   "summary": {
     "outcome": "Run both greeting scripts and switch register without hesitation.",
     "use_example": {
-      "german": "Guten Tag! Wie geht es Ihnen? — Danke, gut!",
-      "english": "Good day! How are you? — Thanks, well!"
+      "german": "Guten Tag, wie geht es Ihnen? — Danke, gut!",
+      "english": "Good day, how are you? — Thanks, well!"
     },
     "takeaway": "Greetings are sentences in costume: good-day, until-re-seeing — and the du/Sie switch decides dir vs Ihnen.",
     "curiosity_teaser": "Next: Gift, Rat & Co. — the six highest-value false friends, in the wild."
   },
   "twist": {
     "prompt": "Without looking back — rebuild the core sentence from Greetings & Goodbyes Gym (Good day! How goes it to-you-formal):",
-    "target_answer": "Guten Tag wie geht es Ihnen",
+    "target_answer": "Guten Tag, wie geht es Ihnen",
     "word_bank": [
       "heute",
       "Ihnen",
@@ -178,7 +178,7 @@ const lesson: Lesson = {
       "Guten",
       "nicht"
     ],
-    "explanation": "Re-assembling \"Guten Tag wie geht es Ihnen\" from scratch locks in the structural pattern of Greetings & Goodbyes Gym without relying on short-term echo."
+    "explanation": "Re-assembling \"Guten Tag, wie geht es Ihnen\" from scratch locks in the structural pattern of Greetings & Goodbyes Gym without relying on short-term echo."
   }
 };
 

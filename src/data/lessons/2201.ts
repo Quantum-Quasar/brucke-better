@@ -51,7 +51,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "Four Stamps, Fifteen Nouns",
-    "content": "Stamp one, verb + -ung: warnen → die Warnung, wandern → die Wanderung (the hike), bilden → die Bildung (education). Stamp two, adjective + -heit: gesund → die Gesundheit, schön → die Schönheit (beauty), wahr → die Wahrheit (truth — the same wahr as in Wahrnehmung, 'truth-taking'!). Stamp three, adjective + -keit: möglich → die Möglichkeit, freundlich → die Freundlichkeit (friendliness). Stamp four, noun + -schaft: wissen → die Wissenschaft, Freund → die Freundschaft (friendship — English's own suffix, fossilized). Derivation recipe: chop the verb's -en or the adjective's bare form, glue the stamp, collect die.",
+    "content": "Stamp one, verb + -ung: warnen → die Warnung, wandern → die Wanderung ('hike'), bilden → die Bildung (education). Stamp two, adjective + -heit: gesund → die Gesundheit, schön → die Schönheit (beauty), wahr → die Wahrheit (truth — the same wahr as in Wahrnehmung, 'truth-taking'!). Stamp three, adjective + -keit: möglich → die Möglichkeit, freundlich → die Freundlichkeit (friendliness). Stamp four, noun + -schaft: wissen → die Wissenschaft, Freund → die Freundschaft (friendship — English's own suffix, fossilized). Start with the stem. Wandern ends in -n, so keep the er in wander- before you add -ung.",
     "footnotes": [],
     "linguist_note": "-heit/-keit/-ung nouns are almost all Latin-era calque technology — Wahrnehmung, Wissenschaft and Gesundheit were built or rebuilt when German scholars translated Latin scholarship. The feminine gender rode in with the suffixes."
   },
@@ -74,10 +74,10 @@ const lesson: Lesson = {
       "id": "l2201_e2",
       "type": "derive",
       "prompt": "Run stamp one: 'wandern' → the -ung noun (the hike):",
-      "english_hint": "wandern → Wander + ung",
+      "english_hint": "Keep the er in the stem.",
       "target_answer": "Wanderung",
       "meaning": "die Wanderung — the hike",
-      "explanation": "Chop -en, glue -ung: die Wanderung. Your hiking verb now has a noun form — feminine, by law."
+      "explanation": "Drop just the final -n from wandern and add -ung: die Wanderung."
     },
     {
       "id": "l2201_e3",

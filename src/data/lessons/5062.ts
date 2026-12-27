@@ -150,7 +150,7 @@ const lesson: Lesson = {
         "= speak German (formal) (verb in position 2)"
       ],
       "cues": [
-        "Start with \"Sprechen\" and anchor \"Sie\" in position 2.",
+        "Start with \"Sprechen\", then put \"Sie\" right after the verb.",
         "Close the frame with \"Deutsch\"."
       ]
     }

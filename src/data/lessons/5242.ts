@@ -179,7 +179,7 @@ const lesson: Lesson = {
         "is gray today (verb in position 2)"
       ],
       "cues": [
-        "Start with \"Der\" and anchor \"Himmel\" in position 2.",
+        "Start with \"Der Himmel\", then put the verb \"ist\" next.",
         "Close the frame with \"grau\"."
       ]
     }

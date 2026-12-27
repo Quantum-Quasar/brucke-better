@@ -37,7 +37,7 @@ const lesson: Lesson = {
   ],
   "hook": {
     "title": "One Root, a Dynasty",
-    "content": "geben is not one word — it is a dynasty. The verb geben (give) radiates: die Gabe (the gift — the verb frozen into a noun), vergeben (to forgive — literally to give completely away, the exact construction of for-give!), das Geschenk (the gift — a different root, the false-friend Gift is 'poison'!), es gibt (there is — literally 'it gives', the same impersonal trick as French il y a). And the ablaut forms you own: gab, gegeben. English runs the same dynasty from give: gift, forgive, given. Walk the family tree and every branch is a twin.",
+    "content": "geben is not one word — it is a dynasty. The verb geben (give) radiates: die Gabe ('gift or talent'), vergeben (to forgive — literally to give completely away, the exact construction of for-give!), das Geschenk (a present), das Gift ('poison'), es gibt (there is — literally 'it gives', the same impersonal trick as French il y a). And the ablaut forms you own: gab, gegeben. English runs the same dynasty from give: gift, forgive, given. Walk the family tree and every branch is a twin.",
     "footnotes": [
       {
         "interest": true,
@@ -152,7 +152,7 @@ const lesson: Lesson = {
       ],
       "target_answer": "We have seven books",
       "meaning": "We have seven books",
-      "explanation": "haben → have and sieben → seven both showcase the V↔B consonant bridge (while Gabe and Gift show how roots diverge). [Ref: Wir haben es ihm gegeben]"
+      "explanation": "haben → have and sieben → seven both showcase the V↔B consonant bridge (while Gabe and Gift show how roots diverge)."
     },
     {
       "id": "l2501_e5",

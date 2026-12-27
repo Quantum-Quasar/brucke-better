@@ -123,6 +123,7 @@ const lesson: Lesson = {
       "id": "l502_e2",
       "type": "shift_select",
       "prompt": "When does German write ß instead of ss?",
+      "spoken": "groß, heiß, Fuß",
       "options": [
         "At the start of words",
         "After the letter z",
@@ -131,7 +132,7 @@ const lesson: Lesson = {
       ],
       "target_answer": "After long vowels and diphthongs",
       "meaning": "Long vowel → ß; short vowel → ss",
-      "explanation": "groß, heiß, Fuß (long) versus Wasser, muss (short). The sound is the same; the spelling tracks the vowel. Run your shelf while you're here — der Mund and der Darm from topic 4, der Monat too: none of them needs a new sound, only the flags you already collected."
+      "explanation": "groß, heiß, Fuß (long) versus Wasser, muss (short). The sound is the same; the spelling tracks the vowel: long vowel → ß, short vowel → ss."
     },
     {
       "id": "l502_e3",

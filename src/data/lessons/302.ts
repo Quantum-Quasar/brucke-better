@@ -56,7 +56,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "The Customs Check: Swap f for p",
-    "content": "Run the swap test: hoffen → hoppen? hope! helfen → help! schlafen — the schl- cluster hides 'sleep' with p → f: sleep → schlafen. Schiff → skipper's Schiff: ship (and a ship-master is still a skipper in English). Affe → ape. reif → ripe. scharf → sharp. greifen → grip. Now the impostors: Flug (fly/flight), frei (free), Fisch (fish), Feuer (fire) — no p hides inside these; their f is the ancient Germanic one English shares. Impostors are cognates too — just not students of this shift.",
+    "content": "Run the swap test: hoffen → hoppen? hope! helfen → help! schlafen — the schl- cluster hides 'sleep' with p → f: sleep → schlafen. Schiff → skipper's Schiff: ship (and a ship-master is still a skipper in English). Affe → ape. reif → ripe. scharf → sharp. greifen → grip. Now the impostors: Flug (fly/flight), frei (free), Fisch (fish), Feuer (fire) — no p hides inside these; their f is the ancient Germanic one English shares. Impostors are cognates too — just not students of this shift.\n\nTwo verbs to remember: treffen can mean to meet or to hit a target. Schlafen (to sleep) changes its vowel with du: du schläfst. After ich hoffe, use a comma before a second complete thought.",
     "footnotes": [],
     "linguist_note": "The swap test has a third outcome: stumpf (stump/blunt) shows final p → pf, and treffen pairs the P→F shift with D → T (Old English drepan, 'to strike'). Mixed-shift words are the exception, not the rule."
   },
@@ -116,6 +116,7 @@ const lesson: Lesson = {
       "id": "l302_e2",
       "type": "shift_select",
       "prompt": "German 'Flug' (flight) — is its f a product of the P → F shift?",
+      "spoken": "Flug",
       "options": [
         "Flug has no English cognate at all",
         "Yes — but only in northern Germany",
@@ -130,39 +131,39 @@ const lesson: Lesson = {
       "id": "l302_e3",
       "type": "shift_select",
       "prompt": "Which German word is the true p-shift twin of English 'sleep'?",
+      "spoken": "schlafen",
       "options": [
         "schlafen",
-        "schlagen",
-        "schreiben",
-        "schneiden"
+        "helfen",
+        "hoffen",
+        "greifen"
       ],
       "target_answer": "schlafen",
       "meaning": "to sleep (p → f)",
       "shift_hint": "P → F",
-      "explanation": "sleep → schlafen: the sl- cluster became schl- and p became f. The other three verbs have no p inside."
+      "explanation": "Sleep and schlafen start with similar sounds. The final p of sleep corresponds to the f in schlaf-."
     },
     {
       "id": "l302_e4",
       "type": "derive",
-      "prompt": "Apply both shifts (d → t, p → ff) to build the everyday German verb for 'to meet / to strike':",
-      "english_hint": "Old English drepan → t + r + e + ff + en",
+      "prompt": "Which German verb can mean both to meet someone and to hit a target?",
+      "english_hint": "Start with tr- and remember the doubled consonant.",
       "target_answer": "treffen",
       "meaning": "to meet / to strike (treffen)",
-      "shift_hint": "D → T + P → FF",
-      "explanation": "treffen pairs d → t with p → ff (from Old English drepan, 'to strike') and is the everyday German verb for 'to meet' or 'to hit a target'."
+      "explanation": "Treffen can mean to meet someone or to hit a target. Ich treffe dich means I meet you."
     },
     {
       "id": "l302_e5",
       "type": "transcribe",
       "prompt": "How would you say:",
-      "idea": "it's late and your friend is still up, so you tell her: I hope you sleep",
+      "idea": "You send a late-night message: I hope you’re asleep.",
       "cues": [
         "Who hopes? → ich hoffe (your P → FF verb, working ending and all)",
-        "Who sleeps? → du schläfst — schlaf- + the thou-ending -st",
-        "Sleep is the p-shift word: English sleep → schlafen, here in its du form"
+        "When you change schlafen to the du form, a becomes ä.",
+        "Put a comma between the two clauses."
       ],
       "target_answer": "Ich hoffe, du schläfst",
-      "meaning": "I hope you sleep",
+      "meaning": "I hope you’re asleep.",
       "vocab_hints": [
         {
           "word": "schläfst",
@@ -178,21 +179,21 @@ const lesson: Lesson = {
         "hoffst",
         "du"
       ],
-      "explanation": "'Ich hoffe' + 'du schläfst' — the p-shift verb takes the ancient thou-ending: thou sleepest → du schläfst."
+      "explanation": "Use a comma after Ich hoffe. With du, schlafen takes an umlaut and the ending -st: du schläfst."
     }
   ],
   "summary": {
     "outcome": "Sort German f-words into true p-shifts and ancestral f cognates on sight.",
     "use_example": {
-      "german": "Ich hoffe, du schläfst gut.",
-      "english": "I hope you sleep well."
+      "german": "Ich hoffe, du schläfst.",
+      "english": "I hope you’re asleep."
     },
     "takeaway": "Swap f for p: if an English word appears, it is the P→F shift at work; if not, the f is an honest ancient one.",
     "curiosity_teaser": "Next: the dental hardening up close — thunder-day, bath towns, and why du is really thou."
   },
   "twist": {
-    "prompt": "Without looking back — rebuild the core sentence from P→F Discrimination Drills (I hope you sleep):",
-    "target_answer": "Ich hoffe du schläfst",
+    "prompt": "One more time: I hope you’re asleep.",
+    "target_answer": "Ich hoffe, du schläfst",
     "word_bank": [
       "Ich",
       "du",
@@ -201,7 +202,7 @@ const lesson: Lesson = {
       "hoffe",
       "schläfst"
     ],
-    "explanation": "Re-assembling \"Ich hoffe du schläfst\" from scratch locks in the structural pattern of P→F Discrimination Drills without relying on short-term echo."
+    "explanation": "Ich hoffe and du schläfst are two clauses. Keep the comma even without a word for that."
   }
 };
 

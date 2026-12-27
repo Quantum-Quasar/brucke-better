@@ -4,7 +4,7 @@ const lesson: Lesson = {
   "id": 601,
   "slug": "kitchen-and-book-set",
   "title": "Kitchen & Book Set",
-  "subtitle": "Küche, Buch, Milch, suchen, sprechen — and the seek/beseech proof",
+  "subtitle": "Küche, Buch, Milch, suchen, sprechen — and the two ch sounds",
   "phase": 1,
   "shift_categories": [
     "k_to_ch"
@@ -44,8 +44,8 @@ const lesson: Lesson = {
     "mittwoch"
   ],
   "hook": {
-    "title": "English Did It Too — Twice",
-    "content": "English will swear it never softened a k into a ch. Then you catch it in the act — inside its own noun-verb pairs. Seek became beseech (and German says suchen). Speak became speech (and German says sprechen). English performed the velar shift exactly once per pair, keeping the k-version as the everyday verb and the ch-version as the fancy one. German performed it everywhere: Küche (kitchen), Buch (book), Milch (milk), Koch (cook). Your kitchen is a museum of both outcomes.",
+    "title": "A kitchen full of ch sounds",
+    "content": "Start with die Küche (kitchen). Now try der Koch (cook), das Buch (book) and die Milch (milk). You see ch four times, but you hear two different sounds. Compare the ch in Küche and Koch before you move on.",
     "footnotes": [
       {
         "interest": true,
@@ -57,7 +57,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "The Household CH Set",
-    "content": "cook → kochen, kitchen → Küche, book → Buch, milk → Milch, week → Woche, seek → suchen, speak → sprechen, break → brechen. The vowel compass still steers the sound: after back vowels the throat growls (kochen, Buch, Woche — Ach-Laut), after front vowels and l it whispers (Küche, Milch, sprechen — Ich-Laut). English even kept the whisper: the ch of speech and beseech is the same soft sound German writes in sprechen and suchen.",
+    "content": "Cook → kochen, kitchen → Küche, book → Buch, milk → Milch, week → Woche, seek → suchen, speak → sprechen, break → brechen. Compare suchen, with the rough ch after u, and sprechen, with the soft ch after e.\n\nDie Zunge (the tongue) takes up one position even though it has two words. Put findet (finds) next. Der Kuchen (the cake) changes to den Kuchen when it’s the object. Add süß (sweet) to describe the taste.",
     "footnotes": [],
     "linguist_note": "Buch and book both lengthened their vowel and lost the k in German only: book's k stayed because English never ran the shift; Buch's k became the Ach-Laut [x] after the back vowel u."
   },
@@ -116,19 +116,19 @@ const lesson: Lesson = {
       "target_answer": "Milch, Buch, suchen, sprechen, Knochen, riechen, Koch, Wir können brechen, Der Apfel ist weich und reif",
       "meaning": "milk; book; to seek; to speak; bone; to smell; cook (the person); We can break; The apple is soft and ripe",
       "shift_hint": "K → CH",
-      "explanation": "English softened the k in beseech and speech; German softened it in every one of these words — the cook's own title, Koch, wears the shift on its face."
+      "explanation": "The k softened to ch in every one of these words — the cook's own title, Koch, wears the shift on its face."
     },
     {
       "id": "l601_e2",
       "type": "shift_select",
-      "prompt": "Why does 'Buch' growl (Ach-Laut) but 'Milch' whispers (Ich-Laut)?",
+      "prompt": "Why does Buch have a rough ch and Milch a soft one?",
       "options": [
         "Buch is older than Milch",
         "Milch is a French loanword",
         "The two sounds are interchangeable",
-        "The vowel decides: back vowel u → Ach-Laut, front vowel i → Ich-Laut"
+        "The ch follows u in Buch, but l in Milch."
       ],
-      "target_answer": "The vowel decides: back vowel u → Ach-Laut, front vowel i → Ich-Laut",
+      "target_answer": "The ch follows u in Buch, but l in Milch.",
       "meaning": "The vowel compass of the German ch",
       "explanation": "a, o, u pull the tongue back (Buch, kochen, Woche); e, i, ä, ö, ü and l/r whisper forward (Milch, sprechen, Küche) — weich whispers too: k went soft, and the word for soft went with it."
     },
@@ -136,7 +136,7 @@ const lesson: Lesson = {
       "id": "l601_e3",
       "type": "derive",
       "prompt": "Apply the shift: English 'week' → German:",
-      "english_hint": "week → w + ech",
+      "english_hint": "Start with W and use the rough ch after o.",
       "shift_hint": "K → CH",
       "target_answer": "Woche",
       "meaning": "die Woche — the week",
@@ -145,10 +145,10 @@ const lesson: Lesson = {
     {
       "id": "l601_e4",
       "type": "reverse_cognate",
-      "prompt": "What English verb pair proves English also ran k → ch — seek became...?",
-      "target_answer": "beseech",
-      "meaning": "beseech (the ch-form of seek)",
-      "explanation": "seek/beseech is English's own k→ch pair — and beseech's vowel matches suchen exactly."
+      "prompt": "Which English verb ending in k means suchen?",
+      "target_answer": "seek",
+      "meaning": "to seek or look for",
+      "explanation": "Suchen means to seek or look for. Listen for the rough ch after u, where the English verb ends in k."
     },
     {
       "id": "l601_e5",
@@ -174,11 +174,12 @@ const lesson: Lesson = {
         "dem",
         "du"
       ],
-      "explanation": "finden takes the object straight on: die Zunge findet den Kuchen süß — the tongue renders its verdict, and every ch in the kitchen whispers.",
+      "explanation": "Die Zunge fills position 1. Findet is the verb in position 2. The object is den Kuchen, with a rough ch after u.",
       "idea": "The tongue finds the cake sweet",
       "idea_parts": [
-        "The tongue finds",
-        "the cake sweet (verb in position 2)"
+        "Who? The tongue",
+        "Verb in position 2: finds",
+        "What tastes sweet? The cake"
       ],
       "cues": [
         "Start with \"Die Zunge\" in position 1 and place the verb \"findet\" in position 2.",
@@ -192,7 +193,7 @@ const lesson: Lesson = {
       "german": "Die Zunge findet den Kuchen süß.",
       "english": "The tongue finds the cake sweet."
     },
-    "takeaway": "Küche, Buch, Milch, suchen, sprechen — the kitchen set proves the velar shift, and English's seek/beseech proves English ran it too.",
+    "takeaway": "Compare Küche with Kuchen. Listen for the soft ch after ü and the rough ch after u.",
     "curiosity_teaser": "Next: K→CH discrimination — predict the ch-sound of unseen words and catch the k-impostors."
   },
   "twist": {

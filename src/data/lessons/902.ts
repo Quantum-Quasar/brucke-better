@@ -131,9 +131,9 @@ const lesson: Lesson = {
         "kommen (du kommst)",
         "machen (du machst)",
         "lernen (du lernst)",
-        "sein (du bist — thou art)"
+        "sein (du bist)"
       ],
-      "target_answer": "sein (du bist — thou art)",
+      "target_answer": "sein (du bist)",
       "meaning": "sein is the eternal irregular",
       "explanation": "du bist is the exact twin of 'thou art' — sein kept one of the oldest forms in either language."
     },
@@ -193,7 +193,7 @@ const lesson: Lesson = {
       },
       "target_answer": "du trinkst",
       "meaning": "you drink",
-      "explanation": "The du-ending -st snaps onto the stem trink- to form du trinkst (while art stays feminine). [Ref: trinkt]"
+      "explanation": "The du-ending -st snaps onto the stem trink- to form du trinkst (while art stays feminine)."
     },
     {
       "id": "l902_e5",

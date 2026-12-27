@@ -161,11 +161,17 @@ const lesson: Lesson = {
     },
     {
       "id": "l27_e4",
-      "type": "reverse_cognate",
-      "prompt": "What archaic English word (as in 'midwife') is the twin of 'mit'?",
-      "target_answer": "mid",
-      "meaning": "mit ↔ mid ('with')",
-      "explanation": "English retired 'mid' but kept it in midwife — 'with-woman'. German uses mit daily."
+      "type": "dictation",
+      "prompt": "Write the sentence you hear. Listen for the preposition and the article before table.",
+      "spoken": "Wir legen das Buch unter den Tisch",
+      "replays": 2,
+      "target_answer": "Wir legen das Buch unter den Tisch",
+      "meaning": "We put the book under the table",
+      "cues": [
+        "legen means to lay or put; das Buch is the book.",
+        "unter is about to show motion here, so the article is den, not dem."
+      ],
+      "explanation": "Wir legen das Buch unter den Tisch: putting the book there is motion, so unter takes the accusative den Tisch."
     },
     {
       "id": "l27_e5",
@@ -180,7 +186,7 @@ const lesson: Lesson = {
       ],
       "target_answer": "The car stands before to-the house.",
       "meaning": "The car stands in front of the house.",
-      "explanation": "Read it the German way: 'before to-the house.' vor is before/fore, and dem is the dative 'the' that a motion-less scene demands — the case is on the page, where English hides it in word order.",
+      "explanation": "Read it the German way: 'before to-the house.' vor is before/fore, and dem is the dative 'the' a motion-less scene demands. English hides that case.",
       "affirmation": "vor dem Haus — static location takes dative (dem = to-the).",
       "diagnosis": {
         "slip": "missed the dative case for static location",

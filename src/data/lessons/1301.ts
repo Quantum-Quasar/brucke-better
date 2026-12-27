@@ -64,7 +64,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "The Trap Is Built In",
-    "content": "The trap: WER looks like WHERE but asks WHO. WO looks like WHO (or 'woe') but asks WHERE. The twins are honest — wer ↔ who (one dropped h, an a→e vowel drift), wo ↔ where — but the shapes swapped. Then the drift words: wie covers 'how' (though its root is why's — English split one word into how and why), warum is the wherefore twin, wann is when with the hw- intact as w-. Drill the set until the trap disarms itself: wer=who, wo=where, never crossed.",
+    "content": "The trap: WER looks like WHERE but asks WHO. WO looks like WHO (or 'woe') but asks WHERE. The twins are honest — wer ↔ who (one dropped h, an a→e vowel drift), wo ↔ where — but the shapes swapped. Then the drift words: wie covers 'how' (though its root is why's — English split one word into how and why), warum is the wherefore twin, wann is when with the hw- intact as w-. Drill the set until the trap disarms itself: wer=who, wo=where, never crossed.\n\nYou can answer a question about location with hier (here) or dort ('there').",
     "footnotes": [],
     "linguist_note": "All eight descend from the Proto-Indo-European interrogative *kʷi/*kʷo — the same stem that gave Latin qu- words (quid, quo, quando). English who/what/when/where/why/whether/which and German wer/was/wann/wo/welch are one family tree, split across two alphabets."
   },

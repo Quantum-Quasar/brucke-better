@@ -145,11 +145,29 @@ const lesson: Lesson = {
     },
     {
       "id": "l29_e4",
-      "type": "reverse_cognate",
-      "prompt": "'Es tut mir leid' hides which common English verb in 'tut'?",
-      "target_answer": "do",
-      "meaning": "tun ↔ do (it does me sorrow = I am sorry)",
-      "explanation": "tun and do are the same ancient verb — Es tut mir leid is 'it does me sorrow'. The polite apology is an English sentence in disguise."
+      "type": "dictation",
+      "prompt": "Write the apology you hear. Listen for the verb that looks like English 'do'.",
+      "spoken": "Es tut mir leid",
+      "replays": 2,
+      "target_answer": "Es tut mir leid",
+      "meaning": "I'm sorry",
+      "cues": [
+        "Start with Es and the verb tut.",
+        "mir is the dative 'to me', and leid is the second half of the apology."
+      ],
+      "vocab_hints": [
+        {
+          "word": "tut",
+          "translation": "does",
+          "note": "the er/sie form of tun (to do) — the mirror of English do"
+        },
+        {
+          "word": "leid",
+          "translation": "sorrow",
+          "note": "the fixed apology is 'it does me sorrow'"
+        }
+      ],
+      "explanation": "Es tut mir leid is word-for-word 'it does me sorrow': tun ↔ do, and mir is the dative 'to me'."
     },
     {
       "id": "l29_e5",

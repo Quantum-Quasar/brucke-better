@@ -4,7 +4,7 @@ const lesson: Lesson = {
   "id": 8,
   "slug": "latin-ieren-bridge",
   "title": "The Latin Bridge (-ieren)",
-  "subtitle": "Unlock 500+ German verbs instantly with the Romance loan suffix",
+  "subtitle": "Recognize familiar verbs in -ieren and say when something doesn’t work",
   "phase": 1,
   "shift_categories": [
     "latin_ieren"
@@ -51,7 +51,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "The -ieren Formula & The No-'ge-' Secret",
-    "content": "Any English intellectual, technical, or Latinate verb ending in -ate, -ize, or -ify maps to a German -ieren verb (-ize and -ify add -is- or -ifiz- before -ieren: organisieren, klassifizieren): study ↔ studieren, repair ↔ reparieren, organize ↔ organisieren, function ↔ funktionieren, grasp ↔ kapieren (from Latin capere), accept ↔ akzeptieren, and reserve ↔ reservieren. Unlike Germanic verbs, verbs in -ieren always stress the suffix (stu-DIE-ren). Because German phonotactics rejects the prefix 'ge-' on verbs without initial root stress, -ieren verbs NEVER take 'ge-' in the past participle: studiert, repariert, funktioniert!",
+    "content": "Many familiar verbs have German partners in -ieren: study → studieren, repair → reparieren, organize → organisieren, function → funktionieren. Stress the ie: stu-DIE-ren. In the past participle, these verbs skip ge-: studiert, repariert, funktioniert. The English ending alone can’t tell you whether a German partner exists.\n\nFor one thing, like der Computer (the computer), replace -en with -t: funktionieren → funktioniert (works). Use nicht (not) after the verb to deny a simple statement: Es funktioniert nicht (It doesn’t work). One more word for practice: der Tod means death.",
     "footnotes": [
       {
         "marker": "2",
@@ -149,13 +149,17 @@ const lesson: Lesson = {
     },
     {
       "id": "l8_e4",
-      "type": "derive",
-      "prompt": "Apply the -ieren rule: English 'to repair' → German verb:",
-      "english_hint": "repair → repar·ieren",
-      "shift_hint": "Latinate Bridge",
-      "target_answer": "reparieren",
-      "meaning": "to repair",
-      "explanation": "Latin reparare + German -ieren suffix = reparieren."
+      "type": "dictation",
+      "prompt": "Listen for the stressed syllable in the last verb. Write the sentence.",
+      "spoken": "Ich kann das reparieren",
+      "replays": 3,
+      "target_answer": "Ich kann das reparieren",
+      "meaning": "I can repair that",
+      "cues": [
+        "The speaker says I can, then das for that.",
+        "Start the last verb with repar- and add the stressed ending -ieren."
+      ],
+      "explanation": "The long vowel in reparieren is written ie. After kann, keep the full ending: reparieren, not repariert."
     },
     {
       "id": "l8_e5",
@@ -177,7 +181,7 @@ const lesson: Lesson = {
         {
           "word": "funktioniert",
           "translation": "functions / works",
-          "note": "Latinate verb stem funktion- + 3rd person -t"
+          "note": "Keep the -ier- in funktionier- and add -t."
         },
         {
           "word": "nicht",
@@ -194,8 +198,8 @@ const lesson: Lesson = {
       ],
       "explanation": "Subject, conjugated -ieren verb in position 2, nicht at the end — the Romance stamp never changes, only the personal ending does.",
       "diagnosis": {
-        "slip": "the -ieren verb stayed in dictionary clothes",
-        "cue": "Position 2 needs the conjugated form: funktioniert (-ier + the er/sie/es -t). The stamp -ieren is for the dictionary, not the sentence."
+        "slip": "kept the dictionary ending with a singular subject",
+        "cue": "For one computer, change the ending from -en to -t, then negate the statement."
       }
     }
   ],
@@ -205,7 +209,7 @@ const lesson: Lesson = {
       "german": "Der Computer funktioniert nicht.",
       "english": "The computer does not work."
     },
-    "takeaway": "Romance loan verbs systematically end in '-ieren', carry suffix stress, and drop 'ge-' in the past participle.",
+    "takeaway": "For loan verbs like studieren, stress the ie and leave off ge- in the past participle.",
     "curiosity_teaser": "Next: the -ieren verb builder — copy becomes kopieren, produce becomes produzieren: one stamp, five hundred verbs."
   },
   "twist": {

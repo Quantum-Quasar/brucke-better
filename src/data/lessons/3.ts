@@ -58,7 +58,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "Post-Vocalic P becomes F / FF",
-    "content": "After a vowel, English 'P' systematically becomes German 'F' or 'FF'. Hope becomes hoffen. Help becomes helfen. Sleep becomes schlafen. Ship becomes Schiff (a ship's captain is still called a skipper in English!). Ape becomes Affe. Ripe becomes reif (reifen means 'to ripen'). At the start of words, drop the German 'F' in 'PF-' to reveal the English twin: Pfad ↔ path, Pfund ↔ pound, Pfeffer ↔ pepper, Apfel ↔ apple!",
+    "content": "After a vowel, English 'P' systematically becomes German 'F' or 'FF'. Hope becomes hoffen. Help becomes helfen. Sleep becomes schlafen. Ship becomes Schiff (a ship's captain is still called a skipper in English!). Ape becomes Affe. Ripe becomes reif (reifen means 'to ripen'). At the start of words, drop the German 'F' in 'PF-' to reveal the English twin: Pfad ↔ path, Pfund ↔ pound, Pfeffer ↔ pepper, Apfel ↔ apple!\n\nWith ich, hoffen becomes ich hoffe (I hope). Du means you when you talk to a friend. Learn du hast Lust as a chunk: you feel like it. To join two complete thoughts after ich hoffe, use a comma: Ich hoffe, du kommst (I hope you’re coming).",
     "footnotes": [
       {
         "marker": "2",
@@ -151,27 +151,30 @@ const lesson: Lesson = {
     },
     {
       "id": "l3_e4",
-      "type": "derive",
-      "prompt": "Apply the P → FF shift: English: 'sleep' → German verb:",
-      "english_hint": "slee·p· → schla·f·en",
-      "shift_hint": "P → F",
-      "affirmation": "You heard schl- where English says sl-, and the p breathed into f — sleep became schlafen.",
-      "target_answer": "schlafen",
-      "meaning": "to sleep",
-      "explanation": "English sl- becomes schl- and p shifts to f."
+      "type": "dictation",
+      "prompt": "Listen for the last verb and write the whole sentence.",
+      "spoken": "Ich will schlafen",
+      "replays": 3,
+      "target_answer": "Ich will schlafen",
+      "meaning": "I want to sleep",
+      "cues": [
+        "The first two words mean I want.",
+        "Sleep starts with schl- in German. Listen for one f after the long a."
+      ],
+      "explanation": "The p in sleep corresponds to the f in schlafen. After ich will, the whole verb goes at the end."
     },
     {
       "id": "l3_e5",
       "type": "transcribe",
       "prompt": "You want to say:",
-      "idea": "you hope your friend feels like coming along: I hope you have the craving (the Lust)",
+      "idea": "You hope your friend feels like coming along. Say: I hope you feel like it.",
       "cues": [
         "Who hopes? → ich hoffe — hope is a regular verb here: hoff- + -e",
         "Who has the Lust? → du hast Lust — hast is haben's du-form (have ↔ haben: the same ancient verb)",
-        "Skip 'that' and put a comma between the two clauses: Ich hoffe, du hast Lust"
+        "Join the two thoughts with a comma. You don't need a word for 'that'."
       ],
       "target_answer": "Ich hoffe, du hast Lust",
-      "meaning": "I hope you feel like it (have the craving)",
+      "meaning": "I hope you feel like it",
       "vocab_hints": [
         {
           "word": "hast",
@@ -201,7 +204,7 @@ const lesson: Lesson = {
   },
   "twist": {
     "prompt": "Same hope, new cargo: this time you hope your friend is in — I hope you want to watch TV. Put it in German.",
-    "target_answer": "Ich hoffe du willst fernsehen",
+    "target_answer": "Ich hoffe, du willst fernsehen",
     "word_bank": [
       "kommst",
       "du",

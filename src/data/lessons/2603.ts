@@ -158,13 +158,13 @@ const lesson: Lesson = {
       "id": "l2603_e5",
       "type": "syntax_builder",
       "prompt": "Assemble: 'I said yesterday where the way is'",
-      "target_answer": "Ich sagte gestern wo der Weg ist",
+      "target_answer": "Ich sagte gestern, wo der Weg ist",
       "meaning": "I said yesterday where the way is",
       "vocab_hints": [
         {
-          "word": "den",
-          "translation": "the (masculine accusative)",
-          "note": "sagen + accusative thing: den Weg"
+          "word": "Weg",
+          "translation": "way / path",
+          "note": "der Weg — the subject of the wo-clause: wo der Weg ist"
         }
       ],
       "word_bank": [
@@ -179,7 +179,7 @@ const lesson: Lesson = {
         "nicht"
       
       ],
-      "explanation": "Three y→g words in one line: sagte, Weg, gestern — the cabinet, read aloud as a sentence."
+      "explanation": "Three y→g words in one line: sagte, Weg, gestern — and wo starts the second clause, so a comma separates it from Ich sagte gestern."
     }
   ],
   "summary": {
@@ -193,7 +193,7 @@ const lesson: Lesson = {
   },
   "twist": {
     "prompt": "Without looking back — rebuild the core sentence from sagen & gestern: the Y→G Twins (I said yesterday where the way is):",
-    "target_answer": "Ich sagte gestern wo der Weg ist",
+    "target_answer": "Ich sagte gestern, wo der Weg ist",
     "word_bank": [
       "Weg",
       "heute",

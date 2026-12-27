@@ -28,18 +28,48 @@ describe("TM-6: the dictation exercise", () => {
     }
   });
 
+  it("gives every German core a dictation in its own cluster", () => {
+    for (let topic = 1; topic <= 30; topic++) {
+      const core = lessonIndex.get(topic);
+      expect(core, `core lesson ${topic} exists`).toBeDefined();
+      const dictations = core!.exercises.filter((e) => e.type === "dictation");
+      expect(dictations.length, `core ${topic} has a dictation`).toBeGreaterThanOrEqual(1);
+      for (const ex of dictations) {
+        expect(ex.id, `core ${topic} dictation id`).toMatch(new RegExp(`^l${topic}_e[1-5][a-z]?$`));
+      }
+    }
+  });
+
   it("always carries the spoken form, a bounded replay budget, and cues", () => {
     for (const l of LESSONS) {
       for (const ex of l.exercises) {
         if (ex.type !== "dictation") continue;
         expect(ex.spoken, `${ex.id} spoken`).toBeTruthy();
         expect(ex.spoken!.length).toBeGreaterThan(0);
-        expect(ex.replays ?? 2).toBeGreaterThanOrEqual(1);
-        expect(ex.replays ?? 2).toBeLessThanOrEqual(4); // the pause is the exercise
+        expect(ex.replays, `${ex.id} replays`).toBeDefined();
+        expect(Number.isInteger(ex.replays), `${ex.id} replays is a whole number`).toBe(true);
+        expect(ex.replays!, `${ex.id} replay budget`).toBeGreaterThanOrEqual(1);
+        expect(ex.replays!, `${ex.id} replay budget`).toBeLessThanOrEqual(4); // the pause is the exercise
         expect(ex.target_answer).toBeTruthy();
         expect(ex.meaning).toBeTruthy();
         expect(ex.explanation).toBeTruthy();
+        const spokenWords = ex.spoken!.trim().split(/\s+/);
+        expect(spokenWords.length, `${ex.id} spoken word count`).toBeGreaterThanOrEqual(2);
+        expect(spokenWords.length, `${ex.id} spoken word count`).toBeLessThanOrEqual(8);
+        expect(ex.cues?.length ?? 0, `${ex.id} cues`).toBeGreaterThanOrEqual(1);
+        expect(ex.cues!.length, `${ex.id} cues`).toBeLessThanOrEqual(3); // the type's 1–3 cue ladder
         for (const cue of ex.cues ?? []) expect(cue.length).toBeGreaterThan(0);
+        const spokenTokens = ex.spoken!.toLowerCase().match(/[\p{L}]+/gu) ?? [];
+        for (const hint of ex.vocab_hints ?? []) {
+          expect(hint.word.trim(), `${ex.id} hint word`).toBeTruthy();
+          expect(hint.translation.trim(), `${ex.id} hint translation`).toBeTruthy();
+          const hintTokens = hint.word.toLowerCase().match(/[\p{L}]+/gu) ?? [];
+          const contentTokens = hintTokens.filter((token) => !["der", "die", "das", "ein", "eine", "einen"].includes(token));
+          expect(contentTokens.length, `${ex.id} hint "${hint.word}" names a word`).toBeGreaterThan(0);
+          for (const token of contentTokens) {
+            expect(spokenTokens, `${ex.id} hint "${hint.word}" appears in the spoken sentence`).toContain(token);
+          }
+        }
       }
     }
   });

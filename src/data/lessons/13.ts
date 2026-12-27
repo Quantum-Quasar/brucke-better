@@ -54,7 +54,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "The W-Grid and the Verb-First Flip",
-    "content": "The grid: was ↔ what, wo ↔ where, wer ↔ who, wann ↔ when, wie ↔ how (its root is why's — English split one ancient word into how and why; German's wie covers the how-job, warum the why-job), wohin ↔ whither (wo + hin, 'to where'). Questions build two ways: W-questions start with the W-word and keep the verb second — Wo ist der Kaffee? Wann kommst du? Yes/no questions flip the verb in front of the subject — Kommst du? Weißt du das? ist er da? No do, no auxiliary, just the ancient flip.\n\nOne Denglisch ladder, read it the German way first: Weißt du das? → Know you that? → Do you know that? The middle line is word-for-word German — verb flipped, no helper — and it was ordinary English not so long ago.",
+    "content": "The grid: was ↔ what, wo ↔ where, wer ↔ who, wann ↔ when, wie ↔ how (its root is why's — English split one ancient word into how and why; German's wie covers the how-job, warum the why-job), wohin ↔ whither (wo + hin, 'to where'). Questions build two ways: W-questions start with the W-word and keep the verb second — Wo ist der Kaffee? Wann kommst du? Yes/no questions flip the verb in front of the subject — Kommst du? Weißt du das? Ist er da? No do, no auxiliary, just the ancient flip.\n\nOne Denglisch ladder, read it the German way first: Weißt du das? → Know you that? → Do you know that? The middle line is word-for-word German — verb flipped, no helper — and it was ordinary English not so long ago.\n\nFor questions about home, use wohnen (to live somewhere). Replace -en with -st: du wohnst ('you live'). Add jetzt ('now') for a current address.",
     "footnotes": [],
     "trap_note": "Your mind will offer: “questions need do.” German has no do in questions and never did — it flips subject and verb, exactly as English still does with can and must. Kann ich kommen? is Can I come? with nothing added at all.",
     "linguist_note": "English used to flip verbs too: 'Knowest thou?', 'Sawest thou him?' The do-support ('Do you know?') only spread in Early Modern English. German questions are the older machinery, still running."
@@ -141,7 +141,7 @@ const lesson: Lesson = {
       "cues": [
         "The question word opens: Wo",
         "Verb in position 2: wohnst",
-        "du comes after the verb"
+        "du comes after the verb, and jetzt ('now') closes the question"
       ],
       "explanation": "A question word takes position 1, the verb takes position 2, and the subject follows. English uses do for this; German never needed it.",
       "affirmation": "You wrote the word order from the sound alone — wo, verb, subject, and no do anywhere."
@@ -159,7 +159,7 @@ const lesson: Lesson = {
       ],
       "target_answer": "When come you?",
       "meaning": "When are you coming?",
-      "explanation": "'When come you?' is the German way: the verb flips in front of du, no helper needed. Modern English inserted do instead; German kept the ancient flip — 'Knowest thou?' was still good English in Shakespeare's day."
+      "explanation": "'When come you?' is the German way: the verb flips in front of du, no helper needed. Modern English inserted do instead; German kept the flip."
     }
   ],
   "summary": {

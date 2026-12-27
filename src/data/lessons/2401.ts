@@ -46,7 +46,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "The Twin Pairs, Filed",
-    "content": "Pair one: gut → besser ↔ good → better — the *bazizon loan, shifted per the laws (b stays, ss/tz reports T→SS/Z). Pair two: viel → mehr ↔ much → more — *maizô, with mehr's r intact. Pair three: hoch → höher ↔ high → higher — the gh→ch word with pure umlaut, no borrowing needed. Pair four — the failed pair: gut → best ↔ good → best (identical superlative!), and am besten ↔ the best. Also file: viel → am meisten ↔ the most (meist/most — another twin hiding in the superlative). Two borrowings, one umlaut, four twin pairs — the irregular hall is shared property.",
+    "content": "Pair one: gut → besser ↔ good → better — the *bazizon loan, shifted per the laws (b stays, ss/tz reports T→SS/Z). Pair two: viel → mehr ↔ much → more — *maizô, with mehr's r intact. Pair three: hoch → höher ↔ high → higher — the gh→ch word with pure umlaut, no borrowing needed. Pair four — the failed pair: gut → best ↔ good → best (identical superlative!), and am besten ↔ the best. Also file: viel → am meisten ↔ the most (meist/most — another twin hiding in the superlative). Two borrowings, one umlaut, four twin pairs — the irregular hall is shared property.\n\nTo compare a book and a movie, start with das Buch and der Film ('movie'). Put a comma before aber (but).",
     "footnotes": [],
     "linguist_note": "besser's ss and better's tt both encode the same dental: T→SS/Z on the German side, and English's own old tt. The comparative was borrowed BEFORE the High German shift — so the shift applied to it like a native. Borrowed-then-shifted: the signature of ancient loans."
   },
@@ -139,7 +139,8 @@ const lesson: Lesson = {
         "heute",
         "nein"
       ],
-      "target_answer": "Ja es ist heute kälter",
+      "target_answer": "Ja, es ist heute kälter",
+      "accepted_answers": ["Ja heute ist es kälter"],
       "meaning": "Yes, it is colder today",
       "explanation": "Short Germanic adjectives like kalt raise their vowel with an umlaut in the comparative: kalt → kälter."
     },
@@ -147,7 +148,7 @@ const lesson: Lesson = {
       "id": "l2401_e5",
       "type": "syntax_builder",
       "prompt": "Assemble the German sentence for 'The book is better, but the film is the best (of all)':",
-      "target_answer": "Das Buch ist besser aber der Film ist am besten",
+      "target_answer": "Das Buch ist besser, aber der Film ist am besten",
       "meaning": "The book is better, but the film is the best",
       "vocab_hints": [
         {
@@ -184,7 +185,7 @@ const lesson: Lesson = {
   },
   "twist": {
     "prompt": "Without looking back — build in German: \"Tea is good, but coffee is better\"",
-    "target_answer": "Tee ist gut aber Kaffee ist besser",
+    "target_answer": "Tee ist gut, aber Kaffee ist besser",
     "word_bank": [
       "Tee",
       "ist",

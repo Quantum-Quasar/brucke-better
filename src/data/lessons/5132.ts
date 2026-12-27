@@ -154,7 +154,7 @@ const lesson: Lesson = {
         "von",
         "kein"
       ],
-      "explanation": "fahren in slot 2 (Der takes slot 1), then the adverb. Note the contrast pair waiting in the bank: spät is 'late', früh is 'early' — the same train, two hours apart.",
+      "explanation": "fahren in slot 2 (Der takes slot 1), then the adverb. The bank contrasts spät ('late') with früh ('early') — the same train, two hours apart.",
       "spoken": "Der Zug fährt sehr früh",
       "replays": 3,
       "cues": [

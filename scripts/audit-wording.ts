@@ -29,14 +29,9 @@
 // between neighbours".
 
 import { LESSONS } from "../src/data/lessons";
-import { TOPICS } from "../src/data/curriculum";
+import { flattenTrailNodes } from "../src/data/curriculum";
 
-type Node = { id: number; title: string; plan: string; lesson?: (typeof LESSONS)[number] };
-const order: Node[] = [];
-for (const t of TOPICS) {
-  order.push({ id: t.core.id, title: t.core.title, plan: t.core.plan });
-  for (const s of t.sprigs) order.push({ id: s.id, title: s.title, plan: s.plan });
-}
+const order = flattenTrailNodes();
 const byId = new Map(LESSONS.map((l) => [l.id, l]));
 
 /** The deliberately-stable widget labels. Consistency is the cue here (§1.8). */
@@ -59,14 +54,12 @@ const report = (kind: string, text: string, a: number, b: number) => {
 };
 
 // 1. identical explanations in adjacent authored lessons
-const explanations = new Map<string, number>();
 for (let i = 0; i < order.length - 1; i++) {
   const here = byId.get(order[i].id);
   const next = byId.get(order[i + 1].id);
   if (!here || !next) continue;
   for (const ex of here.exercises) {
     if (!ex.explanation) continue;
-    explanations.set(ex.explanation, here.id);
     for (const nx of next.exercises) {
       if (nx.explanation && nx.explanation === ex.explanation) {
         report("explanation copied verbatim into the next node", ex.explanation, here.id, next.id);
@@ -91,34 +84,22 @@ for (let i = 0; i < order.length - 1; i++) {
 }
 
 // 3. the same prompt for the same exercise type across four consecutive nodes
-let runType = "";
-let runPrompt = "";
-let runLen = 0;
-let runStart = 0;
+type PromptRun = { start: number; length: number };
+let previous = new Map<string, PromptRun>();
 for (const node of order) {
-  const l = byId.get(node.id);
-  if (!l) continue;
-  for (const ex of l.exercises) {
-    const stable = STABLE_PROMPTS.has(ex.prompt);
-    if (stable) continue;
-    if (ex.type === runType && ex.prompt === runPrompt) {
-      runLen++;
-      if (runLen >= 4) {
-        report(
-          `the same ${ex.type} prompt repeats across 4+ consecutive nodes`,
-          ex.prompt,
-          runStart,
-          node.id
-        );
-        runLen = 0;
-      }
-    } else {
-      runType = ex.type;
-      runPrompt = ex.prompt;
-      runLen = 1;
-      runStart = node.id;
+  const current = new Map<string, PromptRun>();
+  for (const ex of byId.get(node.id)?.exercises ?? []) {
+    if (STABLE_PROMPTS.has(ex.prompt)) continue;
+    const key = `${ex.type}:${ex.prompt}`;
+    if (current.has(key)) continue;
+    const run = previous.get(key) ?? { start: node.id, length: 0 };
+    run.length++;
+    current.set(key, run);
+    if (run.length === 4) {
+      report(`the same ${ex.type} prompt repeats across 4+ consecutive nodes`, ex.prompt, run.start, node.id);
     }
   }
+  previous = current;
 }
 
 // 4. AI self-correction prose leakage ("...wait — ...", "...? no — ...", "or rather,")

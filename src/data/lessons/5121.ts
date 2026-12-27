@@ -155,7 +155,7 @@ const lesson: Lesson = {
         {
           "word": "bis",
           "translation": "up to / until",
-          "note": "bis marks the ceiling of a count — Ich zähle bis zehn, not bis elf. English 'to' here is not 'until'."
+          "note": "bis marks the ceiling of a count: stop at zehn, not eleven. English 'to' here is not 'until'."
         }
       ],
       "word_bank": [

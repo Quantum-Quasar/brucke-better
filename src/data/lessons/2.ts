@@ -46,7 +46,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "The Modals: können, müssen, wollen",
-    "content": "German 'ich will' = I want (not future 'I will'!). In ancient English and German, 'will' always meant desire or intent. English still uses this original meaning in living phrases like 'free will', 'will to live', 'against my will', and 'willingly' (related to Latin voluntas → voluntary). When you say 'Ich will lernen', you assert your will: 'I desire to learn'! Likewise, 'ich kann' = I can (originally 'to know', living in cunning, uncanny, and beyond my ken), and 'ich muss' = I must. Notice how 'ich will lernen' requires no extra 'zu' (to)!",
+    "content": "Ich will means I want, not I will. Think of the will in 'will to live'. Ich kann means I can, and ich muss means I must. Put the action at the end without zu: Ich will lernen (I want to learn). A time word like heute (today) or morgen (tomorrow) fits inside: Ich will heute lernen. To ask a yes/no question, flip the first two words: Will ich heute lernen?\n\nFor we, use wir können (we can) or wir müssen (we must). Two actions to try with them: warnen (to warn) and hungern (to go hungry). Keep the action in its dictionary form.",
     "footnotes": [
       {
         "marker": "2",
@@ -86,7 +86,7 @@ const lesson: Lesson = {
     {
       "id": "l2_e2",
       "type": "matching_pairs",
-      "prompt": "Match the modal phrases to their English meanings. Then recall earlier vocabulary in the short phrases:",
+      "prompt": "Match the modal phrases and the two actions you just learned:",
       "matching_pairs": [
         {
           "id": "m1",
@@ -148,7 +148,7 @@ const lesson: Lesson = {
       ],
       "target_answer": "I want today to sing.",
       "meaning": "I want to sing today",
-      "explanation": "The modal holds position 2 and the bare infinitive closes the bracket, so today lands between the two halves of the English verb pair. English used to allow this ('I know not where the shepherds keep'); German never left it."
+      "explanation": "The modal holds position 2 and the bare infinitive closes the bracket, so today lands between the two halves of the English verb pair."
     },
     {
       "id": "l2_e4d",

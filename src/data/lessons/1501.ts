@@ -148,7 +148,7 @@ const lesson: Lesson = {
       ],
       "target_answer": "I stand today early up",
       "meaning": "I am getting up early today",
-      "explanation": "From 'aufstehen' (up-stand): the stem 'stehe' holds position 2 while 'auf' flies to the end of the clause (auf jeden Fall). [Ref: fall asleep]"
+      "explanation": "From 'aufstehen' (up-stand): the stem 'stehe' holds position 2 while 'auf' flies to the end of the clause."
     },
     {
       "id": "l1501_e5",

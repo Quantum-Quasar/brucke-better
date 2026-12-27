@@ -154,26 +154,21 @@ const lesson: Lesson = {
       ],
       "target_answer": "I want no cup.",
       "meaning": "I don't want a cup.",
-      "explanation": "kein negates the noun — the German says, word for word, 'I want no cup.' English rebuilt the sentence with don't; German kept the no-thing word sitting right where the cup is."
+      "explanation": "kein negates the noun — word for word, 'I want no cup.' English rebuilt it with don't; German kept the no-thing word before the cup."
     },
     {
       "id": "l12_e4",
-      "type": "variant_english",
-      "prompt": "Which of these are honest English for Ich will nicht gehen?",
-      "german": "Ich will nicht gehen",
-      "renderings": [
-        "I don't want to go",
-        "I do not want to go"
-      ],
-      "traps": [
-        "I want not to go",
-        "I don't want go",
-        "Not I want to go"
-      ],
-      "target_answer": "I don't want to go, I do not want to go",
+      "type": "dictation",
+      "prompt": "Write the sentence, listening for where the negative word goes.",
+      "spoken": "Ich will nicht gehen",
+      "replays": 2,
+      "target_answer": "Ich will nicht gehen",
       "meaning": "I don't want to go",
-      "explanation": "The same thought, several honest English shapes — and none of them is the word-for-word one. German says it the literal way ('I want not to go') and English does not. That asymmetry is the whole lesson of topic 12, and it is why you translate thoughts, never words.",
-      "affirmation": "You passed on the literal rendering and kept the natural ones — that is thought-translation, not word-matching."
+      "cues": [
+        "The first two words mean I want, even though the sentence is negative.",
+        "You're saying no to an action, so use nicht before the final verb."
+      ],
+      "explanation": "In English you can say I don't want to go or I do not want to go. In German, put nicht between will and gehen. There's no noun here for kein to go with."
     },
     {
       "id": "l12_e5",

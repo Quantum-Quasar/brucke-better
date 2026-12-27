@@ -113,12 +113,29 @@ const lesson: Lesson = {
     },
     {
       "id": "l28_e3",
-      "type": "derive",
-      "prompt": "The ziehen dynasty: 'Ich ___ nach Berlin um.' (I am moving — to Berlin; separable, verb-first):",
-      "english_hint": "ziehen's root + the prefix at the end",
-      "target_answer": "ziehe",
-      "meaning": "Ich ziehe nach Berlin um = I am moving to Berlin",
-      "explanation": "umziehen splits: ziehe in position 2, um at the end — and ziehen's z is the shifted t of tow/tug."
+      "type": "dictation",
+      "prompt": "Write the sentence you hear. Listen for the separable verb's two parts.",
+      "spoken": "Ich ziehe nach Berlin um",
+      "replays": 2,
+      "target_answer": "Ich ziehe nach Berlin um",
+      "meaning": "I am moving to Berlin",
+      "cues": [
+        "The moving verb is umziehen: its stem goes in position 2 and um goes at the end.",
+        "After ich, the stem of ziehen takes -e."
+      ],
+      "vocab_hints": [
+        {
+          "word": "Berlin",
+          "translation": "Berlin (the city)",
+          "note": "A place name — capitalize it, just as in English."
+        },
+        {
+          "word": "um",
+          "translation": "the prefix of umziehen, sent to the end",
+          "note": "um- means around; put it at the end after Berlin."
+        }
+      ],
+      "explanation": "Ich ziehe nach Berlin um: umziehen splits into ziehe in position 2 and um at the end — and ziehen's z is the shifted t of tow/tug."
     },
     {
       "id": "l28_e4",
@@ -126,7 +143,7 @@ const lesson: Lesson = {
       "prompt": "English runs the same radiation — which set matches the stehen family (verstehen, aufstehen)?",
       "options": [
         "stand, understand, stand up",
-        "give, forgive, gift",
+        "give, forgive, give up",
         "see, saw, seen",
         "go, went, gone"
       ],

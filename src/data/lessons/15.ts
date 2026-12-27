@@ -90,18 +90,17 @@ const lesson: Lesson = {
     },
     {
       "id": "l15_e2",
-      "type": "literal_gloss",
-      "prompt": "Which English is built the German way?",
-      "german": "Ich mache das Fenster auf.",
-      "natural": "I'm opening the window.",
-      "options": [
-        "I'm opening the window.",
-        "On I open the window.",
-        "I open the window on."
+      "type": "dictation",
+      "prompt": "Write the sentence in the order you hear it. Listen right to the end for the prefix.",
+      "spoken": "Ich mache das Fenster auf",
+      "replays": 2,
+      "target_answer": "Ich mache das Fenster auf",
+      "meaning": "I'm opening the window",
+      "cues": [
+        "Start with Ich and the part of aufmachen that changes with the subject.",
+        "The window goes between the two parts of the verb."
       ],
-      "target_answer": "I open the window on.",
-      "meaning": "I'm opening the window.",
-      "explanation": "Read it the German way: 'I open the window on.' The prefix auf flies to the sentence end — the exact seat where English phrasal verbs park their particles ('wake up', 'give up'), except German does it in writing, every time."
+      "explanation": "Word for word: I make the window open. Aufmachen splits into mache in second place and auf at the end. Together they mean open: I'm opening the window."
     },
     {
       "id": "l15_e3",

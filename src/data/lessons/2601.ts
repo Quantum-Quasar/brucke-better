@@ -135,7 +135,7 @@ const lesson: Lesson = {
       "id": "l2601_e5",
       "type": "syntax_builder",
       "prompt": "Assemble: 'Good night! I think of you'",
-      "target_answer": "Gute Nacht ich denke an dich",
+      "target_answer": "Gute Nacht, ich denke an dich",
       "meaning": "Good night! I think of you",
       "word_bank": [
         "Gute",
@@ -147,21 +147,21 @@ const lesson: Lesson = {
         "an",
         "auf"
       ],
-      "explanation": "Nacht (gh→ch) and denke (th→d) — the two ghost-laws in one bedtime sentence. Und das Licht ist hell — bright — the gh→ch word for the light itself."
+      "explanation": "Nacht (gh→ch) and denke (th→d) — two ghost-laws in one bedtime sentence, with a comma after the greeting. Und das Licht ist hell — bright — the gh→ch word for the light itself."
     }
   ],
   "summary": {
     "outcome": "Sound every English gh as German ch and decode thought/dachte completely.",
     "use_example": {
-      "german": "Gute Nacht — ich denke an dich.",
-      "english": "Good night — I think of you."
+      "german": "Gute Nacht, ich denke an dich.",
+      "english": "Good night, I think of you."
     },
     "takeaway": "Nacht, Licht, acht, Recht, Macht — the gh never died in German. thought ↔ dachte crowns the map.",
     "curiosity_teaser": "Next: Tochter's double-shift showdown and the sagen/gestern y→g twins — the last Atlas lessons."
   },
   "twist": {
     "prompt": "Without looking back — rebuild the core sentence from Nacht & Licht: the gh→ch Inversion (Good night! I think of you):",
-    "target_answer": "Gute Nacht ich denke an dich",
+    "target_answer": "Gute Nacht, ich denke an dich",
     "word_bank": [
       "Nacht",
       "nicht",
@@ -172,7 +172,7 @@ const lesson: Lesson = {
       "an",
       "heute"
     ],
-    "explanation": "Re-assembling \"Gute Nacht ich denke an dich\" from scratch locks in the structural pattern of Nacht & Licht: the gh→ch Inversion without relying on short-term echo."
+    "explanation": "Re-assembling \"Gute Nacht, ich denke an dich\" from scratch locks in the structural pattern of Nacht & Licht: the gh→ch Inversion without relying on short-term echo."
   }
 };
 

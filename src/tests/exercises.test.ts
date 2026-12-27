@@ -67,7 +67,8 @@ describe("Progressive Bite-Sized Exercise Architecture", () => {
       const syntaxExercises = lesson.exercises.filter((e) => e.type === "syntax_builder");
       for (const ex of syntaxExercises) {
         expect(ex.word_bank).toBeDefined();
-        const wordsInTarget = ex.target_answer.split(" ");
+        // Internal commas belong in the written model, never on a bank tile.
+        const wordsInTarget = ex.target_answer.replace(/,/g, "").split(" ");
         for (const word of wordsInTarget) {
           expect(ex.word_bank).toContain(word);
         }
@@ -80,6 +81,82 @@ describe("Progressive Bite-Sized Exercise Architecture", () => {
       for (const ex of lesson.exercises) {
         expect(ex.meaning).toBeDefined();
         expect(ex.meaning!.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it("teaches the chunks needed for early recall even if the learner skips the sprigs", () => {
+    for (const [id, chunks] of [
+      [1, ["ich lerne", "Deutsch", "mit"]],
+      [2, ["wir können", "wir müssen", "warnen", "hungern", "morgen"]],
+      [3, ["du hast Lust"]],
+      [6, ["du machst", "in der Küche"]],
+      [8, ["funktioniert", "nicht"]],
+      [13, ["wohnst", "jetzt"]],
+    ] as const) {
+      const lesson = LESSONS.find((item) => item.id === id)!;
+      const teaching = `${lesson.hook.content} ${lesson.pattern.content}`.toLowerCase();
+      for (const chunk of chunks) {
+        expect(teaching, `Lesson ${id} should teach ${chunk} before practice`).toContain(chunk.toLowerCase());
+      }
+    }
+  });
+
+  it("distinguishes steam from damp and keeps the initial D in Dampf", () => {
+    const lesson = LESSONS.find((item) => item.id === 701)!;
+    const pair = lesson.exercises.flatMap((item) => item.matching_pairs ?? []).find((item) => item.german === "Dampf");
+    expect(pair?.english).toMatch(/\bsteam\b/i);
+    expect(lesson.summary.takeaway).toMatch(/Dampf.*\bD\b/);
+  });
+
+  it("models taught commas in both practice and the ungraded rebuild", () => {
+    for (const [id, answer, twistAnswer] of [
+      [302, "Ich hoffe, du schläfst", "Ich hoffe, du schläfst"],
+      [5081, "Wenn ich Zeit hätte, wäre ich froh", "Wenn ich Zeit hätte, wäre ich froh"],
+      [5101, "Der Mann, der Deutsch lernt, trinkt Kaffee", "Der Mann, der Deutsch lernt, trinkt Kaffee"],
+      [5102, "Der Film, den ich sehe, ist gut", "Der Film, den ich sehe, ist gut"],
+      [5111, "Wenn es regnet, lese ich", "Wenn es regnet, lese ich"],
+      [5112, "Ich weiß nicht, ob er Zeit hat", "Ich weiß nicht, ob er Zeit hat"],
+      [5, "Ein Glas Wasser, bitte", "Zwei Glas Wasser, bitte"],
+      [301, "Ein Pfund Pfeffer, bitte", "Ein Pfund Pfeffer, bitte"],
+      [26, "Gute Nacht, das Licht ist aus", "Ist das Licht aus"],
+      [5012, "Guten Tag, wie geht es Ihnen", "Guten Tag, wie geht es Ihnen"],
+      [2502, "Wir glauben, wir leben, wir lieben", "Wir glauben, wir leben, wir lieben"],
+      [2601, "Gute Nacht, ich denke an dich", "Gute Nacht, ich denke an dich"],
+      [2603, "Ich sagte gestern, wo der Weg ist", "Ich sagte gestern, wo der Weg ist"],
+    ] as const) {
+      const lesson = LESSONS.find((item) => item.id === id)!;
+      const final = lesson.exercises[4];
+      expect(final.target_answer).toBe(answer);
+      if (final.type === "dictation") expect(final.spoken).toBe(answer);
+      expect(lesson.twist?.target_answer).toBe(twistAnswer);
+      expect(lesson.twist?.prompt).not.toContain(twistAnswer);
+      expect(final.idea).not.toBe(answer);
+    }
+  });
+
+  it("keeps every vocabulary hint attached to a word the exercise shows", () => {
+    for (const lesson of LESSONS) {
+      for (const ex of lesson.exercises) {
+        const surfaces = [
+          ex.target_answer, ex.spoken, ex.full_sentence, ex.spoken_question, ex.german,
+          ex.prompt, ex.idea, ...(ex.word_bank ?? []), ...(ex.options ?? []),
+          ...(ex.accepted_answers ?? []),
+          ...(ex.matching_pairs ?? []).flatMap((pair) => [pair.german, pair.english]),
+          ...(ex.cells ?? []).flat().map((cell) => cell.german),
+        ].filter(Boolean).join(" ");
+        const tokens = surfaces.toLowerCase().split(/[^\p{L}äöüß#'-]+/u).filter(Boolean);
+        for (const hint of ex.vocab_hints ?? []) {
+          const parts = hint.word
+            .toLowerCase()
+            .replace(/^(der|die|das|den|dem|ein|eine|einen|einem|einer)\s+/i, "")
+            .split(/\s+/);
+          const used = parts.every((part) => {
+            const stem = part.replace(/(e|en|n|s|es|er)$/, "");
+            return tokens.includes(part) || (stem.length >= 3 && tokens.some((token) => token.startsWith(stem)));
+          });
+          expect(used, `l${ex.id} hint "${hint.word}" is not used by the exercise`).toBe(true);
+        }
       }
     }
   });
@@ -202,9 +279,11 @@ describe("Progressive Bite-Sized Exercise Architecture", () => {
       expect(lesson.twist.explanation.length).toBeGreaterThan(0);
 
       if (lesson.twist.word_bank) {
-        const targetWords = lesson.twist.target_answer.split(" ");
-        for (const word of targetWords) {
-          expect(lesson.twist.word_bank).toContain(word);
+        const remaining = [...lesson.twist.word_bank];
+        for (const word of lesson.twist.target_answer.replace(/,/g, "").split(" ")) {
+          const index = remaining.indexOf(word);
+          expect(index, `Missing twist tile "${word}" in lesson ${lesson.id}`).toBeGreaterThanOrEqual(0);
+          remaining.splice(index, 1);
         }
         for (const chip of lesson.twist.word_bank) {
           expect(chip).not.toMatch(/[.,!?;:]$/);

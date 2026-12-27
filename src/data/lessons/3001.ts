@@ -56,7 +56,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "Read It Three Ways",
-    "content": "Pass one — story: who did what, in order. Pass two — machinery: mark every verb position (V2 walls, bracket closures), every case flag (dem, der, mir), every umlaut. Pass three — production: cover the German, rebuild each sentence aloud from the English, then check. The passage is deliberately small: density is the test, not length. If you can rebuild 'Sie sind mit dem Zug gefahren' — sein for motion, mit + dative, nach-less city, participle last — you can build thousands of sentences no lesson ever taught you.",
+    "content": "Pass one — story: who did what, in order. Pass two — machinery: mark every verb position (V2 walls, bracket closures), every case flag (dem, der, mir), every umlaut. Pass three — production: cover the German, rebuild each sentence aloud from the English, then check. The passage is deliberately small: density is the test, not length. If you can rebuild 'Sie sind mit dem Zug gefahren' — sein for motion, mit + dative, nach-less city, participle last — you can build thousands of sentences no lesson ever taught you.\n\nTwo clues for the evening scene: am Abend ('in the evening') tells you when. Gelesen ('read') is the participle of lesen. Look for haben earlier in the sentence.",
     "footnotes": [],
     "linguist_note": "Notice the passage never uses the simple past except with war — because that is how spoken German actually works. The Perfekt brackets are the tense of real life; war is the fossil that survived."
   },

@@ -131,7 +131,7 @@ const lesson: Lesson = {
       ],
       "target_answer": "hatte",
       "meaning": "Gestern hatte ich keine Zeit",
-      "explanation": "Speech keeps the simple past: hatte, never habe gehabt. The fortress verb does its own storytelling."
+      "explanation": "In speech, the simple past hatte is the default: 'Gestern hatte ich keine Zeit'. The fortress verb does its own storytelling."
     },
     {
       "id": "l1904_e3",
@@ -186,7 +186,7 @@ const lesson: Lesson = {
     }
   ],
   "summary": {
-    "outcome": "Tell yesterday's story with hatte and war, and explain why habe gehabt never shows up in speech.",
+    "outcome": "Tell yesterday's story with hatte and war, and explain why habe gehabt is rarer in speech.",
     "use_example": {
       "german": "Gestern hatte ich keine Zeit, aber der Kaffee war gut.",
       "english": "Yesterday I had no time, but the coffee was good."

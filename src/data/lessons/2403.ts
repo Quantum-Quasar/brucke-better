@@ -51,7 +51,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "The 80/20 Echo Rule",
-    "content": "After der/die/das (the loud articles): adjective takes -e in the nominative singular and -en almost everywhere else — der kalte Tag, den kalten Tag, die kalte Nacht, das kalte Wasser. After ein/kein/mein (the quiet articles): the adjective copies the article's missing ending — ein kalt**er** Tag (masc. nom.), ein kalt**es** Wasser (neut. nom./acc.), but ein kalt**en** Tee (masc. acc.), eine kalt**e** Nacht (fem.). The 80/20: when in doubt before ANY noun in real sentences, -en is the safe echo — den kalten Tee, mit einem kalten Getränk, die kalten Hände. Pattern: der gute Wein, ein guter Wein, der alte Kaffee, ein alter Kaffee, die kleine Nacht, eine kleine Nacht.\n\nRemember the golden boundary of this law: Predicate adjectives (adjectives that stand after 'ist/sind' rather than in front of a noun, like 'Der Kaffee ist kalt' or 'Die Suppe ist heiß') take NO ending at all — only an adjective standing directly in front of a noun wears a case/gender flag.",
+    "content": "After der/die/das (the loud articles): adjective takes -e in the nominative singular and -en almost everywhere else — der kalte Tag, den kalten Tag, die kalte Nacht, das kalte Wasser. After ein/kein/mein (the quiet articles): the adjective copies the article's missing ending — ein kalt**er** Tag (masc. nom.), ein kalt**es** Wasser (neut. nom./acc.), but einen kalt**en** Tee (masc. acc.), eine kalt**e** Nacht (fem.). Compare the forms with der Wein ('wine'): der gute Wein, ein guter Wein, den guten Wein. Try it again with Kaffee: der alte Kaffee, ein alter Kaffee.\n\nRemember the golden boundary of this law: Predicate adjectives (adjectives that stand after 'ist/sind' rather than in front of a noun, like 'Der Kaffee ist kalt' or 'Die Suppe ist heiß') take NO ending at all — only an adjective standing directly in front of a noun wears a case/gender flag.",
     "footnotes": [],
     "linguist_note": "The two declensions are the living remains of the older demonstrative system: der/die/das and dieser/jener carry their own case endings (they ARE the old demonstratives), so the adjective never needs to double up. Ein is historically 'one' — a bare numeral with no flag — so the adjective is drafted to carry it."
   },
@@ -133,7 +133,7 @@ const lesson: Lesson = {
       "type": "syntax_builder",
       "prompt": "Assemble the phrase pair: 'The old wine is good'",
       "target_answer": "Der alte Wein ist gut",
-      "meaning": "Der alte Wein ist gut = the old wine is good",
+      "meaning": "The old wine is good.",
       "vocab_hints": [
         {
           "word": "alte",
@@ -168,7 +168,7 @@ const lesson: Lesson = {
     "curiosity_teaser": "Next: no article? the adjective goes strong — kaltes Wasser, heißer Tee: the ending does the article's job alone."
   },
   "twist": {
-    "prompt": "Without looking back — rebuild the core sentence from Adjective Endings: the Article's Echo (Der alte Wein ist gut = the old wine is good):",
+    "prompt": "Build it again: The old wine is good.",
     "target_answer": "Der alte Wein ist gut",
     "word_bank": [
       "gut",

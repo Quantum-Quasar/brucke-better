@@ -144,11 +144,17 @@ const lesson: Lesson = {
     },
     {
       "id": "l25_e4",
-      "type": "reverse_cognate",
-      "prompt": "What English metal is the twin of 'Silber'?",
-      "target_answer": "silver",
-      "meaning": "silver ↔ Silber (v → b)",
-      "explanation": "The v closed to b — the same law that made give/geben. Silver, Silber: one metal, one word."
+      "type": "dictation",
+      "prompt": "Write what you hear. Listen for the metal named at the end.",
+      "spoken": "Der Löffel ist aus Silber",
+      "replays": 2,
+      "target_answer": "Der Löffel ist aus Silber",
+      "meaning": "The spoon is made of silver",
+      "cues": [
+        "Der Löffel means the spoon. Use aus to name the material.",
+        "Listen for a b where silver has a v."
+      ],
+      "explanation": "Aus Silber means made of silver. Write the b in Silber and capitalize it because it's a noun."
     },
     {
       "id": "l25_e5",

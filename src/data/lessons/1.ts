@@ -49,13 +49,13 @@ const lesson: Lesson = {
     ]
   },
   "pattern": {
-    "title": "The Universal -en Infinitive",
-    "content": "In English, we mark dictionary verbs with the preposition 'to' (to learn, to find, to sing). German does something cleaner: it attaches the suffix '-en' directly onto the end of the root. Strip '-en' and you find the English word staring right back at you.",
+    "title": "From lernen to ich lerne",
+    "content": "Most German dictionary verbs end in -en: lernen (to learn), finden (to find), singen (to sing). To say what you do, start with ich (I). Put the verb second and swap -en for -e: ich singe (I sing), ich lerne (I learn).\n\nWhat do you learn? Deutsch (German). Add mit (with) before a name. Brücke is the name of this app; it means bridge.",
     "footnotes": [
       {
         "marker": "2",
         "title": "The Living English -en Suffix",
-        "content": "English still uses Germanic -en to turn words into verbs: bright → brighten, short → shorten, deep → deepen, wide → widen. German simply kept -en on all dictionary verbs!"
+        "content": "English still uses -en to turn words into verbs: bright → brighten, short → shorten, deep → deepen, wide → widen."
       }
     ],
     "linguist_note": "Old English also possessed the infinitive suffix -an (e.g. singan, findan), which was gradually leveled to -en in Middle English and completely dropped during the Early Modern English period."
@@ -78,7 +78,7 @@ const lesson: Lesson = {
     {
       "id": "l1_e2",
       "type": "matching_pairs",
-      "prompt": "Match each English verb with its German -en twin:",
+      "prompt": "Match the English words with the German verbs and body parts:",
       "matching_pairs": [
         {
           "id": "p1",
@@ -113,7 +113,7 @@ const lesson: Lesson = {
       ],
       "target_answer": "kommen, finden, singen, schwimmen, Arm, Finger",
       "meaning": "to come, to find, to sing, to swim, arm, finger",
-      "explanation": "German attaches the universal infinitive suffix -en to Germanic verb roots."
+      "explanation": "The four verbs end in -en. Arm and Finger are nouns, so they start with capital letters."
     },
     {
       "id": "l1_e3",
@@ -126,11 +126,17 @@ const lesson: Lesson = {
     },
     {
       "id": "l1_e4",
-      "type": "reverse_cognate",
-      "prompt": "Which English verb means 'singen'?",
-      "target_answer": "sing",
-      "meaning": "to sing (twin of German singen)",
-      "explanation": "German 'singen' is the direct twin of English 'to sing'."
+      "type": "dictation",
+      "prompt": "Listen and type the two German words you hear.",
+      "spoken": "Ich singe",
+      "replays": 3,
+      "target_answer": "Ich singe",
+      "meaning": "I sing",
+      "cues": [
+        "Start with the word for I: Ich.",
+        "Listen for the soft vowel at the end. Replace the -en of singen with -e."
+      ],
+      "explanation": "Singen means to sing. With ich, use singe: Ich singe. You can make the same change with lernen."
     },
     {
       "id": "l1_e5",
@@ -142,12 +148,11 @@ const lesson: Lesson = {
         {
           "word": "mit",
           "translation": "with",
-          "note": "cognate with archaic English 'mid' in 'midwife' (literally: with-woman)"
+          "note": "Put mit before the name."
         },
         {
           "word": "Brücke",
-          "translation": "bridge",
-          "note": "English softened Germanic -ck- into -dge (Brücke ↔ bridge, Rücken ↔ ridge, Ecke ↔ edge)"
+          "translation": "the app's name (literally: bridge)"
         },
         {
           "word": "Deutsch",
@@ -164,7 +169,11 @@ const lesson: Lesson = {
         "Ich",
         "Brücke"
       ],
-      "explanation": "Verb in Position 2: 'Ich lerne...'. 'mit' means with (as in midwife), and 'Brücke' is bridge (cognate with ridge/Rücken)."
+      "explanation": "Ich comes first, then the verb: lernen loses -en and takes -e. Deutsch names the language, and mit introduces the app.",
+      "diagnosis": {
+        "slip": "kept the dictionary ending after ich",
+        "cue": "After ich, try the same ending as in ich singe."
+      }
     }
   ],
   "summary": {
@@ -173,7 +182,7 @@ const lesson: Lesson = {
       "german": "Ich lerne Deutsch mit Brücke.",
       "english": "I learn German with Brücke."
     },
-    "takeaway": "Whenever you see a German verb ending in -en, strip the ending to look for the English root.",
+    "takeaway": "Most German verbs end in -en. Strip it to find the stem, then add -e for ich: lern- + -e = ich lerne.",
     "curiosity_teaser": "Next up: the Hidden Twins — Arm, Hand, Finger, Haus, Brot: the zero-shift words you already own, waiting to be recognized."
   },
   "twist": {

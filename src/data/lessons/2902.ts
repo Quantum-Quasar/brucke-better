@@ -148,13 +148,6 @@ const lesson: Lesson = {
       "prompt": "Assemble a full small-talk exchange: 'How are you? — Thanks, good! And you?'",
       "target_answer": "Wie geht's Danke gut und dir",
       "meaning": "How goes it? — Thanks, well! And thee?",
-      "vocab_hints": [
-        {
-          "word": "im Urlaub",
-          "translation": "on holiday / vacation",
-          "note": "im Urlaub — the question small talk always reaches for: Wie war der Urlaub am Meer? How was the holiday at the sea? The Urlaub is the reason you two are talking at all."
-        }
-      ],
       "word_bank": [
         "Wie",
         "Danke",

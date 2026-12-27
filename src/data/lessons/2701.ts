@@ -125,11 +125,11 @@ const lesson: Lesson = {
         },
         {
           "id": "recall3",
-          "german": "Entschuldigung bitte",
-          "english": "excuse me please"
+          "german": "Entschuldigung, bitte",
+          "english": "excuse me, please"
         }
       ],
-      "target_answer": "durch den Park, aus dem Haus, vor dem Haus, zum Haus, unter der Brücke, in den Hafen, durch den Wald, der Strand, mein Nachbar, Entschuldigung bitte",
+      "target_answer": "durch den Park, aus dem Haus, vor dem Haus, zum Haus, unter der Brücke, in den Hafen, durch den Wald, der Strand, mein Nachbar, Entschuldigung, bitte",
       "meaning": "through (the park); out of (the house); in front of (the house); to (the house); under the bridge; into the harbor; through the forest; the beach; my neighbour; excuse me please",
       "explanation": "Each preposition is a camera move — and the case (or contraction) reports whether anything moved: der Brücke hovers, den Hafen crosses."
     },

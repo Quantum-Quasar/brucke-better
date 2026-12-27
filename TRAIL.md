@@ -21,7 +21,7 @@ Now try lernen — "to learn." Build it from lern + en, then use it in a sentenc
 > 🔭 **Next:** the Hidden Twins — Arm, Hand, Finger, Haus, Brot: the zero-shift words you already own, waiting to be recognized.
 
 - 🗝️ Ich lerne Deutsch mit Brücke. — *I learn German with Brücke.*
-- 🧭 Whenever you see a German verb ending in -en, strip the ending to look for the English root.
+- 🧭 Most German verbs end in -en. Strip it to find the stem, then add -e for ich: lern- + -e = ich lerne.
 
 **Table:** lernen — *to learn* · finden — *to find* · kommen — *to come* · gehen — *to go* · singen — *to sing* · schwimmen — *to swim* · bringen — *to bring* · der Arm — *arm* · die Hand — *hand* · der Finger — *finger* · die Decke — *blanket / ceiling (twin: deck)* · nächste — *next* · schmal — *narrow* · die Buche — *beech* · die Zeitschrift — *magazine, journal* · die Gesundheit — *health*
 
@@ -168,7 +168,7 @@ Now try lernen — "to learn." Build it from lern + en, then use it in a sentenc
 
 > 🔭 **Next:** Gift, Rat & Co. — the six highest-value false friends, in the wild.
 
-- 🗝️ Guten Tag! Wie geht es Ihnen? — Danke, gut! — *Good day! How are you? — Thanks, well!*
+- 🗝️ Guten Tag, wie geht es Ihnen? — Danke, gut! — *Good day, how are you? — Thanks, well!*
 - 🧭 Greetings are sentences in costume: good-day, until-re-seeing — and the du/Sie switch decides dir vs Ihnen.
 
 **Table:** der Tag — *day* · morgen — *tomorrow / morrow* · sehen — *to see* · gut — *good* · der Abend — *evening / eve* · der Neffe — *nephew* · die Schwiegermutter — *mother-in-law* · der Junge — *boy* · trocken — *dry* · der Löwe — *lion* · der Kohl — *cabbage* · mutig — *brave* · die Träne — *tear* · der Fischer — *fisher, fisherman* · die Garderobe — *coat rack, cloakroom*
@@ -219,7 +219,7 @@ Now try lernen — "to learn." Build it from lern + en, then use it in a sentenc
 
 > 🔭 **Next:** the dental hardening up close — thunder-day, bath towns, and why du is really thou.
 
-- 🗝️ Ich hoffe, du schläfst gut. — *I hope you sleep well.*
+- 🗝️ Ich hoffe, du schläfst. — *I hope you’re asleep.*
 - 🧭 Swap f for p: if an English word appears, it is the P→F shift at work; if not, the f is an honest ancient one.
 
 **Table:** hoffen — *to hope* · helfen — *to help* · schlafen — *to sleep* · reif — *ripe* · scharf — *sharp / spicy* · greifen — *to grip / grasp* · das Schiff — *ship* · der Affe — *ape* · treffen — *to hit / meet / strike* · stumpf — *stump / blunt* · der Pflug — *plow* · die Pflanze — *plant* · der Pfirsich — *peach* · irgendwo — *somewhere* · das Geschäft — *shop, business* · das Pflaster — *pavement, plaster*
@@ -241,7 +241,7 @@ Now try lernen — "to learn." Build it from lern + en, then use it in a sentenc
 > 🔭 **Next:** Donner, Bad & Du — culture words through the D-lens: thunder-day, spa towns, and the thou you already speak.
 
 - 🗝️ Ich denke an dich. — *I am thinking of you.*
-- 🧭 Whenever you encounter a German 'd', swap it for 'th' in your head to unlock the English cognate.
+- 🧭 Think of the d in denken when you hear the th in think. Keep an with it: denken an means to think of.
 
 **Table:** denken — *to think* · danken — *to thank* · drei — *three* · der Bruder — *brother* · das Ding — *thing* · das Bad — *bath* · dünn — *thin* · der Donner — *thunder* · du — *thou / you* · da — *there / since* · backen — *to bake* · die Limonade — *lemonade* · wild — *wild* · die Spinne — *spider* · doch — *yet; after all (particle: on the contrary)* · dennoch — *nevertheless; yet* · der Schwiegervater — *father-in-law*
 
@@ -255,7 +255,7 @@ Now try lernen — "to learn." Build it from lern + en, then use it in a sentenc
 
 > 🔭 **Next:** cross-shift drills — separate the true TH→D words from the D→T impostors.
 
-- 🗝️ Ich mag das Kleid. — *I like the dress.*
+- 🗝️ Ich danke dir. — *I thank you.*
 - 🧭 German culture words carry the shift: Donner = thunder, Bad = bath, du = thou — and final -d sounds like [t].
 
 **Table:** der Donner — *thunder* · das Bad — *bath* · du — *thou / you* · danken — *to thank* · denken — *to think* · der Mund — *mouth* · das Kleid — *dress* · der Monat — *month* · der Bruder — *brother* · drei — *three* · der Darm — *gut / intestine* · der Pfirsich — *peach* · die Pflanze — *plant* · noch — *still; yet* · kostenlos — *free of charge* · der Diebstahl — *theft*
@@ -357,25 +357,25 @@ Now try lernen — "to learn." Build it from lern + en, then use it in a sentenc
 
 **The Ghost in the Throat** — During the High German Consonant Shift, ancient Germanic voiceless stop 'k' softened into a breathy fricative written as 'ch'. While English kept the hard stop across the North Sea, German…
 
-> 🔭 **Next:** the kitchen & book set — Küche, Buch, Milch, suchen: and the seek/beseech proof that English ran this shift too.
+> 🔭 **Next:** the kitchen & book set — Küche, Buch, Milch, suchen: rough and soft ch sounds side by side.
 
 - 🗝️ Was machst du in der Küche? — *What are you doing in the kitchen?*
-- 🧭 English 'k' after vowels systematically softens to German 'ch' ([x] after a/o/u, [ç] after e/i/ä/ö/ü).
+- 🧭 Listen for a rough ch in Buch and a soft one in Küche. To ask what someone does, use Was + verb + du.
 
 **Table:** machen — *to make / do* · kochen — *to cook* · brechen — *to break* · sprechen — *to speak* · suchen — *to seek / search* · das Buch — *book* · die Milch — *milk* · die Woche — *week* · die Küche — *kitchen* · der Hals — *neck* · neun — *nine* · das Lamm — *lamb* · das Handtuch — *towel* · der Frosch — *frog* · die Braut — *bride* · lügen — *to lie, tell a lie*
 
 ### 🔸 601 · Kitchen & Book Set
 
-*Küche, Buch, Milch, suchen, sprechen — and the seek/beseech proof*
+*Küche, Buch, Milch, suchen, sprechen — and the two ch sounds*
 
 **Shifts:** `K → CH`
 
-**English Did It Too — Twice** — English will swear it never softened a k into a ch. Then you catch it in the act — inside its own noun-verb pairs.
+**A kitchen full of ch sounds** — Start with die Küche (kitchen). Now try der Koch (cook), das Buch (book) and die Milch (milk).
 
 > 🔭 **Next:** K→CH discrimination — predict the ch-sound of unseen words and catch the k-impostors.
 
 - 🗝️ Die Zunge findet den Kuchen süß. — *The tongue finds the cake sweet.*
-- 🧭 Küche, Buch, Milch, suchen, sprechen — the kitchen set proves the velar shift, and English's seek/beseech proves English ran it too.
+- 🧭 Compare Küche with Kuchen. Listen for the soft ch after ü and the rough ch after u.
 
 **Table:** die Küche — *kitchen* · das Buch — *book* · die Milch — *milk* · suchen — *to seek / search* · sprechen — *to speak* · kochen — *to cook* · die Woche — *week* · machen — *to make / do* · der Knochen — *bone* · riechen — *to smell* · der Koch — *cook* · weich — *soft / weak* · die Zunge — *tongue* · süß — *sweet* · welch — *which* · der Mittwoch — *Wednesday*
 
@@ -466,12 +466,12 @@ Now try lernen — "to learn." Build it from lern + en, then use it in a sentenc
 
 **Shifts:** `D → T`
 
-**The Consonant Domino** — Linguistic shifts happen in chains. When ancient Germanic 'th' hardened into 'd' (think ↔ denken), the existing Germanic 'd' had to move forward to prevent words from colliding.
+**The Consonant Domino** — What do day and drink have in common? Both start with d in English and t in German: Tag, trinken. Look for this clue in familiar pairs, but keep an eye out for words like Dampf (steam) that still…
 
 > 🔭 **Next:** the double-shift detectives — deep becomes tief and daughter becomes Tochter: two rules at once.
 
-- 🗝️ Guten Tag! Ich trinke kaltes Wasser. — *Good day! I drink cold water.*
-- 🧭 English 'd' systematically corresponds to German 't' at the beginning, middle, and end of words.
+- 🗝️ Guten Tag, ich trinke kaltes Wasser. — *Good day, I drink cold water.*
+- 🧭 The d in day and drink gives you a clue to Tag and trinken. Check each new word rather than changing every d.
 
 **Table:** der Tag — *day* · die Tür — *door* · trinken — *to drink* · der Garten — *garden* · die Tochter — *daughter* · kalt — *cold* · gut — *good* · das Wort — *word* · der Traum — *dream* · der Tisch — *table / dish* · tief — *deep* · der Tanz — *dance* · die Taube — *dove / pigeon* · toll — *great; awesome* · abends — *in the evenings* · die Hochzeit — *wedding* · die Not — *need, distress*
 
@@ -481,12 +481,12 @@ Now try lernen — "to learn." Build it from lern + en, then use it in a sentenc
 
 **Shifts:** `D → T · P → PF / F · Y → G & GH → CH`
 
-**When Two Rules Share One Word** — Some words could not decide which shift to attend, so they went to both. Deep carried a d AND a p: High German hardened the d to t and breathed the p into f — deep → tief.
+**When Two Rules Share One Word** — In deep → tief, compare the first and last sounds: d matches t and p matches f. Now try daughter → Tochter.
 
 > 🔭 **Next:** the full discrimination gauntlet — all five shifts, both directions, mixed at speed.
 
 - 🗝️ Meine Tochter trinkt kaltes Wasser. — *My daughter drinks cold water.*
-- 🧭 When two shiftable consonants share a word, both shift: tief, Tochter, Tropfen, Dampf, Dach, tausend.
+- 🧭 Deep → tief shows two changes. Dampf means steam and keeps its initial D. Use the patterns as clues, not predictions.
 
 **Table:** tief — *deep* · die Tochter — *daughter* · der Tropfen — *drop* · der Dampf — *damp / steam* · das Dach — *thatch / roof* · tausend — *thousand* · tot — *dead* · der Tod — *death* · der Teufel — *devil* · kauen — *to chew* · der Pfosten — *post* · liegen — *to lie / recline* · passen — *to fit* · wirklich — *really; actual* · die Wut — *rage, fury* · das Klassenzimmer — *classroom*
 
@@ -517,7 +517,7 @@ Now try lernen — "to learn." Build it from lern + en, then use it in a sentenc
 
 ### 🟢 8 · The Latin Bridge (-ieren)
 
-*Unlock 500+ German verbs instantly with the Romance loan suffix*
+*Recognize familiar verbs in -ieren and say when something doesn’t work*
 
 **Shifts:** `-ieren`
 
@@ -526,22 +526,22 @@ Now try lernen — "to learn." Build it from lern + en, then use it in a sentenc
 > 🔭 **Next:** the -ieren verb builder — copy becomes kopieren, produce becomes produzieren: one stamp, five hundred verbs.
 
 - 🗝️ Der Computer funktioniert nicht. — *The computer does not work.*
-- 🧭 Romance loan verbs systematically end in '-ieren', carry suffix stress, and drop 'ge-' in the past participle.
+- 🧭 For loan verbs like studieren, stress the ie and leave off ge- in the past participle.
 
 **Table:** studieren — *to study* · organisieren — *to organize* · reparieren — *to repair* · funktionieren — *to function / work* · kapieren — *to grasp / understand* · akzeptieren — *to accept* · informieren — *to inform* · reservieren — *to reserve / book* · existieren — *to exist* · der Rock — *skirt* · das Feuer — *fire* · das Gewürz — *spice* · sanft — *soft; gentle* · der Wurm — *worm* · ärgern — *to annoy* · schieben — *to push / shove*
 
 ### 🔸 801 · -ieren Verb Builder
 
-*-ate, -ize, -ify → -ieren: the factory that turns English verbs into German*
+*Recognize familiar -ieren verbs and reserve a table*
 
 **Shifts:** `-ieren`
 
-**The Verb Factory** — English borrowed its intellectual verbs from Latin and French — analyze, organize, copy, produce. German borrowed the exact same loans, then stamped one native suffix on them: -ieren.
+**The Verb Factory** — Compare copy → kopieren, produce → produzieren and correct → korrigieren. Each German verb has a familiar part and the same ending, -ieren.
 
 > 🔭 **Next:** the No-ge- Club — why 'gestudiert' is impossible and 'studiert' is the law.
 
 - 🗝️ Wir reservieren einen Tisch. — *We reserve a table.*
-- 🧭 English -ate/-ize/-ify and German -ieren/-isieren/-ifizieren are one Latin loan wearing two flags — stress stays on -IE-.
+- 🧭 Listen for the stressed ie in -ieren. Learn each verb with its spelling, as in organisieren and aktivieren.
 
 **Table:** kopieren — *to copy* · produzieren — *to produce* · korrigieren — *to correct* · reduzieren — *to reduce* · aktivieren — *to activate* · informieren — *to inform* · studieren — *to study* · organisieren — *to organize* · reparieren — *to repair* · funktionieren — *to function / work* · kapieren — *to grasp / understand* · akzeptieren — *to accept* · reservieren — *to reserve / book* · argumentieren — *to argue / make a case* · existieren — *to exist* · fotografieren — *to photograph*
 
@@ -1708,7 +1708,7 @@ Now try lernen — "to learn." Build it from lern + en, then use it in a sentenc
 
 > 🔭 **Next:** Dative Verbs — helfen, danken, gefallen — the club that refuses the accusative.
 
-- 🗝️ Gib mir das Salz bitte. — *Give me the salt please.*
+- 🗝️ Gib mir das Salz, bitte. — *Give me the salt, please.*
 - 🧭 Receiver in the sentence → dative pronoun. Sehen takes ihn; helfen takes ihm — the verb decides, the case obeys.
 
 **Table:** mir — *to me (dative)* · dir — *to thee (dative)* · ihm — *to him (dative)* · geben — *to give* · danken — *to thank* · helfen — *to help* · gefallen — *to please* · sagen — *to say* · der Grad — *degree* · die Kasse — *checkout / cash register* · die Bohne — *bean* · klug — *clever* · das Gummi — *rubber* · die Apotheke — *pharmacy* · die Postkarte — *postcard*
@@ -2185,7 +2185,7 @@ Now try lernen — "to learn." Build it from lern + en, then use it in a sentenc
 
 **Shifts:** `V / F → B · Ablaut`
 
-**One Root, a Dynasty** — geben is not one word — it is a dynasty. The verb geben (give) radiates: die Gabe (the gift — the verb frozen into a noun), vergeben (to forgive — literally to give completely away, the exact…
+**One Root, a Dynasty** — geben is not one word — it is a dynasty. The verb geben (give) radiates: die Gabe ('gift or talent'), vergeben (to forgive — literally to give completely away, the exact construction of…
 
 > 🔭 **Next:** the v→b word hunt — the whole quiet family, hunted through the Atlas bridge.
 
@@ -2225,7 +2225,7 @@ Now try lernen — "to learn." Build it from lern + en, then use it in a sentenc
 
 > 🔭 **Next:** Nacht & Licht — the gh→ch inversion: the silent letters of night and light, still sounding in German.
 
-- 🗝️ Gute Nacht — das Licht ist aus. — *Good night — the light is out.*
+- 🗝️ Gute Nacht, das Licht ist aus. — *Good night, the light is out.*
 - 🧭 gh→ch (Nacht, Licht, acht) and y→g (sagen, gestern): the ghost letters are German sounds English stopped pronouncing.
 
 **Table:** die Nacht — *night* · das Licht — *light* · sagen — *to say* · gestern — *yesterday* · acht — *eight* · das Recht — *right / law* · lachen — *to laugh* · die Tochter — *daughter* · die Macht — *might / power* · der Nagel — *nail* · der Bär — *bear* · bitter — *bitter* · die Treppe — *stairs* · der See — *lake (die See = the sea)* · das Gefühl — *feeling* · gemein — *mean, nasty*
@@ -2240,7 +2240,7 @@ Now try lernen — "to learn." Build it from lern + en, then use it in a sentenc
 
 > 🔭 **Next:** Tochter's double-shift showdown and the sagen/gestern y→g twins — the last Atlas lessons.
 
-- 🗝️ Gute Nacht — ich denke an dich. — *Good night — I think of you.*
+- 🗝️ Gute Nacht, ich denke an dich. — *Good night, I think of you.*
 - 🧭 Nacht, Licht, acht, Recht, Macht — the gh never died in German. thought ↔ dachte crowns the map.
 
 **Table:** die Nacht — *night* · das Licht — *light* · lachen — *to laugh* · acht — *eight* · das Recht — *right / law* · die Macht — *might / power* · der Knecht — *knight / servant* · die Fracht — *freight / cargo* · denken — *to think* · hell — *bright / light* · der Mond — *moon* · der Stern — *star* · voll — *full* · nass — *wet* · selbst — *self* · die Muttersprache — *mother tongue* · anders — *different, differently*
@@ -2789,7 +2789,7 @@ Now try lernen — "to learn." Build it from lern + en, then use it in a sentenc
 
 > 🔭 **Next:** ob — whether or not — the indirect yes/no word and English if's true twin.
 
-- 🗝️ Wann kommst du? — Wenn es regnet, lese ich. — *When are you coming? — When it rains, I read.*
+- 🗝️ Wenn es regnet, lese ich. — *When it rains, I read.*
 - 🧭 wann asks, als marks the once-only past (and 'than'), wenn repeats and conditions — and all three park the verb.
 
 **Table:** wann — *when* · als — *than / as / else* · wenn — *if / when(ever)* · regnen — *to rain* · lesen — *to read* · kommen — *to come* · das Kind — *child* · gestern — *yesterday* · die Zeit — *time / tide* · der Lehrer — *teacher* · die Person — *person* · der Freund — *friend* · die Küste — *coast* · der Professor — *professor* · der Erwachsener — *adult*

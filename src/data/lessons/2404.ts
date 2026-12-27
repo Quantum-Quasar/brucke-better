@@ -173,7 +173,7 @@ const lesson: Lesson = {
         "= cold water is better than warm coffee (verb in position 2)"
       ],
       "cues": [
-        "Start with \"Kaltes\" and anchor \"Wasser\" in position 2.",
+        "Start with \"Kaltes Wasser\", then put the verb \"ist\" next.",
         "Close the frame with \"Kaffee\"."
       ],
       "affirmation": "Kaltes Wasser, warmer Kaffee — strong adjective endings echo das and der.",

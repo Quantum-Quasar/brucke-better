@@ -64,7 +64,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "Position 2, Then the Basement",
-    "content": "Main clause law: verb in position 2, no matter what fronts it — Morgen komme ich (Tomorrow, I come). Subordinate law: after weil, dass, wenn, the verb goes to the basement, the very last slot — Ich weiß, dass du Deutsch lernst. Ich lerne, weil ich will. Combine with your modal bracket and nothing new appears: Ich kann nicht kommen, weil ich arbeiten muss — a bracket inside a basement; the trapped verb muss waits at the very end.\n\nOne Denglisch ladder, read it the German way first: Ich kann nicht kommen, weil ich arbeiten muss → I can not come, because I must work → I can't come because I have to. Odd in English, exact in German — and Old English agreed with German about where the trapped verb waits.",
+    "content": "Ich weiß ('I know') and sie weiß ('she knows') both use the same form of wissen. Main clause law: verb in position 2, no matter what fronts it — Morgen komme ich (Tomorrow, I come). Subordinate law: after weil, dass, wenn, the verb goes to the basement, the very last slot — Ich weiß, dass du Deutsch lernst. Ich lerne, weil ich will. Combine with your modal bracket and nothing new appears: Ich kann nicht kommen, weil ich arbeiten muss — a bracket inside a basement; the trapped verb muss waits at the very end.\n\nOne Denglisch ladder, read it the German way first: Ich kann nicht kommen, weil ich arbeiten muss → I can not come, because I work must → I can't come because I have to. Odd in English, exact in German — and Old English agreed with German about where the trapped verb waits.",
     "footnotes": [],
     "trap_note": "Your mind will offer: “weil works like because, so the word order is free.” It is the opposite: weil sends the verb to the very end of its clause. The moment you see weil or dass, that clause's verb goes to the basement. Nothing else about your sentence changes — only the verb's seat moves.",
     "linguist_note": "dass ↔ that is a doublet of das: Proto-Germanic *þat. The spelling difference (das/dass) is a purely German orthographic convention — the two were one word in Old High German (daȥ) as in Old English (þæt)."
@@ -138,7 +138,7 @@ const lesson: Lesson = {
       ],
       "target_answer": "I know that it dark is.",
       "meaning": "I know that it is dark.",
-      "explanation": "Read it the German way first: 'I know that it dark is.' dass slams the conjugated verb to the end of its clause — Old English's own habit, which German never gave up. The third option over-flips: only the subclause verb waits, never the main one."
+      "explanation": "Read it the German way: 'I know that it dark is.' dass sends the conjugated verb to the end. The third option over-flips: only the subclause verb waits."
     },
     {
       "id": "l14_e3",
@@ -221,7 +221,7 @@ const lesson: Lesson = {
   },
   "twist": {
     "prompt": "Basement check: she knows one thing about you — you like the animal. Fold it under dass: she knows that I like the animal.",
-    "target_answer": "Sie weiß dass ich das Tier mag",
+    "target_answer": "Sie weiß, dass ich das Tier mag",
     "word_bank": [
       "Tier",
       "kommst",

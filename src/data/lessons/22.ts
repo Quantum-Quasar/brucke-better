@@ -55,7 +55,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "The Suffix Court",
-    "content": "Feminine squad: -ung (die Zeitung, die Wahrnehmung — built from verbs!), -heit, -keit (die Gesundheit — health), -schaft (die Wissenschaft — knowledge-ship, science), -ion (die Nation), and most -e (die Straße, die Woche, die Lampe). Masculine squad: -er from verbs (der Sauger, der Fernseher), -ling (der Zwilling!), -ismus (der Tourismus). Neuter squad: -chen, -lein (das Mädchen, das Fräulein), and all -zeug words (das Feuerzeug — the -zeug law you know from the compounds). Collect the suffixes and every new word arrives pre-gendered.",
+    "content": "Feminine squad: -ung (die Zeitung, die Wahrnehmung — built from verbs!), -heit, -keit (die Gesundheit — health), -schaft (die Wissenschaft — knowledge-ship, science), -ion (die Nation), and most -e (die Straße, die Woche, die Lampe). Masculine squad: -er from verbs (der Sauger, der Fernseher), -ling (der Zwilling!), -ismus (der Tourismus). Neuter squad: -chen, -lein (das Mädchen, das Fräulein), and all -zeug words (das Feuerzeug — the -zeug law you know from the compounds). Collect the suffixes and every new word arrives pre-gendered.\n\nFor the newspaper example, use lesen ('to read'). The vowel changes with a singular subject: sie liest (she reads).",
     "footnotes": [],
     "linguist_note": "These suffixes are the app's compendium in miniature: Wahrnehmung is the calque of Latin perceptio (truth-taking), Begriff the calque of conceptus (by-grip) — the abstract suffixes rode in with the Latin calques and kept their gender accordingly."
   },
@@ -76,12 +76,17 @@ const lesson: Lesson = {
     },
     {
       "id": "l22_e2",
-      "type": "derive",
-      "prompt": "Run the factory: build the -ung noun from 'warnen' (the act of warning):",
-      "english_hint": "warn + ung",
-      "target_answer": "Warnung",
-      "meaning": "die Warnung — the warning",
-      "explanation": "warnen → Warnung: chop the verb's -en, glue -ung, collect the feminine article for free."
+      "type": "dictation",
+      "prompt": "Listen for the noun ending and write the sentence with its article.",
+      "spoken": "Das ist eine Warnung",
+      "replays": 2,
+      "target_answer": "Das ist eine Warnung",
+      "meaning": "That's a warning",
+      "cues": [
+        "Start with the verb warnen and replace -en with -ung to make the noun.",
+        "Nouns formed with -ung are feminine. Listen for the final vowel of the article."
+      ],
+      "explanation": "Warnen means to warn. The noun is die Warnung, so a warning is eine Warnung."
     },
     {
       "id": "l22_e3",
@@ -163,7 +168,7 @@ const lesson: Lesson = {
       "prompt": "Tell me:",
       "idea": "you're describing your morning scene: the woman reads the newspaper",
       "cues": [
-        "Two feminine flags on show: die Frau (plain -e law) and die Zeitung (-ung factory) — and lesen mutates: sie liest"
+        "Both nouns are feminine. Check the vowel change in the verb for she reads."
       ],
       "target_answer": "Die Frau liest die Zeitung",
       "meaning": "The woman reads the newspaper",

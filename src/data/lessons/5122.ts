@@ -162,7 +162,7 @@ const lesson: Lesson = {
         "one million people (verb in position 2)"
       ],
       "cues": [
-        "Start with \"Die\" and anchor \"Stadt\" in position 2.",
+        "Start with \"Die Stadt\", then put the verb \"hat\" next.",
         "Close the frame with \"Menschen\"."
       ]
     }

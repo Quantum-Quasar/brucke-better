@@ -141,8 +141,8 @@ const lesson: Lesson = {
       "id": "l5102_e5",
       "type": "dictation",
       "prompt": "Listen and write the German sentence you hear:",
-      "target_answer": "Der Film den ich sehe ist gut",
-      "meaning": "Der Film, den ich sehe, ist gut",
+      "target_answer": "Der Film, den ich sehe, ist gut",
+      "meaning": "The film I’m watching is good.",
       "vocab_hints": [
         {
           "word": "den",
@@ -162,11 +162,11 @@ const lesson: Lesson = {
         "wenn"
       ],
       "explanation": "sehe closes the relative basement; ist holds position 2 of the main clause — two verbs, two floors, one case interview passed.",
-      "spoken": "Der Film den ich sehe ist gut",
+      "spoken": "Der Film, den ich sehe, ist gut",
       "replays": 3,
       "cues": [
-        "Meaning: \"Der Film, den ich sehe, ist gut\"",
-        "Opens with \"Der Film\" and ends with \"gut\"."
+        "Meaning: The film I’m watching is good.",
+        "The description goes between two commas. Use the object form of the relative pronoun."
       ]
     }
   ],
@@ -180,8 +180,8 @@ const lesson: Lesson = {
     "curiosity_teaser": "This relative branch ends here — more side paths wait on the map, and the whole compendium waits in review."
   },
   "twist": {
-    "prompt": "Without looking back — rebuild the core sentence from Relatives in All Cases (Der Film, den ich sehe, ist gut):",
-    "target_answer": "Der Film den ich sehe ist gut",
+    "prompt": "Can you say it again in German? The film I’m watching is good.",
+    "target_answer": "Der Film, den ich sehe, ist gut",
     "word_bank": [
       "gut",
       "den",
@@ -193,7 +193,7 @@ const lesson: Lesson = {
       "nicht",
       "ist"
     ],
-    "explanation": "Re-assembling \"Der Film den ich sehe ist gut\" from scratch locks in the structural pattern of Relatives in All Cases without relying on short-term echo."
+    "explanation": "Set the relative clause off with two commas. The film is the object of sehe, so use den."
   }
 };
 

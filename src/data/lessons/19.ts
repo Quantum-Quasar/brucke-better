@@ -137,21 +137,24 @@ const lesson: Lesson = {
     },
     {
       "id": "l19_e4",
-      "type": "variant_english",
-      "prompt": "English for Gib ihm das Buch — pick every shape that really says it:",
-      "german": "Gib ihm das Buch",
-      "renderings": [
-        "Give him the book",
-        "Give the book to him"
-      ],
-      "traps": [
-        "Give to him the book",
-        "Give him to the book"
-      ],
-      "target_answer": "Give him the book, Give the book to him",
+      "type": "dictation",
+      "prompt": "Listen for the vowel in the command and write the whole line.",
+      "spoken": "Gib ihm das Buch",
+      "replays": 2,
+      "target_answer": "Gib ihm das Buch",
       "meaning": "Give him the book",
-      "explanation": "English says the same thought three ways and drops the 'to' in all of them. German never drops it — ihm *is* 'to him', in the dative's own shape. That is why German sounds like the word-for-word version: German kept the construction English quietly discarded.",
-      "affirmation": "All three natural shapes, neither literal one — you matched the thought, not the word order."
+      "vocab_hints": [
+        {
+          "word": "ihm",
+          "translation": "to him",
+          "note": "the person receiving something"
+        }
+      ],
+      "cues": [
+        "The command starts with the verb. Geben changes its e to i here.",
+        "The person comes before the thing being given."
+      ],
+      "explanation": "Gib is the command form of geben for one person you call du. Gib ihm das Buch means both Give him the book and Give the book to him."
     },
     {
       "id": "l19_e5",

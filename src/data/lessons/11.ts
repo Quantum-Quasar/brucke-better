@@ -135,11 +135,17 @@ const lesson: Lesson = {
     },
     {
       "id": "l11_e4",
-      "type": "reverse_cognate",
-      "prompt": "What older English possessive is the exact twin of 'mein'?",
-      "target_answer": "mine",
-      "meaning": "mine (twin of German mein)",
-      "explanation": "Both descend from Proto-Germanic *mīnaz. 'Mine eyes' in the KJV is mein's living English relative."
+      "type": "dictation",
+      "prompt": "Listen for the word that shows ownership. Write the whole sentence.",
+      "spoken": "Das ist mein Stuhl",
+      "replays": 2,
+      "target_answer": "Das ist mein Stuhl",
+      "meaning": "That's my chair",
+      "cues": [
+        "Start with Das ist for that's.",
+        "The word for my sounds like mine. No extra ending goes before Stuhl here."
+      ],
+      "explanation": "Der Stuhl is masculine. After Das ist, use the plain form mein: Das ist mein Stuhl."
     },
     {
       "id": "l11_e5",

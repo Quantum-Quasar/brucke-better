@@ -113,7 +113,7 @@ const lesson: Lesson = {
       "type": "dictation",
       "prompt": "Listen and write the German sentence you hear:",
       "target_answer": "Die Zeitung ist gut",
-      "meaning": "Die Zeitung ist gut = The newspaper is good",
+      "meaning": "The newspaper is good",
       "word_bank": [
         "gut",
         "hier",
@@ -126,7 +126,7 @@ const lesson: Lesson = {
       "spoken": "Die Zeitung ist gut",
       "replays": 3,
       "cues": [
-        "Meaning: \"Die Zeitung ist gut = The newspaper is good\"",
+        "Meaning: The newspaper is good.",
         "Opens with \"Die Zeitung\" and ends with \"gut\"."
       ]
     }

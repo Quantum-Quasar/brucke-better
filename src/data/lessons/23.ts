@@ -62,7 +62,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "Five Plural Patterns, One Mutation Star",
-    "content": "Pattern one, -er with umlaut: Mann → Männer, das Kind → die Kinder (no umlaut — the vowel never had an i to fear), das Buch → die Bücher (umlaut!). Pattern two, umlaut alone or with -e: der Apfel → die Äpfel, der Garten → die Gärten. Pattern three, -n/-en for the feminine squad: die Frau → die Frauen, die Zeit → die Zeiten, die Tochter → die Töchter (umlaut + n). Pattern four, -s for foreign and snappy words: das Auto → die Autos. Pattern five, no change at all: der Fernseher → die Fernseher — the -er agent nouns just stay. The dots are your friends: wherever German writes ä/ö/ü in a plural, English almost always changed the vowel too — Fuß/Füße ↔ foot/feet, Maus/Mäuse ↔ mouse/mice.",
+    "content": "Compare five plural patterns. Add -er, sometimes with an umlaut: das Kind → die Kinder, das Buch → die Bücher. Some nouns change only the vowel: der Apfel → die Äpfel, der Garten → die Gärten, die Tochter → die Töchter. Many feminine nouns take -n or -en: die Frau → die Frauen, die Zeit → die Zeiten. Some loans and short forms take -s: das Auto ('car') → die Autos ('cars'). Others don’t change at all: der Fernseher → die Fernseher. Learn the plural with the noun; the ending alone doesn’t always tell you which pattern to pick.",
     "footnotes": [],
     "trap_note": "Your mind will offer: “plurals add -e or -er.” German has several plural routes and no shortcut, but the article gives it away every time: die is plural as well as feminine. If you see die where you expected der, you are looking at a plural noun, not a feminine one.",
     "linguist_note": "Umlaut is a sound law, not a decoration: it applies whenever a historical i/j followed the root vowel — plurals (Mann/Männer), comparatives (kalt/kälter, next lesson), and verb mutations (geben/gibt — the same law you met in the strong verbs)."
@@ -159,7 +159,7 @@ const lesson: Lesson = {
       ],
       "target_answer": "das Auto → die Autos",
       "meaning": "-s plurals for loanwords and abbreviations",
-      "explanation": "Native nouns take -er/-e/-n or umlaut; the -s is the modern import lane — Autos, Fotos, Restaurants. The feminine -n squad sweeps your shelf: die Zeitung, die Rechnung, die Blume, die Lampe, die Bluse — every one takes -n in the plural."
+      "explanation": "Auto takes -s. Compare the familiar plurals Männer, Frauen and Bücher. After a final -e, many feminine nouns add -n: die Blume → die Blumen."
     },
     {
       "id": "l23_e4d",

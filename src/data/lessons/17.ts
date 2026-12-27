@@ -126,11 +126,24 @@ const lesson: Lesson = {
     },
     {
       "id": "l17_e4",
-      "type": "reverse_cognate",
-      "prompt": "What English time word is the twin of 'gestern'?",
-      "target_answer": "yesterday",
-      "meaning": "yesterday (yester- ↔ gestern)",
-      "explanation": "gestern ↔ yester-: the same word with y→g. English retired it into 'yesterday'; German kept it standalone."
+      "type": "dictation",
+      "prompt": "Listen for the day at the start and write the full sentence.",
+      "spoken": "Gestern war es kalt",
+      "replays": 2,
+      "target_answer": "Gestern war es kalt",
+      "meaning": "It was cold yesterday",
+      "vocab_hints": [
+        {
+          "word": "war",
+          "translation": "was",
+          "note": "the past form of ist"
+        }
+      ],
+      "cues": [
+        "Yesterday starts with a y in English but a g in German.",
+        "After the time word, put the verb before es."
+      ],
+      "explanation": "Gestern means yesterday all by itself. It takes the first spot, so war comes next: Gestern war es kalt."
     },
     {
       "id": "l17_e5",

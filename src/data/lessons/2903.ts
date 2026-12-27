@@ -169,15 +169,8 @@ const lesson: Lesson = {
       "id": "l2903_e5",
       "type": "syntax_builder",
       "prompt": "Assemble: 'I am sorry, but it is boring'",
-      "target_answer": "Es tut mir leid aber es ist langweilig",
+      "target_answer": "Es tut mir leid, aber es ist langweilig",
       "meaning": "I am sorry, but it is boring",
-      "vocab_hints": [
-        {
-          "word": "am Meer",
-          "translation": "at the sea",
-          "note": "am Meer — the place the wind comes from, and the place the Urlaub goes: Am Meer ist mir kalt, im Urlaub ist mir gut."
-        }
-      ],
       "word_bank": [
         "langweilig",
         "aus",

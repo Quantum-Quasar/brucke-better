@@ -152,8 +152,8 @@ const lesson: Lesson = {
       "id": "l5111_e5",
       "type": "syntax_builder",
       "prompt": "Assemble the repeater: 'When it rains, I read'",
-      "target_answer": "Wenn es regnet lese ich",
-      "meaning": "Wenn es regnet, lese ich = when(ever) it rains, I read",
+      "target_answer": "Wenn es regnet, lese ich",
+      "meaning": "When it rains, I read.",
       "vocab_hints": [
         {
           "word": "regnet",
@@ -170,7 +170,7 @@ const lesson: Lesson = {
         "Wenn",
         "sind"
       ],
-      "explanation": "wenn builds the clause and the verb goes to the basement: regnet waits, lese waits — weil's rule, one more employee.",
+      "explanation": "Wenn sends regnet to the end of the first clause. That whole clause takes position 1, so lese comes straight after the comma, before ich.",
       "affirmation": "Wenn es regnet, lese ich — the main verb lese follows right after the comma.",
       "diagnosis": {
         "slip": "put ich before lese after the leading Wenn-clause",
@@ -181,15 +181,15 @@ const lesson: Lesson = {
   "summary": {
     "outcome": "Choose between wann, als and wenn correctly and build all three with verb-final order.",
     "use_example": {
-      "german": "Wann kommst du? — Wenn es regnet, lese ich.",
-      "english": "When are you coming? — When it rains, I read."
+      "german": "Wenn es regnet, lese ich.",
+      "english": "When it rains, I read."
     },
     "takeaway": "wann asks, als marks the once-only past (and 'than'), wenn repeats and conditions — and all three park the verb.",
     "curiosity_teaser": "Next: ob — whether or not — the indirect yes/no word and English if's true twin."
   },
   "twist": {
-    "prompt": "Without looking back — rebuild the core sentence from The Three Whens: wann, als, wenn (Wenn es regnet, lese ich = when(ever) it rains, I read):",
-    "target_answer": "Wenn es regnet lese ich",
+    "prompt": "Can you say it again in German? When it rains, I read.",
+    "target_answer": "Wenn es regnet, lese ich",
     "word_bank": [
       "heute",
       "lese",
@@ -199,7 +199,7 @@ const lesson: Lesson = {
       "Wenn",
       "nicht"
     ],
-    "explanation": "Re-assembling \"Wenn es regnet lese ich\" from scratch locks in the structural pattern of The Three Whens: wann, als, wenn without relying on short-term echo."
+    "explanation": "The first clause ends with regnet. Start the main clause with the verb right after the comma."
   }
 };
 

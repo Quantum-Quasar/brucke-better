@@ -116,12 +116,17 @@ const lesson: Lesson = {
     },
     {
       "id": "l24_e3",
-      "type": "derive",
-      "prompt": "Umlaut it: 'spät' as a comparative (later):",
-      "english_hint": "sp + ä + ter",
-      "target_answer": "später",
-      "meaning": "später — later",
-      "explanation": "spät → später: the umlaut moves the vowel forward, the -er does the comparing — kälter, älter, größer, später, one family."
+      "type": "dictation",
+      "prompt": "Write the comparison you hear, including the word for than.",
+      "spoken": "Ich komme später als du",
+      "replays": 2,
+      "target_answer": "Ich komme später als du",
+      "meaning": "I'm coming later than you",
+      "cues": [
+        "Spät already has an umlaut. Add the regular comparative ending.",
+        "The short word after the comparative is als."
+      ],
+      "explanation": "Spät becomes später just by adding -er. In später als du, als introduces the person you're comparing yourself with."
     },
     {
       "id": "l24_e4",
@@ -161,7 +166,7 @@ const lesson: Lesson = {
     }
   ],
   "summary": {
-    "outcome": "Build -er/-ste comparatives with umlaut and use the gut/besser twin suppletion.",
+    "outcome": "Compare two things with -er and als, and use besser for better.",
     "use_example": {
       "german": "Der Kaffee ist besser als der Tee.",
       "english": "The coffee is better than the tea."

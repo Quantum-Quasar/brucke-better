@@ -169,7 +169,7 @@ const lesson: Lesson = {
         "is good (verb in position 2)"
       ],
       "cues": [
-        "Start with \"Dieser\" and anchor \"Stuhl\" in position 2.",
+        "Start with \"Dieser\", then put the verb \"ist\" next.",
         "Close the frame with \"gut\"."
       ]
     }

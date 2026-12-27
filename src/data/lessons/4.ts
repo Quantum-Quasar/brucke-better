@@ -56,7 +56,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "English TH = German D",
-    "content": "Every English 'TH' hardens to 'D' in German. Think becomes denken. Thank becomes danken (notice English has the exact same vowel pair: think and thank!). Three becomes drei. Brother becomes Bruder. Thing becomes Ding (Norse and Germanic assemblies were called 'Things', where matters were discussed). Bath becomes Bad (as in famous German spa towns like Baden-Baden). Roof/thatch becomes Dach. Thou/thee becomes du/dich.",
+    "content": "Look for German d where a familiar English word has th: think → denken, thank → danken, three → drei, brother → Bruder, thing → Ding, bath → Bad. To think of someone, use denken an. Du is you as the person doing something. After an here, use dich instead: an dich means of you.\n\nA few nouns from the side path come back in practice. Der, die and das all mean the: das Pferd (horse), die Pfanne (pan), der Pfirsich (peach), der Pfad (path), die Pfeife (pipe), das Pfund (pound). Ich habe means I have; ein means a here.",
     "footnotes": [
       {
         "marker": "2",
@@ -168,14 +168,18 @@ const lesson: Lesson = {
     },
     {
       "id": "l4_e4",
-      "type": "derive",
-      "prompt": "Apply the TH → D shift: English: 'think' → German verb:",
-      "english_hint": "th·ink → d·enk·en",
-      "shift_hint": "TH → D",
-      "affirmation": "You hardened th to d and let the -en settle — think became denken.",
-      "target_answer": "denken",
-      "meaning": "to think",
-      "explanation": "TH shifts to D, plus regular -en infinitive."
+      "type": "dictation",
+      "prompt": "Write the sentence you hear. Listen for the first sound of the verb.",
+      "spoken": "Wir denken an morgen",
+      "replays": 3,
+      "target_answer": "Wir denken an morgen",
+      "meaning": "We're thinking about tomorrow",
+      "cues": [
+        "Wir means we. The verb keeps its -en ending.",
+        "Think starts with th, but its German partner starts with d.",
+        "Use an before the word for tomorrow."
+      ],
+      "explanation": "Think becomes denken. Wir denken an means we're thinking about, and morgen here means tomorrow."
     },
     {
       "id": "l4_e5",
@@ -218,7 +222,7 @@ const lesson: Lesson = {
       "german": "Ich denke an dich.",
       "english": "I am thinking of you."
     },
-    "takeaway": "Whenever you encounter a German 'd', swap it for 'th' in your head to unlock the English cognate.",
+    "takeaway": "Think of the d in denken when you hear the th in think. Keep an with it: denken an means to think of.",
     "curiosity_teaser": "Next: Donner, Bad & Du — culture words through the D-lens: thunder-day, spa towns, and the thou you already speak."
   },
   "twist": {

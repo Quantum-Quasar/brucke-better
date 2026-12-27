@@ -55,7 +55,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "Stem + Suffix: The Universal Formula",
-    "content": "Strip the dictionary infinitive '-en' to find the bare verb stem (lern-, trink-, mach-). Then attach the personal tile: 'ich -e' (Old English ic binde), 'du -st' (Early Modern English thou learnst / thou drinkst), 'er/sie/es -t' (archaic he learneth / he drinketh), 'wir -en' (Middle English we drinken), 'ihr -t' (plural y'all), and 'sie -en' (they). Once you recognize Shakespeare in 'du trinkst' and 'er trinkt', you never have to memorize a regular verb table again!",
+    "content": "Strip the dictionary infinitive '-en' to find the bare verb stem (lern-, trink-, mach-). Then attach the personal tile: 'ich -e' (Old English ic binde), 'du -st' (Early Modern English thou learnst / thou drinkst), 'er/sie/es -t' (archaic he learneth / he drinketh), 'wir -en' (Middle English we drinken), 'ihr -t' (plural y'all), and 'sie -en' (they). Once you recognize Shakespeare in 'du trinkst' and 'er trinkt', you never have to memorize a regular verb table again!\n\nAt breakfast you can use machen with Kaffee ('coffee') and trinken with Tee ('tea'). Join the two thoughts with und (and). Each half keeps its own verb ending.",
     "footnotes": [
       {
         "marker": "2",
@@ -162,12 +162,23 @@ const lesson: Lesson = {
     },
     {
       "id": "l9_e4",
-      "type": "derive",
-      "prompt": "The shop mirror: 'Wir wollen es _____' (to try on — complete the bracket infinitive):",
-      "english_hint": "an + probieren — inside the bracket the separable verb stays whole",
-      "target_answer": "anprobieren",
-      "meaning": "Wir wollen es anprobieren = we want to try it on",
-      "explanation": "The modal bracket from topic 2 keeps the separable verb whole: anprobieren closes it, prefix and all — and anprobieren is 'probe' wearing its Latin papers."
+      "type": "dictation",
+      "prompt": "At the fitting room, write the sentence you hear.",
+      "spoken": "Wir wollen es anprobieren",
+      "replays": 3,
+      "target_answer": "Wir wollen es anprobieren",
+      "meaning": "We want to try it on",
+      "vocab_hints": [
+        {
+          "word": "es",
+          "translation": "it"
+        }
+      ],
+      "cues": [
+        "With wir, the word for want ends in -en.",
+        "For try on, join an and probieren into a single word."
+      ],
+      "explanation": "Wir wollen means we want. The verb anprobieren stays in one piece at the end, with es between the two verbs."
     },
     {
       "id": "l9_e5",

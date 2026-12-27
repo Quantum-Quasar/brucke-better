@@ -43,7 +43,7 @@ const lesson: Lesson = {
   ],
   "hook": {
     "title": "The Consonant Domino",
-    "content": "Linguistic shifts happen in chains. When ancient Germanic 'th' hardened into 'd' (think ↔ denken), the existing Germanic 'd' had to move forward to prevent words from colliding. It hardened from a voiced stop into a crisp voiceless stop: 't'. This explains why English 'd' consistently mirrors German 't'.",
+    "content": "What do day and drink have in common? Both start with d in English and t in German: Tag, trinken. Look for this clue in familiar pairs, but keep an eye out for words like Dampf (steam) that still start with D.",
     "footnotes": [
       {
         "marker": "1",
@@ -53,8 +53,8 @@ const lesson: Lesson = {
     ]
   },
   "pattern": {
-    "title": "Initial, Medial, and Final D becomes T",
-    "content": "Day becomes Tag. Door becomes Tür. Drink becomes trinken. Dream becomes Traum. Table becomes Tisch (via Latin discus ↔ dish ↔ Tisch: a table was historically the 'dish-board'!). In the middle and end of words, the rule holds firm: yard/garden becomes Garten, cold becomes kalt, good becomes gut, and word becomes Wort. Daughter becomes Tochter—a double shift pairing initial D → T with guttural GH → CH!",
+    "title": "Spotting d and t in familiar words",
+    "content": "Day → Tag, door → Tür, drink → trinken, dream → Traum. You can spot the same pattern at the end of cold → kalt, good → gut and word → Wort. Try Guten Tag (good day) as a greeting. To describe a drink, say kaltes Wasser (cold water): without an article, kalt takes -es before the neuter noun Wasser here.\n\nA few earlier side-path words to listen for: der Rauch (smoke), der Knochen (bone), kauen (to chew) and recht haben (to be right).",
     "footnotes": [
       {
         "marker": "2",
@@ -135,7 +135,7 @@ const lesson: Lesson = {
       "target_answer": "Tag, Tür, Tochter, Traum, der Rauch, die Milch, der Knochen, Wir können kauen, recht haben",
       "meaning": "day; door; daughter; dream; the smoke; the milk; the bone; We can chew; to be right",
       "shift_hint": "D → T",
-      "explanation": "Where English preserved Germanic D, High German hardened it into T."
+      "explanation": "In these pairs, the d in day, door, daughter and dream corresponds to German t."
     },
     {
       "id": "l7_e3",
@@ -153,14 +153,17 @@ const lesson: Lesson = {
     },
     {
       "id": "l7_e4",
-      "type": "derive",
-      "prompt": "Apply the D → T shift: English 'cold' → German adjective:",
-      "english_hint": "col·d → kal·t",
-      "shift_hint": "D → T",
-      "affirmation": "You hardened the final d to t — cold ends crisp, the way German likes it.",
-      "target_answer": "kalt",
-      "meaning": "cold",
-      "explanation": "Final D hardens to T, with vowel alignment: cold ↔ kalt."
+      "type": "dictation",
+      "prompt": "Write the sentence you hear. Catch the last consonant.",
+      "spoken": "Das Wasser ist kalt",
+      "replays": 3,
+      "target_answer": "Das Wasser ist kalt",
+      "meaning": "The water is cold",
+      "cues": [
+        "The sentence starts with the water. Capitalize the noun.",
+        "The last word is the German partner of cold. It ends in t."
+      ],
+      "explanation": "Cold ends in d, but kalt ends in t. After ist, the adjective needs no extra ending."
     },
     {
       "id": "l7_e5",
@@ -168,11 +171,11 @@ const lesson: Lesson = {
       "prompt": "You want to say:",
       "idea": "walking into a café at noon: 'Good day, I drink cold water'",
       "cues": [
-        "Greet first: Guten Tag — both words run D → T",
+        "Greet first with Guten Tag. Put a comma after the greeting.",
         "Who drinks? → ich trinke (drink → trink-)",
         "What? → kaltes Wasser: cold → kalt, with the -es ending of neuter Wasser"
       ],
-      "target_answer": "Guten Tag ich trinke kaltes Wasser",
+      "target_answer": "Guten Tag, ich trinke kaltes Wasser",
       "meaning": "Good day! I drink cold water",
       "vocab_hints": [
         {
@@ -206,14 +209,14 @@ const lesson: Lesson = {
   "summary": {
     "outcome": "Use a few d/t cognates in a greeting and a simple present-tense sentence.",
     "use_example": {
-      "german": "Guten Tag! Ich trinke kaltes Wasser.",
-      "english": "Good day! I drink cold water."
+      "german": "Guten Tag, ich trinke kaltes Wasser.",
+      "english": "Good day, I drink cold water."
     },
-    "takeaway": "English 'd' systematically corresponds to German 't' at the beginning, middle, and end of words.",
+    "takeaway": "The d in day and drink gives you a clue to Tag and trinken. Check each new word rather than changing every d.",
     "curiosity_teaser": "Next: the double-shift detectives — deep becomes tief and daughter becomes Tochter: two rules at once."
   },
   "twist": {
-    "prompt": "Same water, shared: I drink cold water becomes we drink cold water. (The verb ending goes back to the stem.)",
+    "prompt": "This time two people are speaking. Say: We drink cold water.",
     "target_answer": "Wir trinken kaltes Wasser",
     "word_bank": [
       "trinke",
@@ -222,7 +225,7 @@ const lesson: Lesson = {
       "Wasser",
       "Wir"
     ],
-    "explanation": "ich trinke → wir trinken: the ending returns to the bare stem's -en, the one the dictionary form wears. And kaltes Wasser doesn't budge."
+    "explanation": "With wir, use -en instead of the -e you used with ich. The object kaltes Wasser stays the same."
   }
 };
 

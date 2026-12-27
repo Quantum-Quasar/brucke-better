@@ -52,7 +52,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "The Perfekt Preview: Bracket + Participle",
-    "content": "Put haben in position 2 and the participle closes the bracket — the same frame you mastered with modals: Ich habe Deutsch studiert. Wir haben den Computer repariert. Du hast ein Buch kopiert. In the present it just works: Das System funktioniert. In the past, the bracket returns: Das System hat funktioniert. Every sentence is your modal bracket wearing a past-tense coat: auxiliary opens, participle closes.",
+    "content": "Put haben in position 2 and the participle closes the bracket — the same frame you mastered with modals: Ich habe Deutsch studiert. Wir haben den Computer repariert. Der Computer ('computer') becomes den Computer here because it’s the masculine direct object. Du hast ein Buch kopiert. In the present it just works: Das System funktioniert. In the past, the bracket returns: Das System hat funktioniert. Every sentence is your modal bracket wearing a past-tense coat: auxiliary opens, participle closes.",
     "footnotes": [],
     "linguist_note": "This is the first sighting of the Perfekt bracket, the most common spoken past tense in German. The full ge- participle system arrives later — but -ieren verbs are already ready today: studiert, repariert, kopiert, organisiert, funktioniert."
   },

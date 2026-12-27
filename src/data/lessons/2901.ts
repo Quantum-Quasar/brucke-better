@@ -140,7 +140,7 @@ const lesson: Lesson = {
       "prompt": "Close the Perfekt loop: which sentence uses sein for MOTION?",
       "options": [
         "Ich bin nach Berlin gefahren",
-        "Ich bin das Buch gelesen",
+        "Ich bin das Buch gekauft",
         "Ich bin Kaffee getrunken",
         "Ich bin das Auto gefahren"
       ],
@@ -152,7 +152,7 @@ const lesson: Lesson = {
       "id": "l2901_e5",
       "type": "syntax_builder",
       "prompt": "Assemble: 'Yesterday was cold but today is good'",
-      "target_answer": "Gestern war es kalt aber heute ist es gut",
+      "target_answer": "Gestern war es kalt, aber heute ist es gut",
       "meaning": "Yesterday was cold but today is good",
       "vocab_hints": [
         {
@@ -188,7 +188,7 @@ const lesson: Lesson = {
   },
   "twist": {
     "prompt": "Without looking back — rebuild the core sentence from ist, war & bin: Being Cognates (Yesterday was cold but today is good):",
-    "target_answer": "Gestern war es kalt aber heute ist es gut",
+    "target_answer": "Gestern war es kalt, aber heute ist es gut",
     "word_bank": [
       "heute",
       "es",

@@ -156,16 +156,16 @@ const lesson: Lesson = {
         {
           "word": "lesen",
           "translation": "to read",
-          "note": "ich lese — the basement verb of das Buch, das ich lese"
+          "note": "ich lese — the verb at the end of the relative clause"
         }
       ]
     },
     {
       "id": "l5101_e5",
       "type": "transcribe",
-      "prompt": "Say in German: \"Der Mann, der Deutsch lernt, trinkt Kaffee\"",
+      "prompt": "Say in German:",
       "target_answer": "Der Mann, der Deutsch lernt, trinkt Kaffee",
-      "meaning": "Der Mann, der Deutsch lernt, trinkt Kaffee",
+      "meaning": "The man who is learning German drinks coffee.",
       "vocab_hints": [
         {
           "word": "lernt",
@@ -185,14 +185,14 @@ const lesson: Lesson = {
         "haben"
       ],
       "explanation": "Two verbs, two floors: lernt closes the relative basement; trinkt holds position 2 of the main clause.",
-      "idea": "Der Mann, der Deutsch lernt, trinkt Kaffee",
+      "idea": "The man who is learning German drinks coffee.",
       "idea_parts": [
-        "Der Mann, der",
-        "Deutsch lernt, trinkt Kaffee (verb in position 2)"
+        "The man who is learning German",
+        "drinks coffee"
       ],
       "cues": [
-        "Start with \"Der Mann, der Deutsch lernt,\" and put the main verb \"trinkt\" in position 2.",
-        "Close the frame with \"Kaffee\"."
+        "Start with the man. Set off the information about him with two commas and put its verb last.",
+        "Return to the main sentence: what does the man do?"
       ],
       "affirmation": "Der Mann, der Deutsch lernt, trinkt Kaffee — relative clause sends lernt to the end.",
       "diagnosis": {
@@ -211,8 +211,8 @@ const lesson: Lesson = {
     "curiosity_teaser": "Next: relatives in all cases — den and dem, the object and giving jobs, and English's own fossil whom."
   },
   "twist": {
-    "prompt": "Without looking back — rebuild the core sentence from The Man That Knows: der/die/das Double Duty (Der Mann, der Deutsch lernt, trinkt Kaffee):",
-    "target_answer": "Der Mann der Deutsch lernt trinkt Kaffee",
+    "prompt": "Can you say it again in German? The man who is learning German drinks coffee.",
+    "target_answer": "Der Mann, der Deutsch lernt, trinkt Kaffee",
     "word_bank": [
       "Mann",
       "trinkt",
@@ -224,7 +224,7 @@ const lesson: Lesson = {
       "Deutsch",
       "lernt"
     ],
-    "explanation": "Re-assembling \"Der Mann der Deutsch lernt trinkt Kaffee\" from scratch locks in the structural pattern of The Man That Knows: der/die/das Double Duty without relying on short-term echo."
+    "explanation": "Put a comma on each side of the clause about the man. Read the rest together: Der Mann trinkt Kaffee."
   }
 };
 

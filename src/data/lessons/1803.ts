@@ -141,7 +141,7 @@ const lesson: Lesson = {
       ],
       "target_answer": "We hiked yesterday",
       "meaning": "We hiked yesterday",
-      "explanation": "German uses 'sind ... gewandert' (literally 'are hiked') for the conversational past of motion verbs, which English renders as past tense ('We hiked'). [Ref: Gestern habe ich Brot gegessen]"
+      "explanation": "German uses 'sind ... gewandert' (literally 'are hiked') for the conversational past of motion verbs, which English renders as past tense ('We hiked')."
     },
     {
       "id": "l1803_e5",

@@ -55,7 +55,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "Spend the Numbers",
-    "content": "Prices: Das kostet zwanzig Euro — Euro is the same word in both languages. Ages: Ich bin dreißig Jahre alt (Jahre — year, the distant cousin of Uhr via the same PIE root). Clock: Es ist sieben Uhr — sieben is the v→b twin of seven, acht the gh→ch twin of eight. Compound numbers: einundzwanzig (21, where 'one' becomes ein-), zweiundzwanzig, dreiundzwanzig — the ones ALWAYS lead, reading like 'three-and-twenty'.",
+    "content": "Prices: der Bus ('bus') is masculine. Das kostet zwanzig Euro — Euro is the same word in both languages. Ages: Ich bin dreißig Jahre alt (Jahre — year, the distant cousin of Uhr via the same PIE root). Clock: Es ist sieben Uhr — sieben is the v→b twin of seven, acht the gh→ch twin of eight. Compound numbers: einundzwanzig (21, where 'one' becomes ein-), zweiundzwanzig, dreiundzwanzig — the ones ALWAYS lead, reading like 'three-and-twenty'.",
     "footnotes": [],
     "linguist_note": "The ein- of einundzwanzig shows the ein-family doing number duty — the same ein as 'one/a'. English 'one' and German ein are twins; the article was always a number that got tired of counting."
   },

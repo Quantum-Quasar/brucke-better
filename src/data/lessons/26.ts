@@ -133,17 +133,17 @@ const lesson: Lesson = {
     },
     {
       "id": "l26_e3",
-      "type": "shift_select",
-      "prompt": "Which TWO shifts connect 'daughter' and 'Tochter'?",
-      "options": [
-        "Y → G and gh → ch",
-        "D → T and gh → ch",
-        "D → T and P → F",
-        "TH → D and K → CH"
+      "type": "dictation",
+      "prompt": "Write the sentence you hear. Listen for two ghost-map words: daughter and eight.",
+      "spoken": "Die Tochter ist acht",
+      "replays": 2,
+      "target_answer": "Die Tochter ist acht",
+      "meaning": "The daughter is eight",
+      "cues": [
+        "Start with Die Tochter — the daughter — and use ist for is.",
+        "Tochter carries both D → T and gh → ch; acht keeps the sounding ch."
       ],
-      "target_answer": "D → T and gh → ch",
-      "meaning": "Tochter: the double-shift royalty",
-      "explanation": "The d hardened to t AND the guttural survived as ch — daughter is the flagship of the double-shift fleet."
+      "explanation": "Die Tochter ist acht: daughter has both shifts (D → T and gh → ch), and eight → acht shows the same silent-gh-to-ch pattern."
     },
     {
       "id": "l26_e4",
@@ -159,9 +159,10 @@ const lesson: Lesson = {
       "prompt": "Tell me:",
       "idea": "you're saying goodnight at a friend's place: good night — the light is out",
       "cues": [
+        "A greeting takes a comma: Gute Nacht, then the rest",
         "Both ghost-map words sound again in German: Nacht (night) and Licht (light) — gh → ch — then ist aus closes it"
       ],
-      "target_answer": "Gute Nacht das Licht ist aus",
+      "target_answer": "Gute Nacht, das Licht ist aus",
       "meaning": "Good night! The light is out",
       "affirmation": "You made the silent letters sound — Nacht and Licht built straight from night and light.",
       "vocab_hints": [
@@ -180,14 +181,14 @@ const lesson: Lesson = {
         "das",
         "Gute"
       ],
-      "explanation": "Two ghost-map words in one goodnight: Nacht and Licht — gh → ch, both still sounding."
+      "explanation": "Two ghost-map words in one goodnight, with a comma after the greeting: Nacht and Licht — gh → ch, both still sounding."
     }
   ],
   "summary": {
     "outcome": "Read every silent gh as German ch and every English y as German g — all nine Atlas families complete.",
     "use_example": {
-      "german": "Gute Nacht — das Licht ist aus.",
-      "english": "Good night — the light is out."
+      "german": "Gute Nacht, das Licht ist aus.",
+      "english": "Good night, the light is out."
     },
     "takeaway": "gh→ch (Nacht, Licht, acht) and y→g (sagen, gestern): the ghost letters are German sounds English stopped pronouncing.",
     "curiosity_teaser": "Next: Nacht & Licht — the gh→ch inversion: the silent letters of night and light, still sounding in German."

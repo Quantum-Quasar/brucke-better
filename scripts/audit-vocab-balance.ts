@@ -5,8 +5,8 @@
 //   a. new-words-per-lesson within bands (classification printed for eyeballing)
 //   b. no word required before its introduction lesson in trail order
 //      (word_ids ordering is exact; German exercise-surface tokens are resolved
-//      to candidate words and checked against first introduction, with a
-//      documented PRE_EXISTING allowlist for drifts that predate this audit)
+//      to candidate words and checked against first introduction or a local
+//      gloss taught before the exercise)
 //   c. zero-new lessons ≤ 25% (enforced in --strict, reported otherwise)
 //
 // Modes:
@@ -42,28 +42,6 @@ const LESSON_DEFERRALS: Record<number, string> = {
   2801: "fahren & its Dynasty: the planned words (urlaub, meer) were hosted at l29, where the sea/vacation idioms belong; fahren, Fahrt and Zug are all taught earlier in full, so the lesson consolidates.",
 };
 
-// German exercise-surface tokens that referenced their word before its
-// introduction. Documented drifts; shrink as batches reword them.
-// Format: `${lessonId}:${token.toLowerCase()}`.
-const PRE_EXISTING = new Set([
-  "2:soll", "9:kaffee", "9:tee", "12:weiß", "13:weißt", "14:weiß", "22:lesen", "23:auto",
-  "23:autos", "28:gift", "30:gabe", "30:rat", "30:gift", "1401:weiß", "1402:müde",
-  "1604:ziehe", "1702:mittwoch", "1802:auto", "2401:film", "2403:wein", "2501:gabe",
-  "2501:gift", "2901:gelesen", "3001:abend", "3001:gelesen", "1002:sehe",
-  "21:zahnarzt", "21:zahn", "902:art", "1201:bekomme", "1403:vergesse", "602:kaffee",
-  "602:kind", "302:schreiben", "1801:werden", "1802:werde",
-  // Original prose that used the word before any lesson listed it.
-  "1:deutsch", "1:brücke", "103:wander", "302:schlagen", "1101:kurz",
-  "1201:weiß", "1501:fall", "1601:brücke", "1801:gewandert", "1803:gewandert",
-  "2101:krankenhaus", "2101:spielen", "2201:wanderung", "2302:lehrer",
-  // "weißt" is conjugated wissen; the stem resolver reads the adjective weiß.
-  "1302:weißt", "1401:jetzt", "1703:viertel",
-  // Compound tiles, surnames and other homographs whose word is taught later.
-  "1701:bus", "21:schuh", "5052:sofa", "8:computer", "802:computer",
-  "21:arzt", "5071:braun",
-  "13:wohnst", "13:jetzt", "1301:dort",
-]);
-
 // ---------------------------------------------------------------- resolver
 const compTargets = new Map<string, string[]>();
 for (const [id, w] of Object.entries(compendium.words)) {
@@ -77,7 +55,7 @@ const RESOLVED: Record<string, string> = {
   kannst: "können", kann: "können", willst: "wollen", hast: "haben", hilft: "helfen",
   hilf: "helfen", gefunden: "finden", fand: "finden", gegessen: "essen", stehe: "aufstehen",
   steht: "aufstehen", genommen: "nehmen", gibst: "geben", kaufe: "einkaufen",
-  wachen: "aufwachen",
+  wachen: "aufwachen", weißt: "wissen", wander: "wandern", gewandert: "wandern",
 };
 const stems = new Map<string, string[]>();
 for (const id of Object.keys(compendium.words)) {
@@ -128,54 +106,67 @@ for (const l of trail) {
     if (intro > l.idx) fails.push(`legality: l${l.id} word_ids entry "${w}" first introduced at trail ${intro}`);
   }
 }
-// b. legality — German exercise-surface tokens (allowlist for pre-existing drifts)
-function surfaces(lesson: (typeof LESSONS)[number]): Array<{ where: string; text: string }> {
-  const out: Array<{ where: string; text: string }> = [];
-  for (const ex of lesson.exercises) {
-    const w = `l${lesson.id}/${ex.id}`;
-    if (ex.type === "morpheme_tiles") out.push({ where: w, text: [...(ex.tile_options ?? []), ex.target_answer].join(" ") });
-    else if (ex.type === "matching_pairs") out.push({ where: w, text: (ex.matching_pairs ?? []).map((p) => p.german).join(" ") });
-    else if (ex.type === "shift_select") {
+// b. legality — German exercise-surface tokens. Literal-gloss answers are
+// English and their German is in the prompt; reverse-cognate answers are
+// usually English but some assess a German form, so keep checking them.
+function surface(ex: (typeof LESSONS)[number]["exercises"][number]): string {
+  switch (ex.type) {
+    case "morpheme_tiles": return [...(ex.tile_options ?? []), ex.target_answer].join(" ");
+    case "matching_pairs": return (ex.matching_pairs ?? []).map((p) => p.german).join(" ");
+    case "shift_select": {
       const choices = [...(ex.options ?? []), ex.target_answer];
-      // Bilingual comparison choices put the assessed German after the arrow.
-      const pairs = choices.every((choice) => choice.split(" → ").length === 2);
-      out.push({ where: w, text: choices.map((choice) => (pairs ? choice.split(" → ")[1] : choice)).join(" ") });
-    } else if (ex.type === "derive" || ex.type === "reverse_cognate") out.push({ where: w, text: ex.target_answer });
-    else if (ex.type === "syntax_builder") out.push({ where: w, text: [...(ex.word_bank ?? []), ex.target_answer].join(" ") });
-    else if (ex.type === "transcribe") out.push({ where: w, text: [ex.target_answer, ...(ex.accepted_answers ?? []), ...(ex.word_bank ?? [])].join(" ") });
-    else if (ex.type === "literal_gloss") out.push({ where: w, text: [ex.german ?? "", ex.target_answer].join(" ") });
-    else if (ex.type === "family_matrix") out.push({ where: w, text: (ex.cells ?? []).flat().map((c) => c.german).join(" ") });
-    else if (ex.type === "dictation") out.push({ where: w, text: [ex.spoken ?? ex.target_answer, ex.target_answer].join(" ") });
-    else if (ex.type === "variant_english") out.push({ where: w, text: ex.german ?? "" });
-    else if (ex.type === "pronoun_compression") out.push({ where: w, text: [ex.full_sentence ?? "", ex.target_answer, ...(ex.word_bank ?? [])].join(" ") });
-    else if (ex.type === "spoken_turn_reply") out.push({ where: w, text: [ex.spoken_question ?? "", ex.target_answer, ...(ex.word_bank ?? [])].join(" ") });
+      // A bilingual comparison assesses the German on the right. Keep both
+      // sides of German inflection pairs such as das Auto → die Autos.
+      const bilingual = choices.every((choice) => /^[a-z]+ → \S+$/i.test(choice));
+      return [...choices.map((choice) => bilingual ? choice.split(" → ")[1] : choice), ex.spoken ?? ""].join(" ");
+    }
+    case "derive":
+    case "reverse_cognate": return ex.target_answer;
+    case "syntax_builder":
+    case "transcribe":
+      return [ex.target_answer, ...(ex.accepted_answers ?? []), ...(ex.word_bank ?? [])].join(" ");
+    case "literal_gloss":
+    case "variant_english": return ex.german ?? "";
+    case "family_matrix": return (ex.cells ?? []).flat().map((c) => c.german).join(" ");
+    case "dictation": return [ex.spoken, ex.target_answer].join(" ");
+    case "pronoun_compression": return [ex.full_sentence, ex.target_answer, ...(ex.word_bank ?? [])].join(" ");
+    case "spoken_turn_reply": return [ex.spoken_question, ex.target_answer, ...(ex.word_bank ?? [])].join(" ");
   }
-  if (lesson.twist) out.push({ where: `l${lesson.id}/twist`, text: [lesson.twist.target_answer, ...(lesson.twist.word_bank ?? [])].join(" ") });
-  return out;
 }
 
-let preExistingHits = 0;
 for (const l of trail) {
   const lesson = byId.get(l.id)!;
-  // A vocab hint is an in-place gloss: a word the lesson introduces right where
-  // it uses it counts as introduced here, not as a future-word leak.
-  const hinted = new Set(
-    lesson.exercises.flatMap((ex) => (ex.vocab_hints ?? []).map((h) => h.word.toLowerCase()))
-  );
-  for (const surf of surfaces(lesson)) {
-    for (const tok of surf.text.split(/[\s—]+/)) {
-      if (hinted.has(tok.toLowerCase().replace(/[.,!?;:)]+$/, ""))) continue;
-      const cands = candidates(tok);
-      if (!cands.length) continue;
-      const firsts = cands.map((c) => firstIntro.get(c)).filter((x): x is number => x !== undefined);
-      if (!firsts.length) continue;
-      if (Math.min(...firsts) > l.idx) {
-        const key = `${l.id}:${tok.toLowerCase().replace(/[.,!?;:)]+$/, "")}`;
-        if (PRE_EXISTING.has(key)) { preExistingHits++; continue; }
-        fails.push(`legality: l${l.id} ${surf.where} token "${tok}" resolves to word(s) introduced later (trail ${Math.min(...firsts)})`);
-      }
+  // Only an explicit translation, e.g. Kaffee ('coffee'), counts as teaching
+  // in prose. A bare mention, a table extra or a later explanation does not.
+  const glossed = new Set<string>();
+  for (const { content } of [lesson.hook, lesson.pattern]) {
+    for (const match of content.matchAll(/(\p{L}+) \('[^'()]+'\)/gu)) {
+      glossed.add(match[1].toLowerCase());
     }
   }
+
+  function check(where: string, text: string) {
+    for (const tok of text.split(/[\s—]+/)) {
+      const token = tok.toLowerCase().replace(/[.,!?;:)]+$/, "");
+      if (glossed.has(token)) continue;
+      const cands = candidates(tok);
+      if (token === "ziehe" && /\bziehe (?:ich )?mich an\b/i.test(text)) cands.push("anziehen");
+      if (token === "weiß" && /\b(?:ich|sie|er|es) weiß(?!\p{L})/iu.test(text)) cands.push("wissen");
+      const firsts = cands.map((c) => firstIntro.get(c)).filter((x): x is number => x !== undefined);
+      if (!firsts.length) continue;
+      const first = Math.min(...firsts);
+      if (first > l.idx) fails.push(`legality: l${l.id}/${where} token "${tok}" resolves to word(s) introduced later (trail ${first})`);
+    }
+  }
+
+  for (const ex of lesson.exercises) {
+    // A hint may support this exercise and later recall, never an earlier test.
+    for (const hint of ex.vocab_hints ?? []) {
+      if (hint.translation.trim()) glossed.add(hint.word.toLowerCase().replace(/^(der|die|das) /, ""));
+    }
+    check(ex.id, surface(ex));
+  }
+  if (lesson.twist) check("twist", [lesson.twist.target_answer, ...(lesson.twist.word_bank ?? [])].join(" "));
 }
 
 // a. bands
@@ -203,7 +194,6 @@ console.log(`unique taught words: ${firstIntro.size}`);
 console.log(`histogram: ${JSON.stringify(trail.reduce((h: Record<number, number>, l) => { h[l.newW.length] = (h[l.newW.length] ?? 0) + 1; return h; }, {}))}`);
 console.log(`zero-new: ${zeroNew.length}/${trail.length} (${zeroPct.toFixed(1)}%)`);
 if (zeroNewUnplanned.length && (STRICT || zeroPct <= 25)) fails.push(`zero-new outside the deliberate revision set / deferrals: ${zeroNewUnplanned.join(", ")}`);
-console.log(`pre-existing drift tokens honored from allowlist: ${preExistingHits}`);
 for (const n of notes) console.log(`  · ${n}`);
 if (fails.length) {
   console.log(`\n✗ ${fails.length} violation(s):`);

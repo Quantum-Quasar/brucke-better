@@ -130,12 +130,17 @@ const lesson: Lesson = {
     },
     {
       "id": "l20_e4",
-      "type": "derive",
-      "prompt": "Give it to me: 'Gib _____ das Buch!' (to me):",
-      "english_hint": "the archaic 'give it me' — dative of ich",
-      "target_answer": "mir",
-      "meaning": "Gib mir das Buch = Give me the book",
-      "explanation": "The receiver takes the dative: mir — the same case English fossilized in 'give it me'."
+      "type": "dictation",
+      "prompt": "Write the request you hear. Who gets the book?",
+      "spoken": "Gib mir bitte das Buch",
+      "replays": 2,
+      "target_answer": "Gib mir bitte das Buch",
+      "meaning": "Please give me the book",
+      "cues": [
+        "Right after Gib, use the dative form of ich.",
+        "Listen for please before the object."
+      ],
+      "explanation": "Mir means to me, the receiver. Das Buch is the thing being given. You can place bitte between the two."
     },
     {
       "id": "l20_e5",

@@ -124,9 +124,9 @@ const lesson: Lesson = {
           "note": "governs the accusative — für das Kind (kind = das Kind here, the child)"
         },
         {
-          "word": "das Geschenk",
-          "translation": "the present",
-          "note": "the SAFE gift — das Gift is poison!"
+          "word": "ein Geschenk",
+          "translation": "a present",
+          "note": "the SAFE gift — das Gift is poison! (das Geschenk = the present)"
         }
       ],
       "word_bank": [

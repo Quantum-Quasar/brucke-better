@@ -49,7 +49,7 @@ const lesson: Lesson = {
   ],
   "hook": {
     "title": "Five Drawers",
-    "content": "German plurals have no single rule — they have five drawers, and every noun lives in one. Drawer -er (with umlaut): das Buch → die Bücher, der Mann → die Männer. Drawer -n/-en: die Frau → die Frauen, die Zeit → die Zeiten. Drawer -e: der Tisch → die Tische. Drawer -s: das Auto → die Autos (loans and snappy words). Drawer zero: der Lehrer → die Lehrer (no change). The good news: the drawers correlate with gender and shape — feminines overwhelmingly take -n, -er nouns take zero, monosyllabic masculines/neuters take -e or umlaut+e. Sort twenty-five nouns today and the drawers close themselves.",
+    "content": "German plurals have no single rule — they have five drawers, and every noun lives in one. Drawer -er (with umlaut): das Buch → die Bücher, der Mann → die Männer. Drawer -n/-en: die Frau → die Frauen, die Zeit → die Zeiten. Drawer -e: der Tisch → die Tische. Drawer -s: das Auto → die Autos (loans and snappy words). Drawer zero: der Lehrer ('teacher') → die Lehrer (no change). The good news: the drawers correlate with gender and shape — feminines overwhelmingly take -n, -er nouns take zero, monosyllabic masculines/neuters take -e or umlaut+e. Sort twenty-five nouns today and the drawers close themselves.",
     "footnotes": [
       {
         "marker": "1",
@@ -60,7 +60,7 @@ const lesson: Lesson = {
   },
   "pattern": {
     "title": "The Sorting Tray",
-    "content": "Tray -er (umlaut): Bücher, Männer, Häuser, Töchter, Kinder (no umlaut — the vowel never had an i). Tray -n/-en: Frauen, Zeiten, Zeitung-en? — die Zeitungen! -ung nouns take -en. Tray -e: Tische, Apfel? — die Äpfel (umlaut + e!), Gärten (umlaut). Tray -s: Autos, Fotos, Kaffees? rare — Handys (your trap-word takes -s!). Tray zero: Lehrer, Fernseher, Meter? hint. The umlaut sub-rule: only nouns with a, o, u can umlaut — Zeit can't (no a/o/u), Mann can. Twenty-five nouns, five trays, one sort.",
+    "content": "Compare Bücher, Männer and Häuser: add -er and an umlaut. Kinder adds -er without an umlaut. Frauen, Zeiten and Zeitungen take -en. Tische takes -e, and Autos and Handys take -s. Lehrer and Fernseher stay the same. In some words, only the vowel changes: Apfel → Äpfel, Garten → Gärten and Tochter → Töchter.",
     "footnotes": [],
     "linguist_note": "The -s drawer is the modern loan lane (Autos, Handys, Babys), and it is growing. German plurals are historically six or seven systems worn down to five — the -en feminine drawer and the zero -er drawer are the deepest fossils."
   },

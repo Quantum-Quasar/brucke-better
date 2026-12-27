@@ -98,7 +98,7 @@ const lesson: Lesson = {
       ],
       "target_answer": "Unabhängigkeitserklärung (declaration of independence)",
       "meaning": "Erklärung — erklären as a noun",
-      "explanation": "die Erklärung is erklären's -ung... no, its own nominalization — 'the explanation'. The factory you drilled, fossilized into a monster."
+      "explanation": "die Erklärung is erklären's own noun form — 'the explanation'. The factory you drilled, fossilized into a monster."
     },
     {
       "id": "l2103_e4",
@@ -106,7 +106,7 @@ const lesson: Lesson = {
       "prompt": "'Donaudampfschifffahrt' — which piece is a shift-family word you drilled (steam)?",
       "target_answer": "dampf",
       "meaning": "Dampf ↔ damp (p → pf)",
-      "explanation": "Dampf/damp: the double-shift word from the Double-Shift Detectives — steaming inside the monster. The gallery walls hold more: Fußball, Regenbogen, Heimweh — and die Briefmarke, the stamp: Brief (letter) + Marke (mark), the little mark for the letter."
+      "explanation": "Dampf/damp: the p → pf word from the Double-Shift Detectives (Dampf keeps its D) — steaming inside the monster. The gallery walls hold more: Fußball, Regenbogen, Heimweh — and die Briefmarke, the stamp: Brief (letter) + Marke (mark), the little mark for the letter."
     },
     {
       "id": "l2103_e5",

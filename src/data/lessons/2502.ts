@@ -144,7 +144,7 @@ const lesson: Lesson = {
       "id": "l2502_e5",
       "type": "syntax_builder",
       "prompt": "Assemble: 'We believe, we live, we love' (the verbs' anthem)",
-      "target_answer": "Wir glauben wir leben wir lieben",
+      "target_answer": "Wir glauben, wir leben, wir lieben",
       "meaning": "We believe, we live, we love",
       "word_bank": [
         "glauben",
@@ -156,7 +156,7 @@ const lesson: Lesson = {
         "hier",
         "leben"
       ],
-      "explanation": "Three quiet-family verbs in one rhythm — the V→B family is where German keeps its heart-words."
+      "explanation": "Three quiet-family verbs in one rhythm, each short clause set off by a comma — the V→B family is where German keeps its heart-words."
     }
   ],
   "summary": {
@@ -170,7 +170,7 @@ const lesson: Lesson = {
   },
   "twist": {
     "prompt": "Without looking back — rebuild the core sentence from V→B Word Hunt (We believe, we live, we love):",
-    "target_answer": "Wir glauben wir leben wir lieben",
+    "target_answer": "Wir glauben, wir leben, wir lieben",
     "word_bank": [
       "heute",
       "Wir",
@@ -181,7 +181,7 @@ const lesson: Lesson = {
       "wir",
       "leben"
     ],
-    "explanation": "Re-assembling \"Wir glauben wir leben wir lieben\" from scratch locks in the structural pattern of V→B Word Hunt without relying on short-term echo."
+    "explanation": "Re-assembling \"Wir glauben, wir leben, wir lieben\" from scratch locks in the structural pattern of V→B Word Hunt without relying on short-term echo."
   }
 };
 

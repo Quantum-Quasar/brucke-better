@@ -110,6 +110,7 @@ const lesson: Lesson = {
       "id": "l402_e2",
       "type": "shift_select",
       "prompt": "Which shift connects English 'door' and German 'Tür'?",
+      "spoken": "Tür",
       "options": [
         "TH → D",
         "K → CH",

@@ -141,6 +141,7 @@ const lesson: Lesson = {
       "id": "l702_e2",
       "type": "shift_select",
       "prompt": "English 'day' and German 'Tag' — how many shifts separate them?",
+      "spoken": "Tag",
       "options": [
         "Three: D → T, T → S, K → CH",
         "None — they are identical",
@@ -166,7 +167,7 @@ const lesson: Lesson = {
       ],
       "target_answer": "I drink cold water today",
       "meaning": "I drink / am drinking cold water today",
-      "explanation": "German present tense (ich trinke) covers both English simple present ('I drink') and progressive ('I am drinking'). [Ref: Swap ch back to k: the k → CH shelf — riechen is 'reek' (to smell)]"
+      "explanation": "German present tense (ich trinke) covers both English simple present ('I drink') and progressive ('I am drinking')."
     },
     {
       "id": "l702_e4",

@@ -131,7 +131,7 @@ const lesson: Lesson = {
       ],
       "target_answer": "Stand today early up",
       "meaning": "Get up early today",
-      "explanation": "In a du-command, the verb stem 'Steh' takes position 1 with no 'du', while the separable prefix 'auf' still anchors the end of the frame. [Ref: Hilf]"
+      "explanation": "In a du-command, the verb stem 'Steh' takes position 1 with no 'du', while the separable prefix 'auf' anchors the end."
     },
     {
       "id": "l5061_e5",
