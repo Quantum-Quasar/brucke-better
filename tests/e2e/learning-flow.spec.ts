@@ -27,7 +27,7 @@ function practice(lessonId: number, exerciseId?: string) {
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-test("Tab focuses the next-lesson bar and Enter opens the lesson without trapping subsequent Tab presses", async ({ page }) => {
+test("Tab focuses the first lesson link and Enter opens the lesson without trapping subsequent Tab presses", async ({ page }) => {
   await seed(page);
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-app-ready", "true");
@@ -52,7 +52,7 @@ test("Tab focuses the next-lesson bar and Enter opens the lesson without trappin
 test("three explicit continue-ahead choices stop resurfacing older gaps without marking them complete", async ({ page }) => {
   await seed(page, { completedLessons: [1, 2, 3] });
   await page.goto("/");
-  const bar = page.getByRole("region", { name: "Next recommended lesson" });
+  const bar = page.getByRole("region", { name: "Next recommended action" });
   for (let attempt = 0; attempt < 3; attempt++) {
     await expect(bar).toContainText("Hidden Twins: Body & World");
     await bar.getByRole("button", { name: "Continue ahead", exact: true }).click();

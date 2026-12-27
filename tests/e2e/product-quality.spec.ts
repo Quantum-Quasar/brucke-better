@@ -33,7 +33,7 @@ test("keyboard-only: a fresh learner finishes every Lesson 1 exercise from the h
   await seedReturningLearner(page);
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-app-ready", "true");
-  await activateWithKeyboard(page, page.getByRole("button", { name: `Start next recommended lesson: ${lessonOne.title}`, exact: true }));
+  await activateWithKeyboard(page, page.getByRole("link", { name: "Start topic 1", exact: true }));
   await expect(page.getByRole("dialog", { name: "Lesson 1", exact: true })).toBeVisible();
   await activateWithKeyboard(page, page.getByRole("button", { name: /^next: pattern/i }));
   await activateWithKeyboard(page, page.getByRole("button", { name: /^next: transformation table/i }));
@@ -76,6 +76,13 @@ test("keyboard-only: a fresh learner finishes every Lesson 1 exercise from the h
         case "reverse_cognate":
         case "syntax_builder": {
           const input = group.getByRole("textbox", { name: exercise.prompt, exact: true });
+          await tabTo(page, input);
+          await page.keyboard.type(exercise.target_answer);
+          await page.keyboard.press("Enter");
+          break;
+        }
+        case "dictation": {
+          const input = group.getByRole("textbox", { name: "Write down the sentence you heard", exact: true });
           await tabTo(page, input);
           await page.keyboard.type(exercise.target_answer);
           await page.keyboard.press("Enter");
@@ -219,7 +226,7 @@ test("@performance production homepage and Lesson 1 stay usable on throttled 4G"
 
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => document.documentElement.dataset.appReady === "true" &&
-    Boolean(document.querySelector<HTMLButtonElement>("[data-next-lesson-start]")?.disabled === false));
+    Boolean(document.querySelector("a[href][data-next-lesson-start], button:enabled[data-next-lesson-start]")));
   await page.keyboard.press("Tab");
   await page.waitForFunction(() => performance.getEntriesByName("homepage-keyboard-ready").length > 0);
   const homepageReadyMs = await page.evaluate(() => performance.getEntriesByName("homepage-keyboard-ready")[0].startTime);
