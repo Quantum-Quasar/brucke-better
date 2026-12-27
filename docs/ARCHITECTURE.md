@@ -30,9 +30,10 @@ pin the actual coloured spans; `ShiftPair.tsx` renders the result.
 ## 2. Rendering model
 
 - **Next.js App Router, 100% static.** Every route is pre-rendered; dynamic segments use
-  `generateStaticParams()` with `dynamicParams = false`. The six top-level routes are
-  `/`, `/atlas`, `/panorama`, `/review`, `/settings`, `/about` (the bottom dock has the
-  matching six tabs).
+  `generateStaticParams()` with `dynamicParams = false`. The main static routes are
+  `/`, `/atlas`, `/words`, `/panorama`, `/review`, `/read`, `/practice`, `/cando`,
+  `/mistakes`, `/settings`, `/about` (the four-tab bottom dock links to `/`, `/review`,
+  `/atlas` and `/settings`; `SectionSubNav` covers the explore and personal groups).
 - **Lessons and atlas details are shareable in-page views.** Practice stays dynamically
   loaded by `AppShell.tsx` (`LessonView`, `ConstellationDetailClient`).
   Opening, changing or closing a view replaces the current URL without adding history:
@@ -196,8 +197,9 @@ automatically; only opening a lesson or showing pointer/keyboard intent fetches 
 - **Review Hub (`/review`)** runs FSRS-4.5 (`src/lib/srs.ts`, 21-day mastery) over unified word entities
   (`src/lib/word-entities-core.ts`: words, compounds, false-friend traps and lesson
   example sentences). Grades 1/3/4/5; below 3 resets repetitions, interval to 1 day and
-  adds a lapse; ease factor `EF' = EF + 0.1 − (5−g)(0.08 + (5−g)·0.02)` floored at 1.3;
-  a word is **mastered** at `repetitions ≥ 3 && interval ≥ 7`. Decks and styles live in
+  adds a lapse. FSRS stability and difficulty schedule reviews; a separate legacy-compatible
+  ease factor is kept updated with the SM-2 formula for old cards. A word is **mastered**
+  at `repetitions ≥ 3 && interval ≥ 21` (`MASTERY_INTERVAL_DAYS`). Decks and styles live in
   `src/lib/review-decks.ts` / `src/lib/review-modes.ts` (due, learned, by shift family, by domain,
   weakest, recent lessons, compounds & traps, sentence patterns, article & gender drill,
   everything; four styles: flip, MCQ, tile builder, derivation typing).
@@ -256,9 +258,10 @@ automatically; only opening a lesson or showing pointer/keyboard intent fetches 
   disclosure. Lenient transcript feedback never gates completion; the app saves no
   audio or transcripts. Unsupported/denied microphones leave ordinary exercises usable.
 - **Personal starting point:** optional goals and daily minutes suggest a word-review
-  session size; a ten-item language-specific placement check recommends a topic,
-  with an override. This is not a validated CEFR assessment and does not fabricate
-  prior completion or unlocks. Lesson cards show estimated minutes and exercise counts;
+  session size; a fifteen-item language-specific placement check recommends a topic,
+  with an override. This is not a validated CEFR assessment. Placement marks a starting
+  topic and unlocks earlier topics and checkpoints for review without fabricating
+  lesson completion. Lesson cards show estimated minutes and exercise counts;
   retries and individual reading pace can extend them.
 - **Typing mechanics** (`/settings`, six sections): stop-on-error, confidence mode (no
   backspace), lazy mode (`ae`/`oe`/`ue`/`ss`), capitalisation tolerance, caps-lock
@@ -277,7 +280,7 @@ automatically; only opening a lesson or showing pointer/keyboard intent fetches 
   Production registers `public/sw.js` over HTTPS (localhost works for testing).
   Two build-versioned caches isolate requested app shells/chunks (`brucke-offline-<v>`,
   capped at 120 entries plus `/offline.html`) from lesson payloads, fonts and sounds
-  (`brucke-media-<v>`, capped at 200 entries), retaining paired previous-build caches together. Installation fetches only the fallback,
+  (`brucke-media-shared`, capped at 200 entries), retaining paired previous-build caches together. Installation fetches only the fallback,
   manifest and icons—not lessons. Open segments and exercises online before
   relying on them offline; unopened or evicted content still needs a connection.
   Activation retains the previous build for offline navigation and exact asset URLs; older caches

@@ -100,13 +100,13 @@ Inventory after the audio, font, image and JSON optimisations:
 
 | Public group | Files / available URLs | Raw bytes |
 | --- | ---: | ---: |
-| All `public/` | 729 | 8,350,829 |
-| `data/` | 539 | 7,283,524 |
+| All `public/` | 812 | 12,388,023 |
+| `data/` | 587 | 9,832,145 |
 | `sounds/` | 145 | 274,068 |
 | `webfonts/` | 40 | 758,916 |
-| Other public files | 5 | 34,321 |
+| Other public files | 40 | 1,522,894 |
 
-The largest public asset is the German compendium (647,639 bytes); a learner who
+The largest public asset is the prebuilt German search index (596,637 bytes); a learner who
 opens a lesson fetches its smaller lesson payload instead. Regenerate and rerun
 the audit when content changes.
 
@@ -116,9 +116,11 @@ claims that every file was downloaded in a browser session:
 - **Data:** `src/lib/content-client.ts` only fetches the requested language and
   payload, with an in-memory promise cache and build-versioned URLs. One lesson
   uses one trimmed lesson payload, not the whole course; review requests that
-  language's compendium and lesson index. Intent prefetches use the same cache.
-  Lesson 1 fetches a trimmed lesson vocabulary payload, not the full compendium.
-  Export and client-loader tests pin this boundary.
+  language's compendium and lesson index. Search loads the prebuilt search index
+  instead of rebuilding one from the compendium; the daily insight loads only the
+  slim word index. Intent prefetches use the same cache. Lesson 1 fetches a
+  trimmed lesson vocabulary payload, not the full compendium. Export and
+  client-loader tests pin this boundary.
 - **Sounds:** `src/lib/sound.ts` does not download packs at module import.
   Hydration arms a first-interaction listener, then fetches only the selected
   click pack's `1.mp3` (Cherry MX Black ABS: 646 bytes). Further variations

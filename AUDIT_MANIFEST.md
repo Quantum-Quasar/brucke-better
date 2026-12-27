@@ -67,7 +67,7 @@ Use a familiar word or a clear pattern to make new German easier to remember, th
   5. **Recent Lessons**: Words from the most recently completed lessons.
   6. **Compounds & Traps**: 48 specialized cards covering 32 compound calques (*Handschuh*, *Kühlschrank*, *Flugzeug*) and 16 false friend traps (*Gift*, *bald*, *bekommen*).
   7. **Sentence Patterns**: Lesson example sentences as review items.
-  8. **Article & Gender Drill**: The usual singular definite article for gendered nouns in German, Dutch, French and Spanish, with a fixed-width blank. It does not teach cases or articles in sentence context.
+  8. **Article & Gender Drill**: Definite articles for gendered nouns in German, Dutch, French and Spanish, with a fixed-width blank. Uses sentence-context clozes when authored (including German accusative forms) and rotates extra contexts after repeated misses.
   9. **Everything**: The full pool.
   10. **Learned Words**: Encountered/mastered words, independent of advanced new-word filters.
   All ordinary decks use the learner's 5/10/20/All session limit (default 10), rather than a hidden Learned-only cap. Suspend persists until manual resumption; Bury lasts through the current local day. Five lapses since relearning move the card to the separate Relearn queue; mapped cards link back to a teaching lesson, dictionary-only cards offer contextual relearning. Mastery does not stop future scheduling.
@@ -119,7 +119,7 @@ A short map of where things live; list the directories yourself for the full tre
 ├── scripts/                   # Build + audit tooling — see scripts/README.md
 ├── public/data/<lang>/        # Generated per-language payloads (bun run export-data)
 ├── src/
-│   ├── app/                   # 74 static routes: /, /atlas, /panorama, /review, /read, /practice, /cando, /mistakes, /settings, /about, plus /exp-ui, /exp-ui2, /exp-ui3, /exp-ui4, /exp-ui5, /exp-ui6, /exp-ui7, /exp-ui8, /exp-ui9, /exp-ui10 and /exp-ui11 (+ /review, /words, /settings each) and the /taste and /design variants
+│   ├── app/                   # 75 static routes: /, /atlas, /words, /panorama, /review, /read, /practice, /cando, /mistakes, /settings, /about, plus /exp-ui, /exp-ui2, /exp-ui3, /exp-ui4, /exp-ui5, /exp-ui6, /exp-ui7, /exp-ui8, /exp-ui9, /exp-ui10 and /exp-ui11 (+ /review, /words, /settings each) and the /taste and /design variants
 │   ├── components/            # common/ (AppShell, ShiftPair, WordCardDrawer…), lesson/ (LessonView,
 │   │                          #   LessonReader, one widget per exercise type), atlas/, trail/, navigation/
 │   ├── lib/                   # types.ts, store.ts, srs.ts, letter-diff.ts, shift-annotator.ts,
@@ -131,7 +131,7 @@ A short map of where things live; list the directories yourself for the full tre
 └── tests/e2e/                 # Playwright smoke suite
 ```
 
-In-page views: lessons and atlas details are rendered by `AppShell.tsx` (`LessonView`, `ConstellationDetailClient`); there are no `/trail/[id]` or `/atlas/[family]` pages. Language-explicit query URLs restore these client-rendered views when copied or reloaded.
+In-page views: lessons and atlas details are rendered by `AppShell.tsx` (`LessonView`, `ConstellationDetailClient`); there are no legacy `/trail/[id]` or `/atlas/[family]` pages. Language-explicit query URLs restore these client-rendered views when copied or reloaded. Authored lessons also have canonical static reference pages at `/trail/<lang>/<id>`.
 
 ---
 
@@ -150,7 +150,7 @@ In-page views: lessons and atlas details are rendered by `AppShell.tsx` (`Lesson
 ## 7. Performance & Resource Optimization Highlights
 
 1. **100% Pre-rendered Static Site Generation (SSG)**:
-   - The app ships 74 static routes (the ten classic routes `/`, `/atlas`, `/panorama`, `/review`, `/read`, `/practice`, `/cando`, `/mistakes`, `/settings`, `/about`, plus the experimental interfaces `/exp-ui`, `/exp-ui2`, `/exp-ui3`, `/exp-ui4`, `/exp-ui5`, `/exp-ui6`, `/exp-ui7`, `/exp-ui8`, `/exp-ui9`, `/exp-ui10` and `/exp-ui11` (each with `/review`, `/words`, `/settings`), and the `/taste` and `/design` variants of the classic routes), plus canonical `/trail/<lang>/<id>` lesson reference pages with introductions, patterns, vocabulary and outcomes. Lessons (206 unique lessons across 566 per-lesson payloads) and atlas families (37 atlas families across four atlases) retain instant practice/reference overlays.
+   - The app ships 75 static routes (the ten classic routes `/`, `/atlas`, `/panorama`, `/review`, `/read`, `/practice`, `/cando`, `/mistakes`, `/settings`, `/about`, their `/taste` and `/design` variants, the main vocabulary browser `/words`, plus the experimental interfaces `/exp-ui`, `/exp-ui2`, `/exp-ui3`, `/exp-ui4`, `/exp-ui5`, `/exp-ui6`, `/exp-ui7`, `/exp-ui8`, `/exp-ui9`, `/exp-ui10` and `/exp-ui11` (each with `/review`, `/words`, `/settings`)), plus canonical `/trail/<lang>/<id>` lesson reference pages with introductions, patterns, vocabulary and outcomes. Lessons (206 unique lessons across 566 per-lesson payloads) and atlas families (37 atlas families across four atlases) retain instant practice/reference overlays.
    - Overlays replace the current history entry with language-explicit query URLs; copied links and reloads restore them. Canonical lesson pages carry `LearningResource` data and appear in the sitemap; robots points to it. Builds regenerate ignored `public/data/` distribution files from committed content, rather than storing those copies in git.
 2. **Shift Alignment Memoization**:
    - `alignShiftPair` aligns whole spellings before highlighting known correspondences, handles double shifts and uses a bounded 500-entry cache. Twenty golden alignments pin the actual highlighted spans, including V/F→B and Y/GH→G/CH.
@@ -213,4 +213,4 @@ When auditing the codebase, verify:
   - Cookie backup stays within safe browser limits (lean payload ≤ 2048 URL-encoded bytes).
 - [ ] **Build & Tests**:
   - `bun run test` (Vitest) passes with 0 failures; use its report for current test and file totals.
-  - `bun run build` generates all static pages (74 static routes + 566 lesson payloads) without TypeScript or Turbopack errors.
+  - `bun run build` generates all static pages (75 static routes + 566 lesson payloads) without TypeScript or Turbopack errors.

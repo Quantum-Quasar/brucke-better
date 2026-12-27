@@ -13,7 +13,7 @@ Four surfaces, one learning engine:
 - **The Grammar Panorama** — an optional reference map of German structure, including articles, the verb bracket, adjective endings and tense patterns. No levels or gating.
 - **The Review Hub** — FSRS-4.5 spaced repetition (21-day mastery) with **12 review deck types** for vocabulary and example sentences: due, weakest words, learned, starred (My words), listening review, shift family, domain, recent lessons, compounds & traps, sentence patterns, article & gender, and everything. A separate failed-sentence-process queue replays the exercise that went wrong, up to 15 per session, without changing stars or word mastery. Four word-review styles are available overall; Article & Gender uses multiple choice only.
 
-Start with **Due today**, **Weak words**, or **Continue your lesson** (reachable from the 4-tab bottom navigation across 10 static routes). Extra decks and filters are tucked under **Show all decks**. The article drill practises definite articles in sentence-context clozes and noun drills across German, Dutch, French, and Spanish. Gender is hidden before recall so the answer is not given away.
+Start with **Due today**, **Weak words**, or **Continue your lesson** (reachable from the 4-tab bottom navigation across 11 main static routes). Extra decks and filters are tucked under **Show all decks**. The article drill practises definite articles in sentence-context clozes and noun drills across German, Dutch, French, and Spanish. Gender is hidden before recall so the answer is not given away.
 
 Review sessions offer 5, 10, 20 or all cards. Bury pauses a card for the day;
 Suspend pauses it until you resume it. Repeatedly failed cards move to Relearn,
