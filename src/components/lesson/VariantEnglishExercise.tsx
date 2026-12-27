@@ -15,6 +15,9 @@ import React, { useState, useEffect } from "react";
 import { Languages, Check, X } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 import { soundEngine } from "@/lib/sound";
+import { recordMistake } from "@/lib/mistake-notebook";
+import { recordPracticeDay } from "@/lib/weekly-practice";
+import { useExerciseShortcuts } from "./use-exercise-shortcuts";
 import { affirmationFor } from "@/lib/shift-diagnosis";
 import { getLanguageDefinition } from "@/data/languages";
 import type { ExerciseItem } from "@/lib/types";
@@ -50,6 +53,8 @@ export const VariantEnglishExercise: React.FC<VariantEnglishExerciseProps> = ({
   onFlagGuessed,
 }) => {
   const [picked, setPicked] = useState<string[]>([]);
+  const choicesRef = React.useRef<HTMLDivElement>(null);
+  const continueRef = React.useRef<HTMLButtonElement>(null);
   const [state, setState] = useState<"idle" | "correct" | "wrong">("idle");
   const settings = useAppStore((s) => s.settings);
   const activeLanguageId = useAppStore((s) => s.activeLanguageId);
@@ -68,6 +73,10 @@ export const VariantEnglishExercise: React.FC<VariantEnglishExerciseProps> = ({
     setState("idle");
   }, [exercise.id]);
 
+  useEffect(() => {
+    if (state !== "idle") continueRef.current?.focus({ preventScroll: true });
+  }, [state]);
+
   const toggle = (opt: string) => {
     if (state !== "idle") return;
     setPicked((prev) => (prev.includes(opt) ? prev.filter((p) => p !== opt) : [...prev, opt]));
@@ -78,14 +87,49 @@ export const VariantEnglishExercise: React.FC<VariantEnglishExerciseProps> = ({
     const exact = picked.length === valid.size && picked.every((p) => valid.has(p));
     if (exact) {
       setState("correct");
+      recordPracticeDay();
       void soundEngine.playClick(settings.playSoundOnClick, settings.soundVolume);
     } else {
       setState("wrong");
       void soundEngine.playError(settings.playSoundOnError, settings.soundVolume);
       onError("spelling");
+      recordMistake({
+        languageId: activeLanguageId,
+        exerciseId: exercise.id,
+        prompt: exercise.german || exercise.prompt,
+        expected: renderings.join(" · "),
+        attempt: options.filter((option) => picked.includes(option)).join(" · "),
+        baseErrorType: "spelling",
+        note: exercise.explanation,
+      });
       onQueueRetry?.();
     }
   };
+
+  const continueAttempt = () => {
+    setState("idle");
+    setPicked([]);
+    if (!isRetry || state === "correct") onSuccess();
+    else choicesRef.current?.focus({ preventScroll: true });
+  };
+
+  useExerciseShortcuts((e) => {
+    if (settings.quickRestart === "esc" && e.key === "Escape") {
+      e.preventDefault();
+      setState("idle");
+      setPicked([]);
+      choicesRef.current?.focus({ preventScroll: true });
+    } else if (e.key === "Enter" && picked.length > 0) {
+      e.preventDefault();
+      if (state === "idle") submit();
+      else continueAttempt();
+    } else if (state === "idle" && /^[1-9]$/.test(e.key) && Number(e.key) <= options.length) {
+      e.preventDefault();
+      // Move focus off any navigation button so Enter checks the selection.
+      choicesRef.current?.focus({ preventScroll: true });
+      toggle(options[Number(e.key) - 1]);
+    }
+  });
 
   return (
     <div className="p-6 rounded-lg bg-[var(--sub-alt-color)] border border-[var(--main-color)]/25 space-y-5 shadow-lg font-mono">
@@ -107,7 +151,7 @@ export const VariantEnglishExercise: React.FC<VariantEnglishExerciseProps> = ({
         )}
       </div>
 
-      <div className="space-y-2">
+      <div ref={choicesRef} tabIndex={-1} className="space-y-2">
         {options.map((opt, i) => {
           const isPicked = picked.includes(opt);
           const isTrap = traps.includes(opt);
@@ -167,9 +211,7 @@ export const VariantEnglishExercise: React.FC<VariantEnglishExerciseProps> = ({
               type="button"
               onClick={() => {
                 onFlagGuessed();
-                setState("idle");
-                setPicked([]);
-                onSuccess();
+                continueAttempt();
               }}
               className="w-full py-2 rounded border border-[var(--sub-color)]/30 text-[var(--sub-color)] hover:text-[var(--text-color)] hover:border-[var(--main-color)]/40 font-mono text-[11px] transition cursor-pointer"
             >
@@ -177,11 +219,8 @@ export const VariantEnglishExercise: React.FC<VariantEnglishExerciseProps> = ({
             </button>
           )}
           <button
-            onClick={() => {
-              setState("idle");
-              setPicked([]);
-              onSuccess();
-            }}
+            ref={continueRef}
+            onClick={continueAttempt}
             className="w-full py-3 rounded bg-[var(--main-color)] text-[var(--bg-color)] font-semibold"
           >
             Continue
@@ -198,13 +237,8 @@ export const VariantEnglishExercise: React.FC<VariantEnglishExerciseProps> = ({
             <p className="text-xs text-[var(--sub-color)] leading-relaxed">{exercise.explanation}</p>
           )}
           <button
-            onClick={() => {
-              setState("idle");
-              setPicked([]);
-              if (!isRetry) {
-                onSuccess();
-              }
-            }}
+            ref={continueRef}
+            onClick={continueAttempt}
             className="w-full py-3 rounded bg-[var(--main-color)] text-[var(--bg-color)] font-semibold"
           >
             Continue

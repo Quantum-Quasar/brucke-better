@@ -4,6 +4,7 @@ import {
   getLevenshteinDistance,
   evaluateAnswerAccuracy,
   evaluateBestOf,
+  matchesAnswerPrefix,
 } from "../lib/letter-diff";
 import { gradeLessonAnswer } from "../lib/lesson-grading";
 
@@ -112,6 +113,33 @@ describe("Letter-by-Letter Diff", () => {
     });
     // without tolerance, the digraph input stays almost/umlaut
     expect(evaluateAnswerAccuracy("Kaese", "Käse").accuracy).toBe("almost");
+  });
+
+  it("allows mixed umlaut keyboard spellings without eating genuine German e's", () => {
+    for (const umlautTolerance of [true, false]) {
+      const options = { languageId: "de", umlautTolerance };
+      for (const [answer, target] of [
+        ["neu", "neue"], ["Fraun", "Frauen"], ["neun", "neuen"], ["Abenteur", "Abenteuer"],
+        ["für neu Schüler", "für neue Schüler"], ["für die Fraun", "für die Frauen"],
+      ]) {
+        const result = evaluateAnswerAccuracy(answer, target, options);
+        expect(result.accuracy).not.toBe("exact");
+        expect(result.reason).not.toBe("umlaut");
+      }
+      expect(evaluateAnswerAccuracy("fuer neue Schuler", "für neue Schüler", options).accuracy)
+        .toBe(umlautTolerance ? "exact" : "almost");
+    }
+  });
+
+  it("checks the entire edited prefix, including alternative answers and course-specific typing rules", () => {
+    expect(matchesAnswerPrefix("I wan", ["want", "I want"], "en", false)).toBe(true);
+    expect(matchesAnswerPrefix("I walt", ["want", "I want"], "en", false)).toBe(false);
+    expect(matchesAnswerPrefix("I wanted", ["want", "I want"], "en", false)).toBe(false);
+    expect(matchesAnswerPrefix("Kaes", ["Käse"], "de", true)).toBe(true);
+    expect(matchesAnswerPrefix("Kaes", ["Käse"], "de", false)).toBe(false);
+    expect(matchesAnswerPrefix("fuer neu S", ["für neue Schüler"], "de", true)).toBe(false);
+    expect(matchesAnswerPrefix("ou est l'oe", ["Où est l’œuvre"], "fr", true)).toBe(true);
+    expect(matchesAnswerPrefix("como", ["¿Cómo estás?"], "es", true)).toBe(true);
   });
 
   it("guards against huge pasted input", () => {

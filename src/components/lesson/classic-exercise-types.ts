@@ -18,6 +18,7 @@ export interface ClassicExerciseController {
   status: ExerciseStatus;
   setStatus: Dispatch<SetStateAction<ExerciseStatus>>;
   sheetVariant: "exact" | "almost";
+  acceptedTarget: string;
   verifiedAttemptText: string;
   almostWarningNote: string | undefined;
   feedbackNote: string | null;

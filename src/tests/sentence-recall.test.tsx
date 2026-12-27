@@ -4,6 +4,7 @@ import lessonOne from "../data/lessons/1";
 import lessonTwo from "../data/lessons/2";
 import { finalSentenceExerciseId } from "../components/lesson/sentence-recall";
 import { TranscribeExercise } from "../components/lesson/TranscribeExercise";
+import ExerciseWidgetContent from "../components/lesson/ExerciseWidgetContent";
 import type { ExerciseItem } from "../lib/types";
 
 const task = (id: string, type: ExerciseItem["type"], target_answer: string): ExerciseItem => ({
@@ -42,8 +43,23 @@ describe("Final lesson sentence recall", () => {
     const retryHtml = renderToStaticMarkup(<TranscribeExercise exercise={exercise} recallFirst isRetry onSuccess={() => {}} onError={() => {}} />);
     if ((exercise.vocab_hints?.length ?? 0) > 0) {
       expect(retryHtml).toContain("clue:");
-      for (const hint of exercise.vocab_hints ?? []) expect(retryHtml).toContain(hint.translation);
+      const retryText = retryHtml
+        .replaceAll("&#x27;", "'")
+        .replaceAll("&#39;", "'")
+        .replaceAll("&quot;", '"')
+        .replaceAll("&amp;", "&");
+      for (const hint of exercise.vocab_hints ?? []) expect(retryText).toContain(hint.translation);
     }
+  });
+
+  it.each(["spoken_turn_reply", "pronoun_compression"] as const)("shows authored vocabulary support before a %s answer", (type) => {
+    const exercise = {
+      ...task("sentence", type, "Ich bin hier"),
+      vocab_hints: [{ word: "hier", translation: "right here", note: "place adverb" }],
+    };
+    const html = renderToStaticMarkup(<ExerciseWidgetContent exercise={exercise} onSuccess={() => {}} onError={() => {}} />);
+    expect(html).toContain("right here");
+    expect(html).toContain("place adverb");
   });
 
   it("keeps the word bank available on retries and on earlier scaffolded tasks", () => {

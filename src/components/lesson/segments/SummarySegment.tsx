@@ -9,7 +9,7 @@ import { isModifiedClick } from "@/lib/app-navigation";
 import type { LessonSession } from "../lesson-session-types";
 
 export default function SummarySegment({ session }: { session: LessonSession }) {
-  const { lesson, activeLanguageId, nextLessonId, goToNextLesson, completedSegments, isLessonFinished, everQueued, twistMeetAgain, twistResurfaced, setTwistResurfaced, primaryShift, familyCount, handleResurfaceTwist, handleCompleteAll, nextLesson, openAtlasFamily, openAtlasIndex, preview } = session;
+  const { lesson, activeLanguageId, nextLessonId, goToNextLesson, completedSegments, isLessonFinished, everQueued, twistMeetAgain, twistResurfaced, handleTwistDone, primaryShift, familyCount, handleResurfaceTwist, handleCompleteAll, nextLesson, openAtlasFamily, openAtlasIndex, preview } = session;
   return (
             <div className="space-y-6 animate-in fade-in duration-200">
               {/* End-of-Lesson Summary */}
@@ -58,7 +58,7 @@ export default function SummarySegment({ session }: { session: LessonSession }) 
                     </button>
                   )}
                   {twistResurfaced && lesson.twist && (
-                    <TwistCard twist={lesson.twist} onDone={() => setTwistResurfaced(false)} />
+                    <TwistCard twist={lesson.twist} onDone={handleTwistDone} />
                   )}
 
                   {/* Atlas Deep-Dive Trail Bridge — the detail route emits every

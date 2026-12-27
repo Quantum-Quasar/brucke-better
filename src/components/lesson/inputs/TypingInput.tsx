@@ -38,7 +38,7 @@ export default function TypingInput({ controller }: { controller: ClassicExercis
               autoCapitalize="off"
               onChange={(e) => handleInputChange(e.target.value)}
               onKeyDown={(e) => {
-                if (e.nativeEvent.isComposing) return;
+                if (e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
                 if (e.getModifierState) {
                   setIsCapsLock(e.getModifierState("CapsLock"));
                 }

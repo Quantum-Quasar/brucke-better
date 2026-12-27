@@ -175,8 +175,8 @@ describe("Unspecified 'you' register equivalence (du / ihr / Sie)", () => {
     expect(gradeExerciseAttempt(l13, ["Kommen Sie morgen"], deOptions).result.accuracy).toBe("exact");
 
     const l3 = lesson3.exercises.find((e) => e.id === "l3_e5")!;
-    expect(gradeExerciseAttempt(l3, ["Ich hoffe ihr habt Lust"], deOptions).result.accuracy).toBe("exact");
-    expect(gradeExerciseAttempt(l3, ["Ich hoffe Sie haben Lust"], deOptions).result.accuracy).toBe("exact");
+    expect(gradeExerciseAttempt(l3, ["Ich hoffe, ihr habt Lust"], deOptions).result.accuracy).toBe("exact");
+    expect(gradeExerciseAttempt(l3, ["Ich hoffe, Sie haben Lust"], deOptions).result.accuracy).toBe("exact");
 
     const l4 = lesson4.exercises.find((e) => e.id === "l4_e5")!;
     expect(gradeExerciseAttempt(l4, ["Ich denke an euch"], deOptions).result.accuracy).toBe("exact");

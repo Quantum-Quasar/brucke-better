@@ -6,6 +6,7 @@ import type { GermanBridgeEntry } from "@/data/dutch/german-bridge";
 import { useGermanBridge } from "@/lib/use-german-bridge";
 
 import type { LessonSession } from "../lesson-session-types";
+import { PreviousLessonRecall } from "../PreviousLessonRecall";
 
 
 export default function HookSegment({ session }: { session: LessonSession }) {
@@ -32,6 +33,7 @@ export default function HookSegment({ session }: { session: LessonSession }) {
 
   return (
             <div className="p-6 sm:p-8 rounded-lg bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/20 space-y-6 shadow-md animate-in fade-in duration-200">
+              {!session.preview && <PreviousLessonRecall languageId={activeLanguageId} lessonId={lesson.id} />}
               <div className="flex items-center gap-2 pb-2 border-b border-[var(--sub-color)]/15">
                 <span className="text-[var(--main-color)] font-mono text-xs font-bold px-2 py-0.5 rounded bg-[var(--main-color)]/10 border border-[var(--main-color)]/25">
                   01 / intro

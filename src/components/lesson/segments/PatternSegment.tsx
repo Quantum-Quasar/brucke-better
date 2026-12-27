@@ -242,7 +242,7 @@ export default function PatternSegment({ session }: { session: LessonSession }) 
                 <button
                   type="button"
                   onClick={() => setCurrentSegment("hook")}
-                  className="text-xs font-mono text-[var(--sub-color)] hover:text-[var(--text-color)] transition cursor-pointer flex items-center gap-1.5"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-xs font-mono text-[var(--sub-color)] hover:text-[var(--text-color)] transition cursor-pointer"
                 >
                   <ArrowLeft className="w-3 h-3" aria-hidden="true" />
                   <span>back</span>

@@ -128,6 +128,8 @@ const ExerciseContent: React.FC<ExerciseWidgetProps> = ({
 };
 
 export default function ExerciseWidgetContent(props: ExerciseWidgetProps) {
+  // Dictation names its group from its current listening or reading prompt.
+  if (props.exercise.type === "dictation") return <ExerciseContent {...props} />;
   return (
     <div role="group" aria-label={props.exercise.prompt} data-exercise-type={props.exercise.type}>
       <ExerciseContent {...props} />

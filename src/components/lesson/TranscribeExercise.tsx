@@ -3,14 +3,15 @@
 // Sentence production reuses the ordinary typed grading path. Earlier transcribe
 // drills keep their bank and cue ladder; final sentences offer free optional help.
 
-import React, { useState, useEffect, useId } from "react";
+import React, { useState, useId } from "react";
 import { Sparkles, Lightbulb, Quote } from "lucide-react";
 import { ProductionAnswerInput } from "./inputs/ProductionAnswerInput";
 import { ProductionAnswerActions } from "./ProductionAnswerActions";
 import { ErrorFeedbackSheet } from "./ErrorFeedbackSheet";
 import { SuccessFeedbackSheet } from "./SuccessFeedbackSheet";
 import { useProductionAttempt } from "./use-production-attempt";
-import { hasBlockingKeyboardDialog } from "@/components/common/ModalDialog";
+import { useExerciseShortcuts } from "./use-exercise-shortcuts";
+import { ExerciseVocabHints } from "./ExerciseVocabHints";
 import type { ExerciseItem } from "@/lib/types";
 
 interface TranscribeExerciseProps {
@@ -49,7 +50,6 @@ export const TranscribeExercise: React.FC<TranscribeExerciseProps> = ({
     language,
     wordBank,
     cues,
-    target,
     affirmation,
     userInput,
     setUserInput,
@@ -81,49 +81,25 @@ export const TranscribeExercise: React.FC<TranscribeExerciseProps> = ({
     onPurpleForfeit: recallFirst ? undefined : onPurpleForfeit,
     emptyMessage: "Please enter or select an answer before verifying.",
     exactMessage: "Spot On! Perfect.",
-    onReset: () => { setShowIdeaParts(false); setShowClues(isRetry); },
+    onReset: () => { setShowIdeaParts(false); setShowClues(isRetry); setShowWords(isRetry); },
     focusPreventScroll: false,
   });
 
   // 1–9 inserts bank words while the learner is not typing; Enter verifies (matches
   // the morpheme_tiles / syntax_builder key plumbing).
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || hasBlockingKeyboardDialog() || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (settings.quickRestart === "esc" && e.key === "Escape") {
-        e.preventDefault();
-        resetCurrentExercise();
-        return;
-      }
-      if (showErrorSheet || showSuccessSheet) return;
-      const active = document.activeElement;
-      const isInput = active === inputRef.current;
-      if (!isInput && active instanceof HTMLElement &&
-        (active.isContentEditable || active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT")) return;
-      if (e.key === "Enter" && !isInput) {
-        // a focused button/anchor owns its own Enter (native activation)
-        if (
-          active instanceof HTMLElement &&
-          (active.tagName === "BUTTON" ||
-            active.tagName === "A" ||
-            active.getAttribute("role") === "button")
-        ) {
-          return;
-        }
-        e.preventDefault();
-        handleVerify();
-        return;
-      }
-      if (isInput) return;
-      const num = parseInt(e.key, 10);
-      if (wordsVisible && !isNaN(num) && num >= 1 && num <= wordBank.length && status !== "correct" && status !== "almost") {
-        e.preventDefault();
-        insertWord(wordBank[num - 1]);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [userInput, status, showErrorSheet, showSuccessSheet, wordBank, settings, cuesRevealed, cues.length, wordsVisible]);
+  useExerciseShortcuts((e) => {
+    if (showErrorSheet || showSuccessSheet) return;
+    if (settings.quickRestart === "esc" && e.key === "Escape") {
+      e.preventDefault();
+      resetCurrentExercise();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      handleVerify();
+    } else if (wordsVisible && status === "idle" && /^[1-9]$/.test(e.key) && Number(e.key) <= wordBank.length) {
+      e.preventDefault();
+      insertWord(wordBank[Number(e.key) - 1]);
+    }
+  });
 
 
   return (
@@ -215,22 +191,7 @@ export const TranscribeExercise: React.FC<TranscribeExerciseProps> = ({
 
       {/* Pre-exercise Vocabulary Hints — hidden on first recall attempt until requested or missed */}
       {hasVocabHints && (!recallFirst || showClues || showWords || status === "incorrect" || Boolean(failedAttemptText)) && (
-        <div id={vocabCluesId} className="flex flex-wrap items-center gap-2 p-3 rounded-lg bg-[var(--bg-color)] border border-[var(--sub-color)]/20 text-xs">
-          <span className="text-[var(--main-color)] font-bold uppercase tracking-wider flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" /> clue:
-          </span>
-          {(exercise.vocab_hints ?? []).map((hint) => (
-            <span
-              key={hint.word}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/20 text-[var(--text-color)]"
-            >
-              <strong className="text-[var(--main-color)] font-bold">{hint.word}</strong>
-              <span className="text-[var(--sub-color)]">=</span>
-              <span className="text-[var(--text-color)]">{hint.translation}</span>
-              {hint.note && <span className="text-[var(--sub-color)] text-[11px] italic">({hint.note})</span>}
-            </span>
-          ))}
-        </div>
+        <ExerciseVocabHints id={vocabCluesId} hints={exercise.vocab_hints} languageId={language.id} />
       )}
 
       {/* Cue Ladder — scaled prompts, revealed only on demand or on failure */}
@@ -310,7 +271,7 @@ export const TranscribeExercise: React.FC<TranscribeExerciseProps> = ({
       {showErrorSheet && (
         <ErrorFeedbackSheet
           userInput={failedAttemptText}
-          expectedAnswer={target}
+          expectedAnswer={acceptedTarget}
           englishPrompt={exercise.prompt}
           shiftRule={exercise.shift_hint}
           explanation={exercise.explanation}

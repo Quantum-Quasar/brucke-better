@@ -17,9 +17,15 @@ type LessonProgressOptions = Pick<LessonSession, "lesson" | "preview" | "current
   setCompletedSegments: Setter<LessonSegment[]>;
   setRetryQueue: Setter<ExerciseItem[]>;
   setIsLessonFinished: Setter<boolean>;
+  twistPhase: boolean;
+  twistMeetAgain: boolean;
+  setTwistPhase: Setter<boolean>;
+  setTwistMeetAgain: Setter<boolean>;
+  setTwistResurfaced: Setter<boolean>;
 };
 export function useLessonProgress(options: LessonProgressOptions) {
   const { lesson, preview, languageId, storeLanguageId, currentSegment, practiceIndex, completedSegments, everQueued, retryQueue, inRetryPhase, retryIndex, setCurrentSegment, setPracticeIndex, setCompletedSegments, setEverQueued, setRetryQueue, setInRetryPhase, setRetryIndex, setIsLessonFinished } = options;
+  const { twistPhase, twistMeetAgain, setTwistPhase, setTwistMeetAgain, setTwistResurfaced } = options;
   const storeHydrated = useAppStore((state) => state.storeHydrated);
   const hydrateEpoch = useAppStore((state) => state.hydrateEpoch);
   const setLessonProgress = useAppStore((state) => state.setLessonProgress);
@@ -42,9 +48,13 @@ export function useLessonProgress(options: LessonProgressOptions) {
         const restoredRetryPhase = Boolean(persisted.inRetryPhase && restoredQueue.length);
         const restoredRetryIndex = Math.min(persisted.retryIndex ?? 0, Math.max(0, restoredQueue.length - 1));
         const restoredPracticeIndex = Math.min(persisted.practiceIndex, Math.max(0, lesson.exercises.length - 1));
+        const restoredTwistPhase = Boolean(lesson.twist && persisted.twistPhase && !restoredRetryPhase);
+        const restoredMeetAgain = Boolean(lesson.twist && persisted.twistMeetAgain);
         const samePosition =
           persisted.segment === currentSegment &&
-          persisted.practiceIndex === practiceIndex &&
+          restoredPracticeIndex === practiceIndex &&
+          restoredTwistPhase === twistPhase &&
+          restoredMeetAgain === twistMeetAgain &&
           persisted.completedSegments.join("|") === completedSegments.join("|") &&
           (persisted.everQueued ?? false) === everQueued &&
           restoredRetryPhase === inRetryPhase &&
@@ -59,6 +69,10 @@ export function useLessonProgress(options: LessonProgressOptions) {
           setRetryQueue(restoredQueue);
           setInRetryPhase(restoredRetryPhase);
           setRetryIndex(restoredRetryIndex);
+          setTwistPhase(restoredTwistPhase);
+          setTwistMeetAgain(restoredMeetAgain);
+          setTwistResurfaced(false);
+          if (!persisted.completedSegments.includes("practice")) setIsLessonFinished(false);
           return;
         }
       } else if (isRehydration) {
@@ -71,6 +85,9 @@ export function useLessonProgress(options: LessonProgressOptions) {
         setRetryQueue([]);
         setInRetryPhase(false);
         setRetryIndex(0);
+        setTwistPhase(false);
+        setTwistMeetAgain(false);
+        setTwistResurfaced(false);
         setIsLessonFinished(false);
         return;
       }
@@ -83,6 +100,8 @@ export function useLessonProgress(options: LessonProgressOptions) {
       retryExerciseIds: retryQueue.map((exercise) => exercise.id),
       inRetryPhase,
       retryIndex,
+      twistPhase,
+      twistMeetAgain,
     });
   }, [
     lesson,
@@ -99,5 +118,18 @@ export function useLessonProgress(options: LessonProgressOptions) {
     preview,
     languageId,
     storeLanguageId,
+    twistPhase,
+    twistMeetAgain,
+    setCurrentSegment,
+    setPracticeIndex,
+    setCompletedSegments,
+    setEverQueued,
+    setRetryQueue,
+    setInRetryPhase,
+    setRetryIndex,
+    setIsLessonFinished,
+    setTwistPhase,
+    setTwistMeetAgain,
+    setTwistResurfaced,
   ]);
 }

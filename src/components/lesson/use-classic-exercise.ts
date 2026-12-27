@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { classicAnswerReadings, gradeExerciseAttempt } from "@/lib/exercise-grading";
+import { classicAnswerReadings, exerciseEquivalence, gradeExerciseAttempt } from "@/lib/exercise-grading";
+import { expandGermanTargets } from "@/lib/german-alternatives";
+import { matchesAnswerPrefix } from "@/lib/letter-diff";
 import { useClassicKeyboard } from "./use-classic-keyboard";
 import { useAppStore } from "@/lib/store";
 import { getLanguageDefinition } from "@/data/languages";
@@ -59,6 +61,7 @@ export const useClassicExercise = ({
   const [status, setStatus] = useState<"idle" | "correct" | "almost" | "incorrect">("idle");
   const [sheetVariant, setSheetVariant] = useState<"exact" | "almost">("exact");
   const [verifiedAttemptText, setVerifiedAttemptText] = useState("");
+  const [acceptedTarget, setAcceptedTarget] = useState(exercise.target_answer);
   const [almostWarningNote, setAlmostWarningNote] = useState<string | undefined>(undefined);
   const [feedbackNote, setFeedbackNote] = useState<string | null>(null);
   const [showErrorSheet, setShowErrorSheet] = useState(false);
@@ -152,7 +155,7 @@ export const useClassicExercise = ({
     return candidate;
   }, [exercise.options, exercise.id, effectiveRetryCount]);
 
-  const resetCurrentExercise = () => {
+  const resetCurrentExercise = React.useCallback(() => {
     reportedErrorRef.current = false;
     setUserInput("");
     setSelectedIndices([]);
@@ -172,47 +175,33 @@ export const useClassicExercise = ({
     if (exercise.type === "derive" || exercise.type === "reverse_cognate") {
       setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 50);
     }
-  };
+  }, [exercise.type]);
 
   useEffect(() => {
     setRetryCount(0);
     resetCurrentExercise();
-  }, [exercise.id]);
+  }, [exercise.id, resetCurrentExercise]);
 
   useEffect(() => {
     if (!isAudioFirstSprig || !sprigAudioText) return;
     playTargetAudio(sprigAudioText, language.ttsLocale);
   }, [exercise.id, isAudioFirstSprig, sprigAudioText, language.ttsLocale]);
 
+  const answerLanguage = isReverseCognate ? "en" : activeLanguageId;
+  const typingTargets = React.useMemo(() => {
+    if (settings.stopOnError !== "letter" || (exercise.type !== "derive" && exercise.type !== "reverse_cognate")) return null;
+    const authored = [exercise.target_answer, ...(exercise.accepted_answers ?? [])];
+    if (answerLanguage !== "de") return authored;
+    return expandGermanTargets(authored, exerciseEquivalence(exercise, answerLanguage));
+  }, [settings.stopOnError, exercise, answerLanguage]);
+
   const handleInputChange = (val: string) => {
-    if (val.length > userInput.length) {
-      if (settings.stopOnError === "letter") {
-        const nextCharIndex = userInput.length;
-        const expectedTarget = exercise.target_answer;
-        const valChar = val[nextCharIndex]?.toLowerCase();
-        const targetChar = expectedTarget[nextCharIndex]?.toLowerCase();
-        const normalizeChar = (c: string | undefined) =>
-          (c ?? "")
-            .replace(/[äáàâ]/g, "a")
-            .replace(/[öóô]/g, "o")
-            .replace(/[üúùû]/g, "u")
-            .replace(/[éèêë]/g, "e")
-            .replace(/[íîï]/g, "i")
-            .replace(/ñ/g, "n")
-            .replace(/ç/g, "c")
-            .replace(/ß/g, "s");
-        const isMatch =
-          valChar === targetChar ||
-          (settings.lazyMode && valChar !== undefined && normalizeChar(valChar) === normalizeChar(targetChar));
-        if (nextCharIndex < expectedTarget.length && !isMatch) {
-          void soundEngine.playError(settings.playSoundOnError, settings.soundVolume);
-          return;
-        }
-      }
-      void soundEngine.playClick(settings.playSoundOnClick, settings.soundVolume);
-    } else if (val.length < userInput.length) {
-      void soundEngine.playClick(settings.playSoundOnClick, settings.soundVolume);
+    if (typingTargets && val.length >= userInput.length &&
+        !matchesAnswerPrefix(val, typingTargets, answerLanguage, settings.lazyMode)) {
+      void soundEngine.playError(settings.playSoundOnError, settings.soundVolume);
+      return;
     }
+    if (val !== userInput) void soundEngine.playClick(settings.playSoundOnClick, settings.soundVolume);
     setUserInput(val);
     if (status !== "idle") setStatus("idle");
     setFeedbackNote(null);
@@ -241,11 +230,12 @@ export const useClassicExercise = ({
     const evalOptions = {
       umlautTolerance: Boolean(settings.lazyMode ?? tolerance.umlautTolerance),
       capitalizationTolerance: Boolean(settings.capitalizationTolerance ?? tolerance.capitalizationTolerance),
-      languageId: isReverseCognate ? "en" : activeLanguageId,
+      languageId: answerLanguage,
     };
     const graded = gradeExerciseAttempt(exercise, readings, evalOptions, isRetry);
     const evaluation = graded.result;
     answerToCheck = graded.answer;
+    setAcceptedTarget(graded.target);
 
     if (evaluation.accuracy === "exact") {
       setStatus("correct");
@@ -260,7 +250,7 @@ export const useClassicExercise = ({
 
     if (evaluation.accuracy === "almost") {
       setStatus("almost");
-      setFeedbackNote(evaluation.warningNote || `Almost right! Note standard spelling: "${expected}"`);
+      setFeedbackNote(evaluation.warningNote || `Almost right! Note standard spelling: "${graded.target}"`);
       setSheetVariant("almost");
       setVerifiedAttemptText(answerToCheck);
       setAlmostWarningNote(evaluation.warningNote);
@@ -295,6 +285,7 @@ export const useClassicExercise = ({
   const handleShiftOptionSelect = (option: string) => {
     void soundEngine.playClick(settings.playSoundOnClick, settings.soundVolume);
     const graded = gradeExerciseAttempt(exercise, [option], { languageId: activeLanguageId }, isRetry);
+    setAcceptedTarget(graded.target);
     if (graded.result.accuracy === "exact") {
       setStatus("correct");
       setFeedbackNote("Spot On! Perfect.");
@@ -408,6 +399,7 @@ export const useClassicExercise = ({
     status,
     setStatus,
     sheetVariant,
+    acceptedTarget,
     verifiedAttemptText,
     almostWarningNote,
     feedbackNote,

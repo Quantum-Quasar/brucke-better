@@ -25,7 +25,7 @@ export const ProgressBar5: React.FC<ProgressBar5Props> = ({
   onSelectSegment,
 }) => {
   const currentIdx = Math.max(0, SEGMENTS.findIndex((s) => s.id === currentSegment));
-  const progressPercent = ((currentIdx + 1) / SEGMENTS.length) * 100;
+  const progressPercent = (completedSegments.length / SEGMENTS.length) * 100;
   const hasCompletedAny = completedSegments.length > 0;
 
   return (
@@ -34,9 +34,10 @@ export const ProgressBar5: React.FC<ProgressBar5Props> = ({
       <div
         className="relative h-1.5 w-full overflow-hidden rounded-full bg-[var(--sub-color)]/20"
         role="progressbar"
-        aria-valuemin={1}
+        aria-valuemin={0}
         aria-valuemax={SEGMENTS.length}
-        aria-valuenow={currentIdx + 1}
+        aria-valuenow={completedSegments.length}
+        aria-valuetext={`${completedSegments.length} of ${SEGMENTS.length} steps complete`}
         aria-label={`Lesson progress: step ${currentIdx + 1} of ${SEGMENTS.length}, ${SEGMENTS[currentIdx]?.label}`}
       >
         <div
@@ -62,7 +63,7 @@ export const ProgressBar5: React.FC<ProgressBar5Props> = ({
                   type="button"
                   disabled={!isDone || isCurrent}
                   onClick={() => onSelectSegment?.(seg.id)}
-                  className={`rounded px-1.5 py-0.5 transition ${
+                  className={`min-h-11 min-w-11 rounded px-1.5 py-0.5 transition ${
                     isCurrent
                       ? "text-[var(--main-color)] font-semibold cursor-default"
                       : "text-[var(--sub-color)] hover:text-[var(--main-color)] underline underline-offset-2 cursor-pointer"

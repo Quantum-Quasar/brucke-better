@@ -6,31 +6,16 @@
 // produces ONE cell from the two laws that meet there — then the whole grid
 // reveals, so the exercise teaches far more than the single answer it graded.
 
-import React, { useState, useEffect, useRef } from "react";
-import { Grid3x3, Check, AlertCircle } from "lucide-react";
-import { GermanCharBar } from "@/components/common/GermanCharBar";
+import React, { useState } from "react";
+import { Grid3x3, Check } from "lucide-react";
+import { ProductionAnswerInput } from "./inputs/ProductionAnswerInput";
+import { ExerciseVocabHints } from "./ExerciseVocabHints";
 import { ErrorFeedbackSheet } from "./ErrorFeedbackSheet";
 import { SuccessFeedbackSheet } from "./SuccessFeedbackSheet";
-import { gradeLessonAnswer } from "@/lib/lesson-grading";
-import { getLanguageDefinition } from "@/data/languages";
-import { useAppStore } from "@/lib/store";
-import { soundEngine } from "@/lib/sound";
-import { affirmationFor } from "@/lib/shift-diagnosis";
-import { diagnoseExerciseAttempt } from "@/lib/error-diagnosis";
-import type { ExerciseDiagnosis, ExerciseItem } from "@/lib/types";
+import { useProductionAttempt } from "./use-production-attempt";
+import type { ExerciseWidgetProps } from "./exercise-widget-props";
 
-interface FamilyMatrixExerciseProps {
-  exercise: ExerciseItem;
-  isRetry?: boolean;
-  onSuccess: () => void;
-  onError: (errorType: "spelling" | "umlaut" | "capitalization") => void;
-  onQueueRetry?: () => void;
-  /** TM-6: the learner got it right but did not trust it (guidebook §1.8/§1.9) */
-  onFlagGuessed?: () => void;
-  onPurpleForfeit?: () => void;
-}
-
-export const FamilyMatrixExercise: React.FC<FamilyMatrixExerciseProps> = ({
+export const FamilyMatrixExercise: React.FC<ExerciseWidgetProps> = ({
   exercise,
   isRetry = false,
   onSuccess,
@@ -38,88 +23,26 @@ export const FamilyMatrixExercise: React.FC<FamilyMatrixExerciseProps> = ({
   onQueueRetry,
   onFlagGuessed,
 }) => {
-  const [userInput, setUserInput] = useState("");
-  const [revealed, setRevealed] = useState(false);
-  const [verifiedAttemptText, setVerifiedAttemptText] = useState("");
-  const [almostWarningNote, setAlmostWarningNote] = useState<string | undefined>(undefined);
-  const [showErrorSheet, setShowErrorSheet] = useState(false);
-  const [showSuccessSheet, setShowSuccessSheet] = useState(false);
-  const [failedAttemptText, setFailedAttemptText] = useState("");
-  const [failedDiagnosis, setFailedDiagnosis] = useState<ExerciseDiagnosis | undefined>(undefined);
-  const [isCapsLock, setIsCapsLock] = useState(false);
-
-  const inputRef = useRef<HTMLInputElement>(null);
-  const tolerance = useAppStore((s) => s.tolerance);
-  const settings = useAppStore((s) => s.settings);
-  const activeLanguageId = useAppStore((s) => s.activeLanguageId);
-  const language = getLanguageDefinition(activeLanguageId);
+  const [showFamily, setShowFamily] = useState(false);
+  const {
+    inputRef, settings, language, userInput, setUserInput, feedbackNote, setFeedbackNote,
+    affirmation, acceptedTarget, sheetVariant, verifiedAttemptText, almostWarningNote,
+    showErrorSheet, showSuccessSheet, failedAttemptText, failedDiagnosis,
+    resetCurrentExercise, handleVerify, handleSuccessContinue, handleErrorContinue,
+  } = useProductionAttempt({
+    exercise, isRetry, onSuccess, onError, onQueueRetry,
+    emptyMessage: "Build the missing form before checking.",
+    exactMessage: "Spot On! Perfect.",
+    onIncorrect: () => setShowFamily(true),
+    onReset: () => setShowFamily(false),
+  });
+  const revealed = showFamily || showSuccessSheet;
 
   const rows = exercise.rows ?? [];
   const columns = exercise.columns ?? [];
   const cells = exercise.cells ?? [];
   const seed = new Set((exercise.seed ?? []).map(([r, c]) => `${r}:${c}`));
   const task = exercise.task ?? { row: 0, column: 0 };
-  const target = exercise.target_answer.trim();
-  const affirmation = affirmationFor(exercise.affirmation, exercise.shift_hint);
-
-  useEffect(() => {
-    setUserInput("");
-    setRevealed(false);
-    setShowErrorSheet(false);
-    setShowSuccessSheet(false);
-    setVerifiedAttemptText("");
-    setAlmostWarningNote(undefined);
-    setTimeout(() => inputRef.current?.focus({ preventScroll: true }), 60);
-  }, [exercise.id]);
-
-  const handleVerify = () => {
-    inputRef.current?.blur();
-    const answer = userInput.trim();
-    if (!answer) return;
-
-    const evalOptions = {
-      umlautTolerance: Boolean(settings.lazyMode ?? tolerance.umlautTolerance),
-      capitalizationTolerance: Boolean(settings.capitalizationTolerance ?? tolerance.capitalizationTolerance),
-      languageId: activeLanguageId,
-      allowGermanRegister: activeLanguageId === "de",
-    };
-    const { result: evaluation } = gradeLessonAnswer([answer], [target], evalOptions, isRetry);
-
-    if (evaluation.accuracy === "exact" || evaluation.accuracy === "almost") {
-      setVerifiedAttemptText(answer);
-      setAlmostWarningNote(evaluation.warningNote);
-      setRevealed(true);
-      setShowSuccessSheet(true);
-      if (
-        evaluation.accuracy === "almost" &&
-        (evaluation.reason === "typo" || evaluation.reason === "sharp-s" || evaluation.reason === "umlaut")
-      ) {
-        onQueueRetry?.();
-      }
-      return;
-    }
-
-    setFailedAttemptText(answer);
-    setFailedDiagnosis(
-      diagnoseExerciseAttempt({
-        attempt: answer,
-        expected: target,
-        acceptedAnswers: exercise.accepted_answers,
-        exerciseType: exercise.type,
-        languageId: activeLanguageId,
-        shiftHint: exercise.shift_hint,
-        authoredDiagnosis: exercise.diagnosis,
-        explanation: exercise.explanation,
-        prompt: exercise.prompt,
-        englishPrompt: exercise.meaning,
-      })
-    );
-    void soundEngine.playError(settings.playSoundOnError, settings.soundVolume);
-    onError(evaluation.reason === "umlaut" ? "umlaut" : "spelling");
-    onQueueRetry?.();
-    setShowErrorSheet(true);
-  };
-
   const taskCell = cells[task.row]?.[task.column];
 
   return (
@@ -139,6 +62,7 @@ export const FamilyMatrixExercise: React.FC<FamilyMatrixExerciseProps> = ({
       </div>
 
       <p className="text-base text-[var(--text-color)] font-bold leading-snug">{exercise.prompt}</p>
+      <ExerciseVocabHints hints={exercise.vocab_hints} languageId={language.id} />
 
       <div role="table" aria-label="Word family" className="grid gap-1.5" style={{ gridTemplateColumns: `minmax(72px, auto) repeat(${Math.max(1, columns.length)}, minmax(0, 1fr))` }}>
         <div role="row" className="contents">
@@ -199,39 +123,21 @@ export const FamilyMatrixExercise: React.FC<FamilyMatrixExerciseProps> = ({
       </div>
 
       <div className="space-y-3">
-        {settings.capsLockWarning && isCapsLock && (
-          <div className="flex items-center gap-1.5 text-xs text-[var(--error-color)] font-mono animate-pulse">
-            <AlertCircle className="w-3.5 h-3.5" />
-            <span>caps lock is on</span>
-          </div>
-        )}
-        <input
-          ref={inputRef}
-          type="text"
+        <ProductionAnswerInput
+          inputRef={inputRef}
           value={userInput}
-          aria-label={
-            taskCell
-              ? `The ${columns[task.column]} form of ${rows[task.row]}`
-              : `Family grid cell answer in ${language.name}`
-          }
-          lang={language.id}
-          spellCheck={false}
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="off"
-          onChange={(e) => setUserInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && userInput.trim()) {
-              e.preventDefault();
-              handleVerify();
-            }
-            if (e.getModifierState) setIsCapsLock(e.getModifierState("CapsLock"));
-          }}
+          onChange={(value) => { setUserInput(value); setFeedbackNote(null); }}
+          onVerify={handleVerify}
+          onReset={resetCurrentExercise}
+          label={taskCell
+            ? `The ${columns[task.column]} form of ${rows[task.row]}`
+            : `Family grid cell answer in ${language.name}`}
+          languageId={language.id}
           placeholder={taskCell ? `the ${columns[task.column]} form of ${rows[task.row]}…` : "build the cell…"}
-          disabled={revealed}
-          className="w-full bg-[var(--bg-color)] border border-[var(--sub-color)]/40 rounded px-4 py-3 text-lg font-mono focus:border-[var(--main-color)] outline-none disabled:opacity-50"
+          readOnly={revealed}
+          settings={settings}
         />
-        <GermanCharBar inputRef={inputRef} value={userInput} onChange={setUserInput} />
+        {feedbackNote && !revealed && <p role="status" className="text-xs text-[var(--sub-color)]">{feedbackNote}</p>}
         {userInput.trim() && !revealed && (
           <button
             onClick={handleVerify}
@@ -243,7 +149,8 @@ export const FamilyMatrixExercise: React.FC<FamilyMatrixExerciseProps> = ({
         {!revealed && (
           <button
             onClick={() => {
-              setRevealed(true);
+              setShowFamily(true);
+              onError("spelling");
               onQueueRetry?.();
             }}
             className="w-full py-2 text-xs text-[var(--sub-color)] hover:text-[var(--text-color)]"
@@ -253,11 +160,7 @@ export const FamilyMatrixExercise: React.FC<FamilyMatrixExerciseProps> = ({
         )}
         {revealed && !showSuccessSheet && !showErrorSheet && (
           <button
-            onClick={() => {
-              setUserInput("");
-              setRevealed(false);
-              onSuccess();
-            }}
+            onClick={isRetry ? resetCurrentExercise : onSuccess}
             className="w-full py-3 rounded bg-[var(--main-color)] text-[var(--bg-color)] font-semibold"
           >
             Continue
@@ -268,36 +171,26 @@ export const FamilyMatrixExercise: React.FC<FamilyMatrixExerciseProps> = ({
       {showSuccessSheet && (
         <SuccessFeedbackSheet
           onFlagGuessed={!isRetry ? onFlagGuessed : undefined}
-          targetAnswer={target}
+          targetAnswer={acceptedTarget}
+          variant={sheetVariant}
           meaning={exercise.meaning}
           explanation={exercise.explanation}
+          vocabHints={exercise.vocab_hints}
           userAttempt={verifiedAttemptText}
           warningNote={almostWarningNote}
           affirmation={affirmation}
-          onContinue={() => {
-            setShowSuccessSheet(false);
-            setUserInput("");
-            setRevealed(false);
-            onSuccess();
-          }}
+          onContinue={handleSuccessContinue}
         />
       )}
 
       {showErrorSheet && (
         <ErrorFeedbackSheet
           userInput={failedAttemptText}
-          expectedAnswer={target}
+          expectedAnswer={acceptedTarget}
           shiftRule={exercise.shift_hint}
           explanation={exercise.explanation}
           diagnosis={failedDiagnosis}
-          onContinue={() => {
-            setShowErrorSheet(false);
-            setRevealed(true);
-            setUserInput("");
-            if (!isRetry) {
-              onSuccess();
-            }
-          }}
+          onContinue={handleErrorContinue}
         />
       )}
 

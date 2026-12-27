@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { ProductionAnswerInput } from "./inputs/ProductionAnswerInput";
 import { ProductionAnswerActions } from "./ProductionAnswerActions";
+import { ExerciseVocabHints } from "./ExerciseVocabHints";
 import { VoiceStatusBanner } from "@/components/common/VoiceStatusBanner";
 import { MicrophonePractice } from "@/components/common/MicrophonePractice";
 import { ErrorFeedbackSheet } from "./ErrorFeedbackSheet";
@@ -171,6 +172,8 @@ export const SpokenTurnReplyExercise: React.FC<SpokenTurnReplyExerciseProps> = (
         </div>
       </div>
 
+      <ExerciseVocabHints hints={exercise.vocab_hints} languageId={language.id} />
+
       {/* Optional Cue Ladder */}
       {(cuesRevealed > 0 || (cues.length > 0 && status === "idle")) && (
         <div className="space-y-2">
@@ -245,7 +248,7 @@ export const SpokenTurnReplyExercise: React.FC<SpokenTurnReplyExerciseProps> = (
       {showErrorSheet && (
         <ErrorFeedbackSheet
           userInput={failedAttemptText}
-          expectedAnswer={target}
+          expectedAnswer={acceptedTarget}
           englishPrompt={exercise.prompt}
           shiftRule={exercise.shift_hint}
           explanation={exercise.explanation}

@@ -4,7 +4,7 @@
 // exact/almost/incorrect hand-off to the success or error sheet. Each exercise
 // keeps only its own prompt and answer-entry surface.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import {
   arrangeTilesDeterministically,
   capitalizeAssembledTileAnswer,
@@ -89,7 +89,7 @@ export function useProductionAttempt({
   const target = exercise.target_answer.trim();
   const affirmation = affirmationFor(exercise.affirmation, exercise.shift_hint);
 
-  const resetCurrentExercise = useCallback(() => {
+  const resetCurrentExercise = () => {
     verifyingRef.current = false;
     usedTileAssemblyRef.current = false;
     setUserInput("");
@@ -105,12 +105,11 @@ export function useProductionAttempt({
     setFailedDiagnosis(undefined);
     onReset?.();
     setTimeout(() => inputRef.current?.focus({ preventScroll: focusPreventScroll }), focusDelayMs);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [exercise.id]);
+  };
 
+  const resetOnChange = useEffectEvent(resetCurrentExercise);
   useEffect(() => {
-    resetCurrentExercise();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    resetOnChange();
   }, [exercise.id]);
 
   const insertWord = (word: string) => {
@@ -152,6 +151,7 @@ export function useProductionAttempt({
         umlautTolerance: Boolean(settings.lazyMode ?? tolerance.umlautTolerance),
         capitalizationTolerance: Boolean(settings.capitalizationTolerance ?? tolerance.capitalizationTolerance),
         languageId: activeLanguageId,
+        assembledFromTiles: usedTileAssemblyRef.current,
       },
       isRetry,
       wordBank
@@ -215,10 +215,12 @@ export function useProductionAttempt({
   };
 
   const handleErrorContinue = () => {
+    verifyingRef.current = false;
     setShowErrorSheet(false);
     setStatus("idle");
     setFeedbackNote(null);
     if (isRetry) {
+      usedTileAssemblyRef.current = false;
       setUserInput("");
       setTimeout(() => inputRef.current?.focus({ preventScroll: focusPreventScroll }), focusDelayMs);
     } else {
@@ -237,7 +239,11 @@ export function useProductionAttempt({
     target,
     affirmation,
     userInput,
-    setUserInput,
+    setUserInput: (value: string) => {
+      // Tile insertion calls setUserInput with a function updater; keep its assembly flag.
+      if (typeof value === "string") usedTileAssemblyRef.current = false;
+      setUserInput(value);
+    },
     cuesRevealed,
     status,
     setStatus,

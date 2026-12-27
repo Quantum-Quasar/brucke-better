@@ -15,7 +15,7 @@ const exercise: ExerciseItem = {
 };
 
 describe("production exercise grading", () => {
-  it.each(["transcribe", "dictation", "spoken_turn_reply", "pronoun_compression"] as const)(
+  it.each(["transcribe", "dictation", "spoken_turn_reply", "pronoun_compression", "family_matrix"] as const)(
     "accepts authored alternatives for %s and returns the accepted target for feedback",
     (type) => {
       const graded = gradeExerciseAttempt({ ...exercise, type }, ["Zeit habe ich keine"], options);
@@ -25,11 +25,27 @@ describe("production exercise grading", () => {
       expect(graded.diagnosis).toBeUndefined();
     },
   );
-  it("does not turn a selected distractor into a tolerated spelling slip", () => {
-    const item: ExerciseItem = { ...exercise, type: "shift_select", target_answer: "Wasser", accepted_answers: [] };
+  it.each(["shift_select", "literal_gloss"] as const)("does not grade a %s distractor as a spelling slip", (type) => {
+    const item: ExerciseItem = { ...exercise, type, target_answer: "Wasser", accepted_answers: [] };
     expect(gradeExerciseAttempt(item, ["Waser"], options).result.accuracy).toBe("incorrect");
     expect(gradeExerciseAttempt(item, ["wasser"], { ...options, capitalizationTolerance: true }).result.accuracy).toBe("incorrect");
     expect(gradeExerciseAttempt(item, ["Wasser"], options).result.accuracy).toBe("exact");
+  });
+
+  it("requires taught German clause commas in typing, but not when assembling words from tiles", () => {
+    const item: ExerciseItem = { ...exercise, target_answer: "Ich hoffe, du hast Lust", accepted_answers: [] };
+    const missing = ["Ich hoffe du hast Lust"];
+    for (const answer of [missing, ["Ich hoffe du, hast Lust"]]) {
+      expect(gradeExerciseAttempt(item, answer, options)).toMatchObject({
+        result: { accuracy: "incorrect" }, queueRetry: true, diagnosis: { category: "Punctuation" },
+      });
+    }
+    expect(gradeExerciseAttempt(item, ["Ich hoffe, du hast Lust."], options).result.accuracy).toBe("exact");
+    expect(gradeExerciseAttempt(item, missing, { ...options, assembledFromTiles: true }, true).result.accuracy).toBe("exact");
+    const builder = { ...item, type: "syntax_builder" as const };
+    expect(gradeExerciseAttempt(builder, missing, options).result.accuracy).toBe("exact");
+    expect(gradeExerciseAttempt(builder, missing, { ...options, assembledFromTiles: false }).result.accuracy).toBe("incorrect");
+    expect(gradeExerciseAttempt({ ...item, type: "dictation" }, missing, options).result.accuracy).toBe("exact");
   });
 
   it("accepts reviewed modal word order without accepting a broken bracket", () => {

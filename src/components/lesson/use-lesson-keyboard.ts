@@ -4,8 +4,8 @@ import { useEffect } from "react";
 import type { LessonSession } from "./lesson-session-types";
 import { hasBlockingKeyboardDialog } from "@/components/common/ModalDialog";
 
-type KeyboardOptions = Pick<LessonSession, "currentSegment" | "retryQueue" | "isLessonFinished" | "goToNextLesson" | "preview" | "markSegmentDone" | "startPractice" | "handleCompleteAll" | "setCurrentSegment">;
-export function useLessonKeyboard({ currentSegment, retryQueue, isLessonFinished, goToNextLesson, preview, markSegmentDone, startPractice, handleCompleteAll, setCurrentSegment }: KeyboardOptions) {
+type KeyboardOptions = Pick<LessonSession, "currentSegment" | "retryQueue" | "isLessonFinished" | "goToNextLesson" | "preview" | "markSegmentDone" | "startPractice" | "handleCompleteAll" | "setCurrentSegment" | "twistResurfaced">;
+export function useLessonKeyboard({ currentSegment, retryQueue, isLessonFinished, goToNextLesson, preview, markSegmentDone, startPractice, handleCompleteAll, setCurrentSegment, twistResurfaced }: KeyboardOptions) {
   // Global keyboard navigation across lesson reading segments (Hook, Pattern, Table, Summary)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -52,7 +52,7 @@ export function useLessonKeyboard({ currentSegment, retryQueue, isLessonFinished
           e.preventDefault();
           setCurrentSegment("pattern");
         }
-      } else if (currentSegment === "summary") {
+      } else if (currentSegment === "summary" && !twistResurfaced) {
         if (!preview && (retryQueue.length === 0 || isLessonFinished)) {
           if (e.key === "Enter" || e.key === " " || e.code === "Space") {
             e.preventDefault();
@@ -65,5 +65,5 @@ export function useLessonKeyboard({ currentSegment, retryQueue, isLessonFinished
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [currentSegment, retryQueue.length, isLessonFinished, goToNextLesson, preview, markSegmentDone, startPractice, handleCompleteAll, setCurrentSegment]);
+  }, [currentSegment, retryQueue.length, isLessonFinished, goToNextLesson, preview, markSegmentDone, startPractice, handleCompleteAll, setCurrentSegment, twistResurfaced]);
 }

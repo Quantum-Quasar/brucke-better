@@ -54,7 +54,7 @@ export function ProductionAnswerInput({
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
           setCapsLock(event.getModifierState("CapsLock"));
-          if (event.nativeEvent.isComposing) return;
+          if (event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
           if (settings.quickRestart === "esc" && event.key === "Escape") {
             event.preventDefault();
             event.stopPropagation();

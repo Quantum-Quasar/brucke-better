@@ -187,12 +187,36 @@ interface LanguageGradingSpec {
 const normalizeGermanUmlauts = (s: string) =>
   s.replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss");
 
-const normalizeGermanDigraphs = (s: string) =>
-  s.replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
-
 // ß → ss with the umlauts left alone, so an error that is *only* about the
 // sharp s (Strasse / Straße) can be told apart from a real umlaut error.
 const foldGermanSharpS = (s: string) => s.replace(/ß/g, "ss");
+
+// Only an authored umlaut can consume an optional e. Folding every "ue"
+// would erase the ending of "neue" in a sentence like "für neue Schüler".
+function matchesGermanSpelling(user: string, target: string, prefix = false): boolean {
+  const typed = foldGermanSharpS(user);
+  const expected = foldGermanSharpS(target);
+  let j = 0;
+  for (let i = 0; i < expected.length; i++) {
+    if (j === typed.length) return prefix;
+    const letter = expected[i];
+    if (typed[j] === letter) {
+      j++;
+      continue;
+    }
+    const base = letter === "ä" ? "a" : letter === "ö" ? "o" : letter === "ü" ? "u" : null;
+    if (base !== typed[j]) return false;
+    j++;
+    // Preserve literal e's following an umlaut (e.g. "früher" vs "Müesli")
+    // before consuming an extra keyboard e.
+    while (expected[i + 1] === "e" && typed[j] === "e") {
+      i++;
+      j++;
+    }
+    if (typed[j] === "e") j++;
+  }
+  return j === typed.length;
+}
 
 // Rich-text sources (iOS smart punctuation, Word, web copy) hand us U+2019
 // where the learner's keyboard produces ASCII '. Fold them before grading so
@@ -242,12 +266,7 @@ const LANGUAGE_GRADING_SPECS: Record<string, LanguageGradingSpec> = {
     diacriticWarningLabel: "umlauts",
     stripLeadingPunctuation: (s) => s,
     normalizeDiacritics: normalizeGermanUmlauts,
-    matchesDiacritics: (userLower, targetLower) =>
-      normalizeGermanUmlauts(userLower) === normalizeGermanUmlauts(targetLower) ||
-      normalizeGermanDigraphs(userLower) === normalizeGermanDigraphs(targetLower) ||
-      ((/[äöü]/.test(userLower) || /[äöü]/.test(targetLower)) &&
-        normalizeGermanUmlauts(userLower.replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u")) ===
-          normalizeGermanUmlauts(targetLower.replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u"))),
+    matchesDiacritics: matchesGermanSpelling,
     infinitiveEndings: ["en", "n"],
     stripArticle: (s) =>
       s
@@ -321,16 +340,34 @@ function resolveActiveGradingSpec(options?: EvaluationOptions): LanguageGradingS
 
 const stripTrailingPunctuation = (s: string) => s.replace(/[.,!?;:]+$/, "").trim();
 
-// Commas inside a sentence are punctuation, not spelling. Tile exercises cannot
-// produce them (tiles drop trailing punctuation) and a learner who types a
-// sentence without them has still said the sentence correctly, so they are
-// ignored when comparing — the learner still sees the target with its commas.
+// Compare spelling independently of punctuation. The exercise grader checks
+// taught clause breaks separately for typed production, never for tile answers.
 const foldCommas = (s: string, spec: LanguageGradingSpec) =>
   spec
     .stripLeadingPunctuation(stripTrailingPunctuation(normalizeTypographicQuotes(s)))
     .replace(/\s*,\s*/g, " ")
     .replace(/\s{2,}/g, " ")
     .trim();
+
+/** Validate a whole proposed edit or paste against every possible answer. */
+export function matchesAnswerPrefix(
+  value: string,
+  targets: readonly string[],
+  languageId: string,
+  lazyMode: boolean,
+): boolean {
+  const spec = resolveActiveGradingSpec({ languageId });
+  const prefix = foldCommas(value, spec).toLowerCase();
+  const folded = lazyMode && spec.id !== "de" ? spec.normalizeDiacritics(prefix) : prefix;
+  return targets.some((target) => {
+    const expected = foldCommas(target, spec).toLowerCase();
+    if (expected.startsWith(prefix)) return true;
+    if (!lazyMode) return false;
+    return spec.id === "de"
+      ? matchesGermanSpelling(prefix, expected, true)
+      : spec.normalizeDiacritics(expected).startsWith(folded);
+  });
+}
 
 function germanCaseWarning(user: string, target: string): string {
   if (target.includes(" ") && user.length === target.length && user.slice(1) === target.slice(1)) {

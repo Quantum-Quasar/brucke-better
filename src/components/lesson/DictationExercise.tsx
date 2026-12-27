@@ -12,14 +12,15 @@
 // shown, audio still available if they want it). Never a penalty, never a blocker.
 
 import React, { useState, useEffect } from "react";
-import { Volume2, EarOff, Lightbulb, Quote, Sparkles } from "lucide-react";
+import { Volume2, EarOff, Lightbulb, Quote } from "lucide-react";
 import { ProductionAnswerInput } from "./inputs/ProductionAnswerInput";
 import { VoiceStatusBanner } from "@/components/common/VoiceStatusBanner";
 import { ErrorFeedbackSheet } from "./ErrorFeedbackSheet";
 import { SuccessFeedbackSheet } from "./SuccessFeedbackSheet";
 import { playTargetAudio } from "@/lib/audio";
 import { useAppStore } from "@/lib/store";
-import { hasBlockingKeyboardDialog } from "@/components/common/ModalDialog";
+import { useExerciseShortcuts } from "./use-exercise-shortcuts";
+import { ExerciseVocabHints } from "./ExerciseVocabHints";
 import { LISTENING_SKIP_MS, isListeningSkipped } from "@/lib/listening";
 import { useProductionAttempt } from "./use-production-attempt";
 import type { ExerciseItem } from "@/lib/types";
@@ -47,6 +48,9 @@ export const DictationExercise: React.FC<DictationExerciseProps> = ({
 }) => {
   const [replaysUsed, setReplaysUsed] = useState(0);
   const skipListeningFor = useAppStore((s) => s.skipListeningFor);
+  const [skippedThisItem, setSkippedThisItem] = useState(false);
+  const listeningOff = isListeningSkipped(useAppStore((s) => s.settings.listeningSkippedUntil));
+  const textFallback = listeningOff || skippedThisItem;
   const {
     inputRef,
     settings,
@@ -56,7 +60,6 @@ export const DictationExercise: React.FC<DictationExerciseProps> = ({
     setUserInput,
     cuesRevealed,
     cues,
-    target,
     status,
     sheetVariant,
     feedbackNote,
@@ -80,7 +83,7 @@ export const DictationExercise: React.FC<DictationExerciseProps> = ({
     onError,
     onQueueRetry,
     onPurpleForfeit,
-    emptyMessage: "Write down what you heard before checking.",
+    emptyMessage: textFallback ? "Copy the sentence before checking." : "Write down what you heard before checking.",
     exactMessage: "Spot On! Perfect.",
     guardDuplicateVerify: true,
     focusDelayMs: 80,
@@ -92,9 +95,7 @@ export const DictationExercise: React.FC<DictationExerciseProps> = ({
 
   const spoken = exercise.spoken ?? exercise.target_answer;
   const replayBudget = exercise.replays ?? 2;
-  const [skippedThisItem, setSkippedThisItem] = React.useState(false);
-  const listeningOff = isListeningSkipped(settings.listeningSkippedUntil);
-  const textFallback = listeningOff || skippedThisItem;
+  const prompt = textFallback ? `Type the ${language.name} sentence exactly as written` : exercise.prompt;
 
   const play = () => {
     if (replaysUsed >= replayBudget) return;
@@ -106,49 +107,27 @@ export const DictationExercise: React.FC<DictationExerciseProps> = ({
   // `resetCurrentExercise` already counts that first hearing; the functional update
   // only matters if listening was toggled back on after the reset.
   useEffect(() => {
-    if (listeningOff) return;
+    if (textFallback) return;
     const t = setTimeout(() => {
       playTargetAudio(spoken);
       setReplaysUsed((n) => (n < 1 ? 1 : n));
     }, 400);
     return () => clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [exercise.id, listeningOff]);
+  }, [exercise.id, textFallback, spoken]);
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || hasBlockingKeyboardDialog() || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return;
-      if (settings.quickRestart === "esc" && e.key === "Escape") {
-        e.preventDefault();
-        resetCurrentExercise();
-        return;
-      }
-      if (showErrorSheet || showSuccessSheet) return;
-      if (e.key === "Enter") {
-        const active = document.activeElement;
-        // a focused button/anchor owns its own Enter (native activation)
-        if (
-          active instanceof HTMLElement &&
-          (active.tagName === "BUTTON" ||
-            active.tagName === "A" ||
-            active.getAttribute("role") === "button")
-        ) {
-          return;
-        }
-        const isInput = document.activeElement === inputRef.current;
-        if (!isInput && userInput.trim()) {
-          e.preventDefault();
-          handleVerify();
-        }
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userInput, showErrorSheet, showSuccessSheet, settings, cuesRevealed]);
+  useExerciseShortcuts((e) => {
+    if (showErrorSheet || showSuccessSheet) return;
+    if (settings.quickRestart === "esc" && e.key === "Escape") {
+      e.preventDefault();
+      resetCurrentExercise();
+    } else if (e.key === "Enter" && userInput.trim()) {
+      e.preventDefault();
+      handleVerify();
+    }
+  });
 
   return (
-    <div className="p-6 rounded-lg bg-[var(--sub-alt-color)] border border-[var(--main-color)]/25 space-y-5 shadow-lg font-mono">
+    <div role="group" aria-label={prompt} data-exercise-type={exercise.type} className="p-6 rounded-lg bg-[var(--sub-alt-color)] border border-[var(--main-color)]/25 space-y-5 shadow-lg font-mono">
       <div className="flex items-center justify-between border-b border-[var(--sub-color)]/15 pb-3">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-[var(--main-color)]" />
@@ -163,7 +142,7 @@ export const DictationExercise: React.FC<DictationExerciseProps> = ({
         )}
       </div>
 
-      <p className="text-base text-[var(--text-color)] font-bold leading-snug">{exercise.prompt}</p>
+      <p className="text-base text-[var(--text-color)] font-bold leading-snug">{prompt}</p>
       <VoiceStatusBanner allowSkipListening />
 
       {/* the prompt is a sound, not a sentence */}
@@ -225,25 +204,9 @@ export const DictationExercise: React.FC<DictationExerciseProps> = ({
       </div>
       )}
 
-      {!textFallback && exercise.vocab_hints && exercise.vocab_hints.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2 p-3 rounded-lg bg-[var(--bg-color)] border border-[var(--sub-color)]/20 text-xs">
-          <span className="text-[var(--main-color)] font-bold uppercase tracking-wider flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5" /> clue:
-          </span>
-          {exercise.vocab_hints.map((hint) => (
-            <span
-              key={hint.word}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[var(--sub-alt-color)] border border-[var(--sub-color)]/20 text-[var(--text-color)]"
-            >
-              <strong className="text-[var(--main-color)] font-bold">{hint.word}</strong>
-              <span className="text-[var(--sub-color)]">=</span>
-              <span>{hint.translation}</span>
-            </span>
-          ))}
-        </div>
-      )}
+      {!textFallback && <ExerciseVocabHints hints={exercise.vocab_hints} languageId={language.id} />}
 
-      {!listeningOff && cuesRevealed > 0 && (
+      {!textFallback && cuesRevealed > 0 && (
         <ol className="space-y-1.5" aria-live="polite">
           {cues.slice(0, cuesRevealed).map((cue, i) => (
             <li key={i} className="flex items-start gap-2 text-xs text-[var(--text-color)] leading-relaxed">
@@ -253,7 +216,7 @@ export const DictationExercise: React.FC<DictationExerciseProps> = ({
           ))}
         </ol>
       )}
-      {!listeningOff && cuesRevealed < cues.length && (
+      {!textFallback && cuesRevealed < cues.length && (
         <button
           type="button"
           onClick={revealNextCue}
@@ -272,9 +235,9 @@ export const DictationExercise: React.FC<DictationExerciseProps> = ({
           onChange={(value) => { setUserInput(value); setFeedbackNote(null); }}
           onVerify={handleVerify}
           onReset={resetCurrentExercise}
-          label={listeningOff ? `Type the ${language.name} sentence exactly as written` : "Write down the sentence you heard"}
+          label={textFallback ? prompt : "Write down the sentence you heard"}
           languageId={language.id}
-          placeholder={listeningOff ? `Type the ${language.name}…` : "Write down what you heard…"}
+          placeholder={textFallback ? `Type the ${language.name}…` : "Write down what you heard…"}
           readOnly={status === "correct" || status === "almost"}
           settings={settings}
         />
@@ -306,7 +269,7 @@ export const DictationExercise: React.FC<DictationExerciseProps> = ({
       {showErrorSheet && (
         <ErrorFeedbackSheet
           userInput={failedAttemptText}
-          expectedAnswer={target}
+          expectedAnswer={acceptedTarget}
           shiftRule={exercise.shift_hint}
           explanation={exercise.explanation}
           diagnosis={failedDiagnosis}

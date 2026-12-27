@@ -11,12 +11,12 @@ import { useAppStore } from "@/lib/store";
 import { soundEngine } from "@/lib/sound";
 import { getLanguageDefinition } from "@/data/languages";
 import { arrangeTilesDeterministically, lowercaseSentenceStarterTiles } from "./exercise-tiles";
-import { hasBlockingKeyboardDialog } from "@/components/common/ModalDialog";
+import { useExerciseShortcuts } from "./use-exercise-shortcuts";
 import type { LessonTwist } from "@/lib/types";
 
 interface TwistCardProps {
   twist: LessonTwist;
-  /** done(meetAgain) — meetAgain re-surfaces the twist at the end of the session (in-memory only) */
+  /** Request another encounter at summary without affecting graded progress. */
   onDone: (meetAgain: boolean) => void;
 }
 
@@ -25,10 +25,11 @@ export const TwistCard: React.FC<TwistCardProps> = ({ twist, onDone }) => {
   const [revealed, setRevealed] = useState(false);
   const [showWords, setShowWords] = useState(false);
 
+  const inputRef = useRef<HTMLInputElement>(null);
   React.useEffect(() => {
     setShowWords(false);
+    inputRef.current?.focus({ preventScroll: true });
   }, [twist.target_answer]);
-  const inputRef = useRef<HTMLInputElement>(null);
   const settings = useAppStore((s) => s.settings);
   const activeLanguageId = useAppStore((s) => s.activeLanguageId);
   const language = getLanguageDefinition(activeLanguageId);
@@ -55,28 +56,12 @@ export const TwistCard: React.FC<TwistCardProps> = ({ twist, onDone }) => {
   // Enter: reveal while answering, confirm "Got it" once revealed — but only when
   // no control is focused. A focused button ("not yet — meet it again", "skip")
   // keeps its native Enter activation; the shortcut must not override it.
-  React.useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Enter" || e.defaultPrevented || hasBlockingKeyboardDialog() || e.isComposing) return;
-      const target = e.target;
-      if (
-        target instanceof HTMLElement &&
-        (target.tagName === "BUTTON" ||
-          target.tagName === "A" ||
-          target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.getAttribute("role") === "button")
-      ) {
-        return;
-      }
-      if (document.activeElement === inputRef.current) return;
-      e.preventDefault();
-      if (!revealed) handleReveal();
-      else onDone(false);
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [revealed, onDone, handleReveal]);
+  useExerciseShortcuts((e) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    if (!revealed) handleReveal();
+    else onDone(false);
+  });
 
   return (
     <div className="p-6 rounded-lg bg-[var(--sub-alt-color)] border border-[var(--main-color)]/40 space-y-5 shadow-lg font-mono animate-in fade-in duration-200">
@@ -113,7 +98,7 @@ export const TwistCard: React.FC<TwistCardProps> = ({ twist, onDone }) => {
               autoCapitalize="off"
               onChange={(e) => setUserInput(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter") {
+                if (e.key === "Enter" && !e.nativeEvent.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey) {
                   e.preventDefault();
                   e.stopPropagation();
                   handleReveal();

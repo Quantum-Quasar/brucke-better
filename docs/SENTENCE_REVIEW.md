@@ -13,7 +13,7 @@ revisits the sentence exercise that failed, using its existing widget.
 - A first failure is due immediately. Failure notification and lesson retry queueing
   are separate callbacks: one wrong answer counts once, even though a widget also
   requests reinforcement. Later lesson success does not erase the process card.
-- Replays use SM-2/local calendar dates: wrong answers grade Again, assisted or
+- Replays use FSRS/local calendar dates: wrong answers grade Again, assisted or
   spelling-near-miss answers grade Hard, otherwise correct answers grade Good.
   Continuing from wrong-answer feedback cannot overwrite the saved Again grade.
 - Replays never award lesson completion, stars or word mastery, and do not alter

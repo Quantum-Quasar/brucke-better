@@ -11,30 +11,49 @@ const NON_EQUIVALENCE_TYPES = new Set<ExerciseItem["type"]>([
   "reverse_cognate",
 ]);
 
+export function exerciseEquivalence(exercise: ExerciseItem, languageId: string) {
+  const allowV2 = languageId === "de" && !NON_EQUIVALENCE_TYPES.has(exercise.type);
+  const allowRegister = allowV2 && isUnspecifiedYouPrompt(
+    [exercise.prompt, exercise.idea, exercise.english_hint, exercise.reply_idea].filter(Boolean).join(" ")
+  );
+  return { allowV2, allowRegister };
+}
+
+function sameCommaPositions(answer: string, target: string): boolean {
+  const clauses = answer.trim().replace(/[.,!?;:]+$/, "").split(",");
+  const expected = target.split(",");
+  return clauses.length === expected.length && expected.every((clause, index) =>
+    index === expected.length - 1 || clause.trim().split(/\s+/).length === clauses[index].trim().split(/\s+/).length
+  );
+}
+
 /** Resolve equivalent answers, correction requirements, and feedback from one grading policy. */
 export function gradeExerciseAttempt(
   exercise: ExerciseItem,
   answers: string[],
-  options: EvaluationOptions & { languageId: string },
+  options: EvaluationOptions & { languageId: string; assembledFromTiles?: boolean },
   isRetry = false,
   wordBank: readonly string[] = exercise.word_bank ?? [],
 ) {
   const targets = [exercise.target_answer.trim(), ...(exercise.accepted_answers ?? [])];
-  const allowGermanEquivalence = options.languageId === "de" && !NON_EQUIVALENCE_TYPES.has(exercise.type);
-  const promptContext = [exercise.prompt, exercise.idea, exercise.english_hint, exercise.reply_idea]
-    .filter(Boolean)
-    .join(" ");
-  const allowGermanRegister = allowGermanEquivalence && isUnspecifiedYouPrompt(promptContext);
+  const { allowV2, allowRegister } = exerciseEquivalence(exercise, options.languageId);
   const graded = gradeLessonAnswer(
     answers,
     targets,
-    { ...options, allowGermanV2: allowGermanEquivalence, allowGermanRegister },
+    { ...options, allowGermanV2: allowV2, allowGermanRegister: allowRegister },
     isRetry,
   );
   // Selecting a distractor is a decision, not a typed spelling slip.
-  if (exercise.type === "shift_select" && !targets.includes(graded.answer)) {
+  if ((exercise.type === "shift_select" || exercise.type === "literal_gloss") && !targets.includes(graded.answer)) {
     graded.result = { accuracy: "incorrect" };
   }
+  // A typed recall can be a transcribe or the final syntax builder. A bank
+  // answer cannot supply punctuation, so only require commas when typing.
+  const typedSentence = exercise.type === "transcribe" ? !options.assembledFromTiles
+    : exercise.type === "syntax_builder" && options.assembledFromTiles === false;
+  const commaError = typedSentence && options.languageId === "de" && graded.target.includes(",") &&
+    graded.result.accuracy !== "incorrect" && !sameCommaPositions(graded.answer, graded.target);
+  if (commaError) graded.result = { accuracy: "incorrect" };
   const { result } = graded;
   const incorrect = result.accuracy === "incorrect";
   const queueRetry = incorrect || (result.accuracy === "almost" && (
@@ -45,6 +64,8 @@ export function gradeExerciseAttempt(
     : result.reason === "case" ? "capitalization" as const : "spelling" as const;
   const diagnosis = !incorrect
     ? undefined
+    : commaError
+    ? { category: "Punctuation", slip: "Check where the commas go.", cue: `Write the sentence with these breaks: ${graded.target}` }
     : diagnoseExerciseAttempt({
         attempt: graded.answer,
         expected: graded.target || exercise.target_answer.trim(),

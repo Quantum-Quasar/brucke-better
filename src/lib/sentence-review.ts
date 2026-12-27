@@ -19,8 +19,8 @@ export function gradeSentenceCard(card: SentenceCard, grade: ReviewGrade, now = 
 export function failedSentenceCard(lessonId: number, exercise: ExerciseItem, current?: SentenceCard, now = new Date()): SentenceCard {
   const id = sentenceCardId(lessonId, exercise.id);
   const { word_id: _id, ...schedule } = createInitialCard(id);
-  // First failure is immediately actionable. Later failures use the same SM-2
-  // lapse step as review, never silently replacing an established schedule.
+  // First failure is immediately actionable. Later failures use the same review
+  // lapse step, never silently replacing an established schedule.
   if (current) return { ...gradeSentenceCard(current, 1, now), due_date: current.due_date < localDateKey(now) ? current.due_date : localDateKey(now) };
   return { ...schedule, id, lessonId, exerciseId: exercise.id, lapses: 1, due_date: localDateKey(now), last_reviewed: now.toISOString() };
 }

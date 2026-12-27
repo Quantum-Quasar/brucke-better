@@ -253,7 +253,7 @@ export default function PracticeSegment({ session }: { session: LessonSession })
                   // the table, and "resume exercises" must return to the exact
                   // queue position, not restart or drop the reinforcement.
                   onClick={() => setCurrentSegment("table")}
-                  className="text-xs font-mono text-[var(--sub-color)] hover:text-[var(--main-color)] transition cursor-pointer"
+                  className="inline-flex min-h-11 items-center text-xs font-mono text-[var(--sub-color)] hover:text-[var(--main-color)] transition cursor-pointer"
                 >
                   ← Review Transformation Table
                 </button>
@@ -261,7 +261,7 @@ export default function PracticeSegment({ session }: { session: LessonSession })
                   <button
                     type="button"
                     onClick={() => setPracticeIndex((prev) => Math.max(0, prev - 1))}
-                    className="text-xs font-mono text-[var(--sub-color)] hover:text-[var(--main-color)] transition cursor-pointer"
+                    className="inline-flex min-h-11 items-center text-xs font-mono text-[var(--sub-color)] hover:text-[var(--main-color)] transition cursor-pointer"
                   >
                     Previous Problem
                   </button>

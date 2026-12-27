@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { ProductionAnswerInput } from "./inputs/ProductionAnswerInput";
 import { ProductionAnswerActions } from "./ProductionAnswerActions";
+import { ExerciseVocabHints } from "./ExerciseVocabHints";
 import { ErrorFeedbackSheet } from "./ErrorFeedbackSheet";
 import { SuccessFeedbackSheet } from "./SuccessFeedbackSheet";
 import { useProductionAttempt } from "./use-production-attempt";
@@ -45,7 +46,6 @@ export const PronounCompressionExercise: React.FC<PronounCompressionExerciseProp
     settings,
     language,
     wordBank,
-    target,
     affirmation,
     userInput,
     setUserInput,
@@ -173,6 +173,8 @@ export const PronounCompressionExercise: React.FC<PronounCompressionExerciseProp
 
       <p className="text-base text-[var(--text-color)] font-bold leading-snug">{exercise.prompt}</p>
 
+      <ExerciseVocabHints hints={exercise.vocab_hints} languageId={language.id} />
+
       {/* Unfolded Clause Card */}
       <div className="relative p-5 rounded-xl bg-[var(--bg-color)] border border-[var(--main-color)]/25 space-y-3 overflow-hidden">
         <div className="flex items-center justify-between">
@@ -285,7 +287,7 @@ export const PronounCompressionExercise: React.FC<PronounCompressionExerciseProp
       {showErrorSheet && (
         <ErrorFeedbackSheet
           userInput={failedAttemptText}
-          expectedAnswer={target}
+          expectedAnswer={acceptedTarget}
           englishPrompt={exercise.prompt}
           shiftRule={exercise.shift_hint}
           explanation={exercise.explanation}

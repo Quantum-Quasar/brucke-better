@@ -58,10 +58,10 @@ export const useLessonSession = ({
   // purple star ledger: stays false only when the retry queue was never touched all lesson
   const [everQueued, setEverQueued] = useState(savedProgress?.everQueued ?? false);
   // TM-5a: the twist card runs after the last exercise, before the reinforcement queue
-  const [twistPhase, setTwistPhase] = useState(false);
-  const [twistCompleted, setTwistCompleted] = useState(false);
-  // TM-5a: "not yet" re-surfaces the twist at the end of the session (in-memory only)
-  const [twistMeetAgain, setTwistMeetAgain] = useState(false);
+  const [twistPhase, setTwistPhase] = useState(Boolean(lesson.twist && savedProgress?.twistPhase && !inRetryPhase));
+  const twistCompleted = Boolean(lesson.twist && (inRetryPhase || completedSegments.includes("practice")));
+  // "Not yet" stays pending until the learner finishes the summary repeat.
+  const [twistMeetAgain, setTwistMeetAgain] = useState(Boolean(lesson.twist && savedProgress?.twistMeetAgain));
   const [twistResurfaced, setTwistResurfaced] = useState(false);
   // TM-4c queue mercy: failed attempts per exercise id in the reinforcement phase
   const [failCounts, setFailCounts] = useState<Record<string, number>>({});
@@ -107,6 +107,8 @@ export const useLessonSession = ({
   useLessonProgress({
     lesson, preview, languageId, storeLanguageId, currentSegment, practiceIndex,
     completedSegments, everQueued, retryQueue, inRetryPhase, retryIndex,
+    twistPhase, twistMeetAgain: twistMeetAgain || twistResurfaced,
+    setTwistPhase, setTwistMeetAgain, setTwistResurfaced,
     setCurrentSegment, setPracticeIndex, setCompletedSegments, setEverQueued,
     setRetryQueue, setInRetryPhase, setRetryIndex, setIsLessonFinished,
   });
@@ -147,9 +149,12 @@ export const useLessonSession = ({
   };
 
   const handleTwistDone = (meetAgain: boolean) => {
+    setTwistMeetAgain(meetAgain);
+    if (currentSegment === "summary") {
+      setTwistResurfaced(false);
+      return;
+    }
     setTwistPhase(false);
-    setTwistCompleted(true);
-    if (meetAgain) setTwistMeetAgain(true);
     advanceAfterInitialRun();
   };
 
@@ -197,9 +202,12 @@ export const useLessonSession = ({
     }
   };
 
+  const autoCompletedRef = useRef(false);
   const handleCompleteAll = () => {
-    if (preview) return;
+    if (preview || autoCompletedRef.current || retryQueue.length > 0) return;
+    if (languageId && storeLanguageId !== languageId) return;
     if (!completedSegments.includes("practice")) return;
+    autoCompletedRef.current = true;
     completeLesson(lesson.id, { perfect: !everQueued, nextLessonId });
     if (nextLessonId && typeof window !== "undefined") {
       prefetchLesson(activeLanguageId, nextLessonId);
@@ -217,17 +225,13 @@ export const useLessonSession = ({
 
   // Reaching the summary is the completion point. Persist it immediately so
   // Back to Trail / the Trail tab cannot silently discard a finished lesson.
-  const autoCompletedRef = useRef(false);
+  const completeAtSummary = React.useEffectEvent(handleCompleteAll);
   React.useEffect(() => {
-    if (preview || autoCompletedRef.current) return;
-    if (languageId && storeLanguageId !== languageId) return;
-    if (currentSegment !== "summary" || retryQueue.length > 0) return;
-    // Do not award completion if the learner jumped straight to summary via
-    // the segment bar without finishing the practice.
-    if (!completedSegments.includes("practice")) return;
-    autoCompletedRef.current = true;
-    handleCompleteAll();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!completedSegments.includes("practice")) {
+      autoCompletedRef.current = false;
+      return;
+    }
+    if (currentSegment === "summary") completeAtSummary();
   }, [preview, currentSegment, retryQueue.length, completedSegments, languageId, storeLanguageId]);
 
   const nextLesson = nextLessonId ? nextLessonMeta : undefined;
@@ -245,32 +249,41 @@ export const useLessonSession = ({
     !practiceCompleted &&
     (practiceIndex > 0 || inRetryPhase || retryQueue.length > 0 || everQueued || twistCompleted || twistPhase);
 
+  const resetPracticeRun = () => {
+    setPracticeIndex(0);
+    setRetryIndex(0);
+    setInRetryPhase(false);
+    setRetryQueue([]);
+    setEverQueued(false);
+    setTwistPhase(false);
+    setTwistMeetAgain(false);
+    setTwistResurfaced(false);
+    setFailCounts({});
+    setMercyRevealFor(null);
+    setRetryAttempts({});
+    // A replay is not a finished run. Leaving the old practice/summary marks in
+    // place let a learner skip straight to summary from the table and mint a
+    // purple star without answering anything.
+    setCompletedSegments((prev) => prev.filter((segment) => segment !== "practice" && segment !== "summary"));
+    autoCompletedRef.current = false;
+    setIsLessonFinished(false);
+  };
+
   const startPractice = () => {
     // Only a fresh start or a replay after completion resets the ledger. Wiping
     // the retry queue on a mid-lesson table detour laundered a missed exercise
     // into a flawless (purple) run and dropped the reinforcement the learner was
     // promised.
-    if (!resumingPractice) {
-      setPracticeIndex(0);
-      setRetryIndex(0);
-      setInRetryPhase(false);
-      setRetryQueue([]);
-      setEverQueued(false);
-      setTwistPhase(false);
-      setTwistCompleted(false);
-      setTwistMeetAgain(false);
-      setTwistResurfaced(false);
-      setFailCounts({});
-      setMercyRevealFor(null);
-      setRetryAttempts({});
-      // A replay is not a finished run. Leaving the old practice/summary marks in
-      // place let a learner skip straight to summary from the table and mint a
-      // purple star without answering anything.
-      setCompletedSegments((prev) => prev.filter((segment) => segment !== "practice" && segment !== "summary"));
-      autoCompletedRef.current = false;
-      setIsLessonFinished(false);
-    }
+    if (!resumingPractice) resetPracticeRun();
     markSegmentDone("table", "practice");
+  };
+
+  // Jumping straight to a completed Practice tab is a replay too: reset the run
+  // ledger so it starts at problem 1 and the second summary records completion.
+  const selectSegment = (next: React.SetStateAction<LessonSegment>) => {
+    const target = typeof next === "function" ? next(currentSegment) : next;
+    if (target === "practice" && completedSegments.includes("practice")) resetPracticeRun();
+    setCurrentSegment(next);
   };
 
   const stickyAction = (() => {
@@ -310,7 +323,7 @@ export const useLessonSession = ({
     return retryVariant(queued, queued ? retryAttempts[queued.id] ?? 0 : 0);
   }, [inRetryPhase, retryQueue, retryIndex, retryAttempts, practiceIndex, lesson.exercises]);
   useLessonKeyboard({
-    currentSegment, retryQueue, isLessonFinished, goToNextLesson, preview,
+    currentSegment, retryQueue, isLessonFinished, goToNextLesson, preview, twistResurfaced,
     markSegmentDone, startPractice, handleCompleteAll, setCurrentSegment,
   });
 
@@ -324,7 +337,7 @@ export const useLessonSession = ({
     isReading,
     goToNextLesson,
     currentSegment,
-    setCurrentSegment,
+    setCurrentSegment: selectSegment,
     practiceIndex,
     setPracticeIndex,
     retryQueue,
