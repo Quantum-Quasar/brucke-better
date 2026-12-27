@@ -38,7 +38,7 @@ export default defineConfig({
     port: PORT,
     // Next.js dev server binds process.env.PORT
     env: { ...process.env, PORT: String(PORT) },
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !process.env.CI && process.env.PLAYWRIGHT_REUSE_SERVER === "1",
     timeout: 180_000,
     stdout: "ignore",
     stderr: "pipe",
