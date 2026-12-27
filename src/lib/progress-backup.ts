@@ -1,6 +1,7 @@
 import { readStorageJson, writeStorageJson } from "@/lib/safe-storage";
 import type { AppState } from "./store/types";
 import { sliceFromMirrors } from "./store/progress-state";
+import { loadMistakes } from "./mistake-notebook";
 
 const REMINDER_KEY = "brucke_backup_reminder_v1";
 export const BACKUP_STATUS_EVENT = "brucke-backup-status";
@@ -11,20 +12,26 @@ export interface BackupReminderState {
   remindAfter: number;
 }
 
+export const BACKUP_VERSION = 2;
+
 export function createProgressBackup(state: AppState, now = new Date()) {
+  const active = sliceFromMirrors(state);
   return {
     timestamp: now.toISOString(),
-    version: 2,
+    version: BACKUP_VERSION,
+    appVersion: process.env.NEXT_PUBLIC_APP_VERSION || "dev",
+    dataVersion: process.env.NEXT_PUBLIC_CONTENT_VERSION || "dev",
+    mistakeNotebook: loadMistakes(),
     activeLanguageId: state.activeLanguageId,
     progressByLanguage: {
       ...state.progressByLanguage,
-      [state.activeLanguageId]: sliceFromMirrors(state),
+      [state.activeLanguageId]: active,
     },
     seenIntroLanguages: state.seenIntroLanguages,
     starredWordIds: state.starredWordIds,
     settings: state.settings,
     tolerance: state.tolerance,
-    ...sliceFromMirrors(state),
+    ...active,
     preferredReviewMode: state.preferredReviewMode,
     hasCompletedOnboarding: state.hasCompletedOnboarding,
     hasSeenGenderIntro: state.hasSeenGenderIntro,
@@ -61,7 +68,7 @@ function saveReminder(value: BackupReminderState) {
 
 export function downloadProgressBackup(state: AppState) {
   const now = new Date();
-  const blob = new Blob([JSON.stringify(createProgressBackup(state, now), null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify(createProgressBackup(state, now))], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;

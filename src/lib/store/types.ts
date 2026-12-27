@@ -42,6 +42,8 @@ export type ProgressVersions = Record<VersionedField, Record<string, string>>;
 export interface ReviewSnapshot {
   card: SRSCard;
   mastery: MasteryState | null;
+  /** True when the card did not exist before this session graded it. */
+  wasAbsent?: boolean;
   /**
    * The card's progress version right after this session graded it. restoreSrsCard
    * only undoes while the live card still carries this version; if another tab (or
@@ -178,7 +180,7 @@ export interface AppState {
    * overwrote. Pass `{ reread: true }` to deliberately re-read storage (a
    * cross-tab `storage` event, or a test that re-seeds storage).
    */
-  hydrateFromStorage: (options?: { reread?: boolean; snapshot?: string; source?: "broadcast" }) => void;
+  hydrateFromStorage: (options?: { reread?: boolean; snapshot?: string; source?: "broadcast" | "indexedDB" }) => void;
   importBackupState: (payload: unknown) => boolean;
 }
 

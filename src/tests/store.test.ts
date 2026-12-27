@@ -128,6 +128,8 @@ describe("App Store & User Progress State", () => {
     const sampleState = {
       completedLessons: [1, 2],
       currentLessonId: 3,
+      progressResetAt: useAppStore.getState().progressResetAt,
+      progressResetActor: useAppStore.getState().progressResetActor,
       wordMastery: { Schiff: "mastered" },
       srsCards: {},
       weeklyActivity: [true, false, false, false, false, false, false],
@@ -252,6 +254,8 @@ describe("App Store & User Progress State", () => {
       STORAGE_KEY,
       JSON.stringify({
         activeLanguageId: "es",
+        progressResetAt: useAppStore.getState().progressResetAt,
+        progressResetActor: useAppStore.getState().progressResetActor,
         progressByLanguage: {
           es: {
             completedLessons: [1, 2],

@@ -68,6 +68,27 @@ describe("backup import rejects entirely-corrupt progress instead of wiping it",
     expect(useAppStore.getState().wordMastery.haus).toBe("mastered");
     expect(useAppStore.getState().progressResetAt).toBe(before.progressResetAt);
   });
+
+  it("rejects malformed scalar fields and starred maps without advancing the reset epoch", () => {
+    useAppStore.getState().toggleStarWord("haus");
+    const before = useAppStore.getState();
+    expect(useAppStore.getState().importBackupState({ starredWordIds: "not-an-object" })).toBe(false);
+    expect(useAppStore.getState().importBackupState({ weeklyActivity: "not-a-week" })).toBe(false);
+    expect(useAppStore.getState().importBackupState({ currentLessonId: "not-a-lesson" })).toBe(false);
+    expect(useAppStore.getState().importBackupState({ lastActivityWeek: "not-a-week" })).toBe(false);
+    expect(useAppStore.getState().starredWordIds.de).toEqual(["haus"]);
+    expect(useAppStore.getState().progressResetAt).toBe(before.progressResetAt);
+  });
+
+  it("coerces legacy lesson-id strings in per-language backup slices", () => {
+    expect(
+      useAppStore.getState().importBackupState({
+        progressByLanguage: { de: { completedLessons: ["lesson 3"], currentLessonId: "lesson 5" } },
+      })
+    ).toBe(true);
+    expect(useAppStore.getState().completedLessons).toEqual([3]);
+    expect(useAppStore.getState().currentLessonId).toBe(5);
+  });
 });
 
 describe("loadSavedState merges a newer fallback cookie per language", () => {
@@ -109,6 +130,21 @@ describe("loadSavedState merges a newer fallback cookie per language", () => {
     expect(saved.progressByLanguage?.de?.completedLessons).toEqual([1, 2]);
     // French existed only in the local snapshot; the newer cookie must not bury it.
     expect(saved.progressByLanguage?.fr?.completedLessons).toEqual([5, 6]);
+  });
+
+  it("ignores a more recently written cookie from before the local reset", () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      activeLanguageId: "de", savedAt: 100, progressResetAt: 30,
+      progressByLanguage: { de: { completedLessons: [2] } },
+    }));
+    seedCookie({
+      activeLanguageId: "fr", savedAt: 200, progressResetAt: 20,
+      progressByLanguage: { fr: { completedLessons: [1] } }, starredWordIds: { fr: ["maison"] },
+    });
+    const saved = loadSavedState();
+    expect(saved.completedLessons).toEqual([2]);
+    expect(saved.progressByLanguage?.fr).toBeUndefined();
+    expect(saved.starredWordIds).toEqual({});
   });
 
   it("a newer cookie reset with progress still replaces stale local progress wholesale", () => {

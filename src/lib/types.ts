@@ -17,6 +17,10 @@ export interface LessonProgress {
   retryExerciseIds?: string[];
   inRetryPhase?: boolean;
   retryIndex?: number;
+  /** Ungraded step after the last exercise, before any reinforcement. */
+  twistPhase?: boolean;
+  /** The learner asked to practise the twist again at summary. */
+  twistMeetAgain?: boolean;
 }
 
 export interface WordEntity {

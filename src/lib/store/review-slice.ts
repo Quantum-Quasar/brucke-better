@@ -131,6 +131,20 @@ export const createReviewSlice: StoreSlice<"recordReview" | "toggleStarWord" | "
     const card = snapshot.card;
     const mastery = snapshot.mastery ?? null;
     set((s) => {
+      // A notebook-only weak word had no card before this session. Undo must
+      // remove the card it created instead of leaving an ungraded seed behind.
+      if (snapshot.wasAbsent) {
+        if (!s.srsCards[id]) return s;
+        if (snapshot.version !== undefined && s.progressVersions.srsCards[id] !== snapshot.version) return s;
+        const srsCards = { ...s.srsCards };
+        delete srsCards[id];
+        const wordMastery = { ...s.wordMastery };
+        if (mastery === null) delete wordMastery[id];
+        else wordMastery[id] = mastery;
+        const next = { ...s, srsCards, wordMastery };
+        saveState(next);
+        return next;
+      }
       // only restore a card this session actually graded — a stale snapshot must
       // not resurrect old scheduling
       if (!s.srsCards[id] || !isReviewable(s.srsCards[id])) return s;

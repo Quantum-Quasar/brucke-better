@@ -17,9 +17,8 @@ function notify(): void {
 }
 
 export function reportStorageWrite(succeeded: boolean): void {
-  // Don't silently clear a corruption alert when a subsequent save succeeds;
-  // the user must explicitly dismiss or download the quarantined backup.
-  if (health === "corrupt" && succeeded) return;
+  // A fallback write (successful or not) cannot resolve damaged primary data.
+  if (health === "corrupt") return;
   const next: StorageHealth = succeeded ? "ok" : "failed";
   if (health === next) return;
   health = next;

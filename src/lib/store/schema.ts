@@ -1,6 +1,6 @@
 import type { LessonProgress, LessonSegment, LessonStar, MasteryState, ReviewMode, SentenceCard, SRSCard } from "../types";
 import type { AppState, LanguageProgress, ToleranceSettings, VersionedField } from "./types";
-import { emptyVersions } from "./progress-state";
+import { emptyVersions, resetActor, resetTime } from "./progress-state";
 import { DEFAULT_THEME } from "../theme-runtime";
 import { DEFAULT_FONT } from "@/data/fonts";
 import { type CustomizationSettings, type PronunciationPreference, DEFAULT_SETTINGS, DEFAULT_PRONUNCIATION_PREFERENCE, MAX_PRONUNCIATION_VOICE_URI_LENGTH } from "@/data/settings";
@@ -67,11 +67,11 @@ function coerceVolume(value: unknown, fallback: number): number {
  * whose legacy format used "lesson_03"-style ids. */
 export function parseLessonId(value: unknown, coerceString = false): number | null {
   if (typeof value === "number") {
-    return Number.isInteger(value) && value >= 1 ? value : null;
+    return Number.isSafeInteger(value) && value >= 1 ? value : null;
   }
   if (coerceString && typeof value === "string") {
     const parsed = parseInt(value.replace(/[^\d]/g, ""), 10);
-    return Number.isNaN(parsed) || parsed < 1 ? null : parsed;
+    return Number.isSafeInteger(parsed) && parsed >= 1 ? parsed : null;
   }
   return null;
 }
@@ -92,8 +92,14 @@ export function normalizeWeeklyActivity(raw: unknown): boolean[] | null {
   return raw.map((day) => day === true);
 }
 
-function normalizeWeekKey(raw: unknown): string | undefined {
-  return typeof raw === "string" && /^\d{4}-W\d{2}-\d{2}$/.test(raw) ? raw : undefined;
+function isCalendarDay(raw: unknown): raw is string {
+  return typeof raw === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw) &&
+    localDateKey(new Date(`${raw}T12:00:00`)) === raw;
+}
+
+export function normalizeWeekKey(raw: unknown): string | undefined {
+  return typeof raw === "string" && /^\d{4}-W\d{2}-\d{2}$/.test(raw) &&
+    isCalendarDay(raw.replace("-W", "-")) ? raw : undefined;
 }
 
 export function sanitizeLessonProgressEntry(raw: unknown): LessonProgress | null {
@@ -115,6 +121,8 @@ export function sanitizeLessonProgressEntry(raw: unknown): LessonProgress | null
     completedSegments,
   };
   if (typeof raw.everQueued === "boolean") entry.everQueued = raw.everQueued;
+  if (typeof raw.twistPhase === "boolean") entry.twistPhase = raw.twistPhase;
+  if (typeof raw.twistMeetAgain === "boolean") entry.twistMeetAgain = raw.twistMeetAgain;
   if (Array.isArray(raw.retryExerciseIds)) {
     entry.retryExerciseIds = [...new Set(raw.retryExerciseIds.filter(
       (id): id is string => typeof id === "string" && id.length > 0 && id.length <= 200
@@ -221,10 +229,6 @@ export function normalizeSentenceCards(raw: unknown): Record<string, SentenceCar
     if (id !== `${lessonId}:${exerciseId}` || value.id !== id) continue;
     const schedule = sanitizeImportedSrsCard(value, id);
     if (!schedule) continue;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(schedule.due_date)) continue;
-    const dueDate = new Date(`${schedule.due_date}T12:00:00`);
-    if (!Number.isFinite(dueDate.getTime()) || localDateKey(dueDate) !== schedule.due_date) continue;
-    if (schedule.last_reviewed !== null && !Number.isFinite(Date.parse(schedule.last_reviewed))) continue;
     const { word_id: _wordId, guessed: _guessed, ...fields } = schedule;
     cards[id] = { ...fields, id, lessonId, exerciseId };
     keptSentence += 1;
@@ -377,9 +381,9 @@ export function applyImportedSlice(base: LanguageProgress | undefined, rawSlice:
   const current = base ?? normalizeLanguageSlice({});
   if (!isPlausibleStateObject(rawSlice)) return current;
   const patch: Partial<LanguageProgress> = {};
-  if ("completedLessons" in rawSlice) patch.completedLessons = normalizeLessonIdList(rawSlice.completedLessons);
+  if ("completedLessons" in rawSlice) patch.completedLessons = normalizeLessonIdList(rawSlice.completedLessons, true);
   if ("currentLessonId" in rawSlice) {
-    const lessonId = parseLessonId(rawSlice.currentLessonId);
+    const lessonId = parseLessonId(rawSlice.currentLessonId, true);
     if (lessonId !== null) patch.currentLessonId = lessonId;
   }
   if ("lessonProgress" in rawSlice) patch.lessonProgress = normalizeLessonProgress(rawSlice.lessonProgress);
@@ -489,12 +493,8 @@ export function normalizeParsedState(parsed: Record<string, any>): Partial<AppSt
   parsed.sentenceCards = activeSlice.sentenceCards;
   parsed.weeklyActivity = activeSlice.weeklyActivity;
   parsed.lastActivityWeek = activeSlice.lastActivityWeek;
-  parsed.progressResetAt =
-    typeof parsed.progressResetAt === "number" && Number.isFinite(parsed.progressResetAt) && parsed.progressResetAt > 0
-      ? Math.floor(parsed.progressResetAt)
-      : 0;
-  parsed.progressResetActor = typeof parsed.progressResetActor === "string" && /^[a-z0-9]{1,32}$/.test(parsed.progressResetActor)
-    ? parsed.progressResetActor : "";
+  parsed.progressResetAt = resetTime(parsed.progressResetAt);
+  parsed.progressResetActor = resetActor(parsed.progressResetActor);
 
   return parsed;
 }
@@ -512,8 +512,9 @@ function sanitizeImportedSrsCard(raw: unknown, fallbackId: string): SRSCard | nu
   // A card without its scheduling fields is not a card: leaving it in the map
   // makes getDueCards() (and therefore the whole review page) throw on boot.
   if (interval === null || repetitions === null || easeFactor === null) return null;
-  if (typeof dueDate !== "string" || !/^\d{4}-\d{2}-\d{2}/.test(dueDate)) return null;
-  if (lastReviewed !== null && typeof lastReviewed !== "string") return null;
+  if (!isCalendarDay(dueDate)) return null;
+  if (lastReviewed !== null && (typeof lastReviewed !== "string" ||
+    !isCalendarDay(lastReviewed.slice(0, 10)) || !Number.isFinite(Date.parse(lastReviewed)))) return null;
 
   const wordId = typeof raw.word_id === "string" && raw.word_id ? raw.word_id : fallbackId;
   if (!wordId || wordId.length > 200 || isDangerousKey(wordId)) return null;
@@ -530,7 +531,7 @@ function sanitizeImportedSrsCard(raw: unknown, fallbackId: string): SRSCard | nu
   const guessed = clampNum(raw.guessed, 0, 1_000_000);
   if (guessed !== null) card.guessed = Math.floor(guessed);
   if (typeof raw.suspended === "boolean") card.suspended = raw.suspended;
-  if (typeof raw.buriedUntil === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.buriedUntil)) card.buriedUntil = raw.buriedUntil;
+  if (isCalendarDay(raw.buriedUntil)) card.buriedUntil = raw.buriedUntil;
   if (typeof raw.relearnRequired === "boolean") card.relearnRequired = raw.relearnRequired;
   const relearnLapses = clampNum(raw.relearnLapses, 0, card.lapses);
   if (relearnLapses !== null) card.relearnLapses = Math.floor(relearnLapses);

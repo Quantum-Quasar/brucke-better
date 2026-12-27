@@ -202,6 +202,8 @@ export const createProgressSlice: StoreSlice<"setActiveLanguage" | "markWordExpl
         current.segment === safeProgress.segment &&
         current.practiceIndex === safeProgress.practiceIndex &&
         current.everQueued === safeProgress.everQueued &&
+        current.twistPhase === safeProgress.twistPhase &&
+        current.twistMeetAgain === safeProgress.twistMeetAgain &&
         current.completedSegments.length === safeProgress.completedSegments.length &&
         current.completedSegments.every((segment, index) => segment === safeProgress.completedSegments[index]) &&
         current.inRetryPhase === safeProgress.inRetryPhase &&

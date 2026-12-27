@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useAppStore } from "../lib/store";
 import { createProgressBackup, isBackupReminderDue, readBackupReminder } from "../lib/progress-backup";
 import { createInitialCard } from "../lib/srs";
+import { recordMistake, loadMistakes } from "../lib/mistake-notebook";
+import { MemoryStorage } from "./storage-fixture";
 
 const initial = useAppStore.getState();
 
@@ -41,6 +43,47 @@ describe("portable progress backups", () => {
     restored.setActiveLanguage("fr");
     expect(useAppStore.getState().completedLessons).toEqual([1, 2, 3]);
     expect(useAppStore.getState().lessonStars[1]).toBe("purple");
+  });
+
+  it("round-trips and resets the notebook across courses, preserving it on legacy or invalid imports", () => {
+    vi.stubGlobal("localStorage", new MemoryStorage());
+    const { resetProgress, importBackupState } = useAppStore.getState();
+    recordMistake({ languageId: "de", expected: "das Haus", attempt: "die Haus", prompt: "house" });
+    recordMistake({ languageId: "fr", expected: "le livre", attempt: "la livre", prompt: "book", note: "masculine" });
+    const original = loadMistakes();
+    const backup = JSON.parse(JSON.stringify(createProgressBackup(useAppStore.getState())));
+    expect(backup.mistakeNotebook).toEqual(original);
+    resetProgress();
+    expect(loadMistakes()).toEqual([]);
+    expect(importBackupState(backup)).toBe(true);
+    expect(loadMistakes()).toEqual(original);
+    expect(importBackupState({ version: 1, completedLessons: [2] })).toBe(true);
+    expect(importBackupState({ version: 999, mistakeNotebook: [] })).toBe(false);
+    expect(importBackupState({ mistakeNotebook: [{ ...original[0], note: {} }] })).toBe(false);
+    expect(importBackupState({ mistakeNotebook: [], completedLessons: ["invalid"] })).toBe(false);
+    expect(loadMistakes()).toEqual(original);
+    expect(importBackupState({ mistakeNotebook: [] })).toBe(true);
+    expect(loadMistakes()).toEqual([]);
+  });
+
+  it("rejects impossible review dates and keeps real leap days", () => {
+    const card = createInitialCard("haus");
+    const { importBackupState } = useAppStore.getState();
+    expect(importBackupState({ srsCards: { haus: { ...card, due_date: "2025-02-29" } } })).toBe(false);
+    expect(importBackupState({ srsCards: { haus: { ...card, due_date: "2024-02-29", buriedUntil: "2024-02-30" } } })).toBe(true);
+    expect(useAppStore.getState().srsCards.haus.due_date).toBe("2024-02-29");
+    expect(useAppStore.getState().srsCards.haus.buriedUntil).toBeUndefined();
+  });
+
+  it("keeps twist-only changes through a backup and reload", () => {
+    const progress = { segment: "practice" as const, completedSegments: [], practiceIndex: 1 };
+    const { setLessonProgress, resetProgress, importBackupState } = useAppStore.getState();
+    setLessonProgress(3, progress);
+    setLessonProgress(3, { ...progress, twistPhase: true, twistMeetAgain: true });
+    const backup = createProgressBackup(useAppStore.getState());
+    resetProgress();
+    expect(importBackupState(backup)).toBe(true);
+    expect(useAppStore.getState().lessonProgress[3]).toMatchObject({ twistPhase: true, twistMeetAgain: true });
   });
 
   it("restores an empty SRS snapshot without retaining later cards", () => {

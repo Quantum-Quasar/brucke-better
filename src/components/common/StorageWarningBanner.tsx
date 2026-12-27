@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useAppStore } from "@/lib/store";
+import { saveState } from "@/lib/store/persistence";
 import { Download, TriangleAlert } from "lucide-react";
 import {
   dismissStorageCorruption,
@@ -29,7 +31,7 @@ export function StorageWarningBanner() {
       document.body.appendChild(a);
       a.click();
       a.remove();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
 
     return (
@@ -38,7 +40,7 @@ export function StorageWarningBanner() {
         className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 border-b border-[var(--error-color)]/40 bg-[var(--error-color)]/10 px-4 py-2 font-mono text-[11px] text-[var(--error-color)]"
       >
         <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span>saved browser data looked damaged and was quarantined before resetting.</span>
+        <span>saved browser data looks damaged. download the original before replacing it with your current progress.</span>
         <button
           type="button"
           onClick={handleDownloadRaw}
@@ -49,10 +51,13 @@ export function StorageWarningBanner() {
         </button>
         <button
           type="button"
-          onClick={dismissStorageCorruption}
+          onClick={() => {
+            dismissStorageCorruption();
+            saveState(useAppStore.getState(), { immediate: true });
+          }}
           className="rounded border border-[var(--error-color)]/40 px-2 py-0.5 font-bold hover:bg-[var(--error-color)]/15 cursor-pointer"
         >
-          dismiss
+          replace damaged save
         </button>
       </div>
     );

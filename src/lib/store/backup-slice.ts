@@ -7,7 +7,10 @@ import { STORAGE_KEY, STORAGE_COOKIE_KEY } from "../storage-keys";
 import { deleteCookie } from "./persistence";
 import { emptyVersions, sliceFromMirrors } from "./progress-state";
 import { isPlausibleStateObject, isDangerousKey, normalizeSettings, normalizeStarredWordIds, normalizeThemeId, normalizeFontId, normalizeLessonIdList, parseLessonId, normalizeLessonProgress, normalizeLessonStars, normalizeWordMastery, importSrsCards, normalizeWeeklyActivity, applyImportedSlice, normalizeLanguageSlice, normalizeTolerance, oneOf, VALID_REVIEW_MODES, emptyWeek } from "./schema";
-import { normalizeSentenceCards } from "./schema";
+import { normalizeSentenceCards, normalizeWeekKey } from "./schema";
+import { clearAllMistakes, restoreMistakes } from "../mistake-notebook";
+import { BACKUP_VERSION } from "../progress-backup";
+import { dismissStorageCorruption } from "../storage-health";
 
 /** A progress field that carries meaningful (non-dangerous-key) data but
  * normalizes to nothing is corrupt, not a legitimate empty snapshot. Importing it
@@ -39,7 +42,7 @@ function isCorruptProgressField(field: string, value: unknown): boolean {
     case "srsCards": {
       if (Array.isArray(value)) {
         const meaningful = value.filter(
-          (entry) => isPlausibleStateObject(entry) && !isDangerousKey(String(entry.id ?? entry.word_id ?? ""))
+          (entry) => !isPlausibleStateObject(entry) || !isDangerousKey(String(entry.id ?? entry.word_id ?? ""))
         ).length;
         return meaningful > 0 && Object.keys(importSrsCards(value, {})).length === 0;
       }
@@ -49,23 +52,46 @@ function isCorruptProgressField(field: string, value: unknown): boolean {
       }
       return true;
     }
+    case "currentLessonId":
+      return parseLessonId(value, true) === null;
+    case "placedAtTopic":
+      return parseLessonId(value) === null;
+    case "weeklyActivity":
+      return normalizeWeeklyActivity(value) === null;
+    case "lastActivityWeek":
+      return normalizeWeekKey(value) === undefined;
     default:
       return false;
   }
 }
 
-const PROGRESS_FIELDS = ["completedLessons", "lessonProgress", "lessonStars", "passedGateIds", "wordMastery", "srsCards", "sentenceCards"];
+function hasCorruptStarredWordIds(raw: unknown): boolean {
+  if (!isPlausibleStateObject(raw)) return true;
+  const entries = Object.entries(raw);
+  const known = entries.filter(([langId]) => isValidLanguageId(langId) && !isDangerousKey(langId));
+  if (entries.length > 0 && known.length === 0) return true;
+  for (const [langId, list] of known) {
+    if (!Array.isArray(list)) return true;
+    if (list.length > 0 && normalizeStarredWordIds({ [langId]: list })[langId] === undefined) return true;
+  }
+  return false;
+}
+
+const PROGRESS_FIELDS = ["completedLessons", "currentLessonId", "lessonProgress", "lessonStars", "passedGateIds", "placedAtTopic", "wordMastery", "srsCards", "sentenceCards", "weeklyActivity", "lastActivityWeek"];
 function hasCorruptProgress(slice: Record<string, unknown>): boolean {
-  return PROGRESS_FIELDS.some((field) => Object.prototype.hasOwnProperty.call(slice, field) && isCorruptProgressField(field, slice[field]));
+  return PROGRESS_FIELDS.some((field) =>
+    Object.prototype.hasOwnProperty.call(slice, field) &&
+    slice[field] !== undefined &&
+    isCorruptProgressField(field, slice[field]));
 }
 
 export const createBackupSlice: StoreSlice<"resetProgress" | "importBackupState"> = (set, get) => ({
   resetProgress: () => {
     // Adopt saved preferences before a reset invoked ahead of the root effect.
     if (!persistenceRuntime.hasHydratedFromStorage && persistenceRuntime.bootSavedState && Object.keys(persistenceRuntime.bootSavedState).length > 0) get().hydrateFromStorage();
-    // Reset only what the settings page promises: SRS cards, lesson
-    // completions, and word mastery. Appearance, customization settings,
-    // language choice and onboarding flags are preferences, not progress.
+    clearAllMistakes();
+    dismissStorageCorruption();
+    // Appearance, customization, language and onboarding are preferences.
     set((s) => {
       const next: AppState = {
         ...s,
@@ -115,9 +141,11 @@ export const createBackupSlice: StoreSlice<"resetProgress" | "importBackupState"
     // before use, so a hostile or malformed backup can only be ignored
     if (!isPlausibleStateObject(rawPayload)) return false;
     const payload = rawPayload;
+    if (payload.version !== undefined && payload.version !== 1 && payload.version !== BACKUP_VERSION) return false;
     // an object with none of our fields is not a backup — say so instead of
     // reporting success while restoring nothing
     const RECOGNIZED_FIELDS = [
+      "mistakeNotebook",
       "settings",
       "tolerance",
       "activeLanguageId",
@@ -146,12 +174,15 @@ export const createBackupSlice: StoreSlice<"resetProgress" | "importBackupState"
     // is replaced — otherwise a junk list would wipe real progress, advance the
     // reset marker for other tabs, and still report success.
     if (hasCorruptProgress(payload)) return false;
-    if (isPlausibleStateObject(payload.progressByLanguage)) {
+    if (payload.starredWordIds !== undefined && hasCorruptStarredWordIds(payload.starredWordIds)) return false;
+    if (payload.progressByLanguage !== undefined) {
+      if (!isPlausibleStateObject(payload.progressByLanguage)) return false;
       for (const [langId, rawSlice] of Object.entries(payload.progressByLanguage)) {
         if (!isValidLanguageId(langId) || isDangerousKey(langId)) continue;
-        if (isPlausibleStateObject(rawSlice) && hasCorruptProgress(rawSlice)) return false;
+        if (!isPlausibleStateObject(rawSlice) || hasCorruptProgress(rawSlice)) return false;
       }
     }
+    if (payload.mistakeNotebook !== undefined && !restoreMistakes(payload.mistakeNotebook)) return false;
     if (!persistenceRuntime.hasHydratedFromStorage && persistenceRuntime.bootSavedState && Object.keys(persistenceRuntime.bootSavedState).length > 0) get().hydrateFromStorage();
     set((s) => {
       const nextSettings = isPlausibleStateObject(payload.settings)
@@ -224,9 +255,8 @@ export const createBackupSlice: StoreSlice<"resetProgress" | "importBackupState"
         const week = normalizeWeeklyActivity(payload.weeklyActivity);
         if (week) topLevelPatch.weeklyActivity = week;
       }
-      if (typeof payload.lastActivityWeek === "string" && payload.lastActivityWeek) {
-        topLevelPatch.lastActivityWeek = payload.lastActivityWeek;
-      }
+      const weekKey = normalizeWeekKey(payload.lastActivityWeek);
+      if (weekKey) topLevelPatch.lastActivityWeek = weekKey;
 
       // Merge the backup's per-language slices, then apply the top-level patch
       // to the backup's active language. Every slice is validated field by

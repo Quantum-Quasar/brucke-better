@@ -259,15 +259,17 @@ function isMistakeEntry(value: unknown): value is MistakeEntry {
   if (!value || typeof value !== "object") return false;
   const candidate = value as Record<string, unknown>;
   return (
-    typeof candidate.id === "string" &&
-    typeof candidate.languageId === "string" &&
+    typeof candidate.id === "string" && candidate.id.length > 0 &&
+    typeof candidate.languageId === "string" && Object.hasOwn(ARTICLES_BY_LANGUAGE, candidate.languageId) &&
     typeof candidate.errorType === "string" &&
     MISTAKE_ERROR_TYPES.includes(candidate.errorType as MistakeErrorType) &&
     typeof candidate.prompt === "string" &&
-    typeof candidate.expected === "string" &&
-    typeof candidate.attempt === "string" &&
-    typeof candidate.count === "number" &&
-    typeof candidate.lastSeenAt === "string"
+    typeof candidate.expected === "string" && candidate.expected.trim().length > 0 &&
+    typeof candidate.attempt === "string" && candidate.attempt.trim().length > 0 &&
+    (candidate.note === undefined || typeof candidate.note === "string") &&
+    (candidate.exerciseId === undefined || typeof candidate.exerciseId === "string") &&
+    typeof candidate.count === "number" && Number.isSafeInteger(candidate.count) && candidate.count > 0 &&
+    typeof candidate.lastSeenAt === "string" && Number.isFinite(Date.parse(candidate.lastSeenAt))
   );
 }
 
@@ -296,15 +298,30 @@ export function loadMistakes(storage?: Storage | null): MistakeEntry[] {
   }
 }
 
-function saveMistakes(entries: MistakeEntry[], storage?: Storage | null): void {
+function saveMistakes(entries: MistakeEntry[], storage?: Storage | null): boolean {
   const capped = capPerLanguage(entries);
   const ok =
     capped.length === 0
       ? writeRawMistakes(null, storage)
       : writeRawMistakes(JSON.stringify(capped), storage);
-  if (ok) {
-    notifyMistakesUpdated();
+  if (ok) notifyMistakesUpdated();
+  return ok;
+}
+
+/** A missing notebook in a legacy backup is not an instruction to clear it. */
+export function restoreMistakes(raw: unknown, storage?: Storage | null): boolean {
+  if (!Array.isArray(raw)) return false;
+  if (raw.length === 0 && readRawMistakes(storage) === null) return true;
+  const entries: MistakeEntry[] = [];
+  const seen = new Set<string>();
+  for (const item of raw) {
+    if (!isMistakeEntry(item) || seen.has(item.id)) continue;
+    seen.add(item.id);
+    const { id, languageId, errorType, prompt, expected, attempt, note, exerciseId, count, lastSeenAt } = item;
+    entries.push({ id, languageId, errorType, prompt, expected, attempt, note, exerciseId, count, lastSeenAt });
   }
+  if (raw.length > 0 && entries.length === 0) return false;
+  return saveMistakes(entries, storage);
 }
 
 function buildEntryKey(

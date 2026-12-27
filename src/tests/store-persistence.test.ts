@@ -591,6 +591,8 @@ describe("Persistence validation & dual-store fallback merging", () => {
         STORAGE_KEY,
         JSON.stringify({
           activeLanguageId: "de",
+          progressResetAt: useAppStore.getState().progressResetAt,
+          progressResetActor: useAppStore.getState().progressResetActor,
           progressByLanguage: {
             de: {
               completedLessons: [1, 2],

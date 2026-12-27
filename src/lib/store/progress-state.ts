@@ -1,5 +1,24 @@
 import type { AppState, LanguageProgress, ProgressVersions } from "./types";
 
+type ResetMarker = { progressResetAt?: unknown; progressResetActor?: unknown };
+
+export function resetTime(value: unknown) {
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : 0;
+}
+
+export function resetActor(value: unknown) {
+  return typeof value === "string" && /^[a-z0-9]{1,32}$/.test(value) ? value : "";
+}
+
+/** Reset epochs outrank write times in every storage backend. */
+export function compareProgressReset(a: ResetMarker, b: ResetMarker): number {
+  const delta = resetTime(a.progressResetAt) - resetTime(b.progressResetAt);
+  if (delta) return delta;
+  const left = resetActor(a.progressResetActor);
+  const right = resetActor(b.progressResetActor);
+  return left === right ? 0 : left > right ? 1 : -1;
+}
+
 export const emptyVersions = (): ProgressVersions => ({ lessonProgress: {}, wordMastery: {}, srsCards: {}, sentenceCards: {} });
 export function getWeekString(date = new Date()): string {
   // purely local time: keyed by the local Monday of that week — never mixes

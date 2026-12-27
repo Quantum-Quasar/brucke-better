@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Check, NotebookPen, Trash2 } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 import { getLanguageDefinition } from "@/data/languages";
@@ -14,6 +14,7 @@ import {
   MISTAKE_NOTEBOOK_EVENT,
   MISTAKE_NOTEBOOK_STORAGE_KEY,
   resolveMistake,
+  restoreMistakes,
   type MistakeEntry,
   type MistakeErrorType,
 } from "@/lib/mistake-notebook";
@@ -28,6 +29,11 @@ export const MistakeNotebook: React.FC<MistakeNotebookProps> = ({ compact = fals
   const [entries, setEntries] = useState<MistakeEntry[]>([]);
   const [mounted, setMounted] = useState(false);
   const [confirmClearAll, setConfirmClearAll] = useState(false);
+  const [confirmClearGroup, setConfirmClearGroup] = useState<MistakeErrorType | null>(null);
+  const [undoSnapshot, setUndoSnapshot] = useState<{ label: string; previous: MistakeEntry[] } | null>(null);
+  const undoButtonRef = useRef<HTMLButtonElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const focusUndoRef = useRef(false);
 
   useEffect(() => {
     setMounted(true);
@@ -46,7 +52,14 @@ export const MistakeNotebook: React.FC<MistakeNotebookProps> = ({ compact = fals
 
   useEffect(() => {
     setConfirmClearAll(false);
+    setConfirmClearGroup(null);
   }, [activeLanguageId]);
+
+  useEffect(() => {
+    if (!undoSnapshot || !focusUndoRef.current) return;
+    focusUndoRef.current = false;
+    undoButtonRef.current?.focus({ preventScroll: true });
+  }, [undoSnapshot]);
 
   const grouped = useMemo(
     () => groupMistakesByType(entries, activeLanguageId),
@@ -64,30 +77,30 @@ export const MistakeNotebook: React.FC<MistakeNotebookProps> = ({ compact = fals
 
   const totalCount = activeGroups.reduce((sum, group) => sum + group.items.length, 0);
 
-  const [undoSnapshot, setUndoSnapshot] = useState<{ label: string; previous: MistakeEntry[] } | null>(null);
-
   const handleResolve = (id: string) => {
-    const prev = entries;
+    const previous = entries;
     setEntries(resolveMistake(id));
-    setUndoSnapshot({ label: "Marked mistake resolved.", previous: prev });
+    focusUndoRef.current = true;
+    setUndoSnapshot({ label: "Marked mistake resolved.", previous });
   };
 
   const handleClearGroup = (type: MistakeErrorType) => {
-    const prev = entries;
+    const previous = entries;
     setEntries(clearMistakesByType(type, activeLanguageId));
-    setUndoSnapshot({ label: `Cleared ${MISTAKE_ERROR_META[type].label.toLowerCase()} mistakes.`, previous: prev });
+    focusUndoRef.current = true;
+    setUndoSnapshot({ label: `Cleared ${MISTAKE_ERROR_META[type].label.toLowerCase()} mistakes.`, previous });
   };
 
   const handleUndo = () => {
     if (!undoSnapshot) return;
-    try {
-      window.localStorage.setItem(MISTAKE_NOTEBOOK_STORAGE_KEY, JSON.stringify(undoSnapshot.previous));
-      window.dispatchEvent(new Event(MISTAKE_NOTEBOOK_EVENT));
-    } catch {
-      // Ignore storage errors
-    }
-    setEntries(undoSnapshot.previous);
+    const merged = new Map<string, MistakeEntry>();
+    for (const entry of undoSnapshot.previous) merged.set(entry.id, entry);
+    // Keep changes made after the undo snapshot; restore only the removed rows.
+    for (const entry of loadMistakes()) merged.set(entry.id, entry);
+    if (!restoreMistakes([...merged.values()])) return;
+    setEntries(loadMistakes());
     setUndoSnapshot(null);
+    sectionRef.current?.focus({ preventScroll: true });
   };
 
   const handleClearAll = () => {
@@ -95,8 +108,11 @@ export const MistakeNotebook: React.FC<MistakeNotebookProps> = ({ compact = fals
       setConfirmClearAll(true);
       return;
     }
+    const previous = entries;
     setEntries(clearAllMistakes(activeLanguageId));
     setConfirmClearAll(false);
+    focusUndoRef.current = true;
+    setUndoSnapshot({ label: "Cleared all open mistakes.", previous });
   };
 
   if (!mounted) {
@@ -109,8 +125,10 @@ export const MistakeNotebook: React.FC<MistakeNotebookProps> = ({ compact = fals
 
   return (
     <section
+      ref={sectionRef}
+      tabIndex={-1}
       aria-label="Mistake Notebook"
-      className={compact ? "space-y-4" : "space-y-6"}
+      className={`${compact ? "space-y-4" : "space-y-6"} outline-none`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
@@ -164,6 +182,7 @@ export const MistakeNotebook: React.FC<MistakeNotebookProps> = ({ compact = fals
           <span>{undoSnapshot.label}</span>
           <div className="flex items-center gap-3">
             <button
+              ref={undoButtonRef}
               type="button"
               onClick={handleUndo}
               className="font-bold text-[var(--main-color)] underline underline-offset-2 hover:opacity-80 cursor-pointer"
@@ -172,7 +191,10 @@ export const MistakeNotebook: React.FC<MistakeNotebookProps> = ({ compact = fals
             </button>
             <button
               type="button"
-              onClick={() => setUndoSnapshot(null)}
+              onClick={() => {
+                setUndoSnapshot(null);
+                sectionRef.current?.focus({ preventScroll: true });
+              }}
               className="text-[var(--sub-color)] hover:text-[var(--text-color)] cursor-pointer"
             >
               dismiss
@@ -215,10 +237,17 @@ export const MistakeNotebook: React.FC<MistakeNotebookProps> = ({ compact = fals
 
                   <button
                     type="button"
-                    onClick={() => handleClearGroup(type)}
-                    className="text-[11px] font-mono text-[var(--sub-color)] hover:text-[var(--text-color)] underline decoration-dotted cursor-pointer"
+                    onClick={() => {
+                      if (confirmClearGroup !== type) {
+                        setConfirmClearGroup(type);
+                        return;
+                      }
+                      setConfirmClearGroup(null);
+                      handleClearGroup(type);
+                    }}
+                    className="inline-flex min-h-11 items-center text-[11px] font-mono text-[var(--sub-color)] hover:text-[var(--text-color)] underline decoration-dotted cursor-pointer"
                   >
-                    clear group
+                    {confirmClearGroup === type ? "confirm clear group" : "clear group"}
                   </button>
                 </div>
 

@@ -1,8 +1,9 @@
 import type { AppState, LanguageProgress } from "./types";
 import { STORAGE_KEY, STORAGE_COOKIE_KEY } from "../storage-keys";
-import { DEFAULT_LANGUAGE_ID, isValidLanguageId } from "@/data/languages";
-import { reportStorageCorruption, reportStorageWrite } from "../storage-health";
-import { sliceFromMirrors, mergeLanguageSlice } from "./progress-state";
+import { isValidLanguageId } from "@/data/languages";
+import { getStorageHealth, reportStorageCorruption, reportStorageWrite } from "../storage-health";
+import { loadIdbStateSnapshot, saveIdbStateSnapshot } from "../idb-backup";
+import { compareProgressReset, resetActor, resetTime, sliceFromMirrors, mergeLanguageSlice } from "./progress-state";
 import { isPlausibleStateObject, normalizeParsedState, normalizeLanguageSlice, isDangerousKey } from "./schema";
 import { applyTheme, applyAppearanceSettings, DEFAULT_THEME } from "../theme-runtime";
 import { applyFont, DEFAULT_FONT } from "@/data/fonts";
@@ -10,7 +11,12 @@ import { DEFAULT_SETTINGS } from "@/data/settings";
 
 export function getCookie(name: string): string | null {
   if (typeof document === "undefined") return null;
-  const match = document.cookie.match(new RegExp("(^|;\\s*)" + name + "=([^;]*)"));
+  let match;
+  try {
+    match = document.cookie.match(new RegExp("(^|;\\s*)" + name + "=([^;]*)"));
+  } catch {
+    return null;
+  }
   if (!match) return null;
   // A stray "%" in the raw cookie (written by another app, an older build, or
   // an extension) makes decodeURIComponent throw a URIError. This runs at
@@ -70,22 +76,64 @@ function mergeProgressByLanguage(localRaw: unknown, cookieRaw: unknown): Record<
   return merged;
 }
 
-export function loadSavedState(): Partial<AppState> {
-  if (typeof window === "undefined") return {};
-
-  // Parse BOTH stores before choosing a base: a valid-but-truncated
-  // localStorage payload must not bury recoverable cookie data. The cookie
-  // write runs in the same saveState pass as localStorage, so it is never
-  // staler than the localStorage snapshot it accompanies.
-  const rawLocal = safeStorageGet(STORAGE_KEY);
-  const local = parseStoredJson(rawLocal);
-  if (rawLocal !== null && rawLocal.trim().length > 0 && local === null) {
-    reportStorageCorruption(rawLocal);
+// Missing keys are legitimate in older saves. An invalid container, however,
+// must not silently become an empty slice or a cross-tab deletion.
+function hasInvalidProgressShape(slice: Record<string, unknown>) {
+  for (const field of ["completedLessons", "passedGateIds"]) {
+    const list = slice[field];
+    if (list !== undefined && (!Array.isArray(list) ||
+      (list.length > 0 && !list.some((id) => Number.isSafeInteger(id) && id > 0)))) return true;
   }
+  if ("weeklyActivity" in slice && (!Array.isArray(slice.weeklyActivity) || slice.weeklyActivity.length !== 7)) return true;
+  for (const field of ["lessonProgress", "lessonStars", "wordMastery", "srsCards", "sentenceCards", "progressVersions"]) {
+    if (field in slice && !isPlausibleStateObject(slice[field])) return true;
+  }
+  return false;
+}
+
+export function isValidSnapshot(value: unknown): value is Record<string, unknown> {
+  if (!isPlausibleStateObject(value) || !isValidLanguageId(value.activeLanguageId)) return false;
+  if (value.progressResetAt !== undefined && resetTime(value.progressResetAt) !== value.progressResetAt) return false;
+  if (value.progressResetActor !== undefined && resetActor(value.progressResetActor) !== value.progressResetActor) return false;
+  if (value.settings !== undefined && !isPlausibleStateObject(value.settings)) return false;
+  if (value.starredWordIds !== undefined && !isPlausibleStateObject(value.starredWordIds)) return false;
+  const slices = value.progressByLanguage;
+  return isPlausibleStateObject(slices) && Object.hasOwn(slices, value.activeLanguageId) &&
+    Object.entries(slices).every(([langId, slice]) => isValidLanguageId(langId) &&
+      isPlausibleStateObject(slice) && !hasInvalidProgressShape(slice));
+}
+
+let lastSavedAt = 0;
+type SavedState = Partial<AppState> & { savedAt?: number; storageFailed?: boolean };
+
+export function loadSavedState(): SavedState {
+  return typeof window === "undefined" ? {} : readSavedState(safeStorageGet(STORAGE_KEY));
+}
+
+function readSavedState(rawLocal: string | null): SavedState {
+  // Parse both stores: a partial local snapshot may still have a usable cookie.
+  const local = parseStoredJson(rawLocal);
+  const damaged = rawLocal !== null && rawLocal.trim().length > 0 &&
+    (!isPlausibleStateObject(local) || hasInvalidProgressShape(local) ||
+      (local.progressByLanguage !== undefined && (!isPlausibleStateObject(local.progressByLanguage) ||
+        Object.values(local.progressByLanguage).some((slice) => !isPlausibleStateObject(slice) || hasInvalidProgressShape(slice)))));
+  if (damaged) reportStorageCorruption(rawLocal);
   const cookie = parseStoredJson(getCookie(STORAGE_COOKIE_KEY));
+  const localSavedAt = isPlausibleStateObject(local) && !damaged ? resetTime(local.savedAt) : 0;
+  const cookieSavedAt = isPlausibleStateObject(cookie) ? resetTime(cookie.savedAt) : 0;
+  lastSavedAt = Math.max(lastSavedAt, localSavedAt, cookieSavedAt);
 
   let parsed: Record<string, unknown> | null = null;
   if (isPlausibleStateObject(local) && isPlausibleStateObject(cookie)) {
+    // The minimal cookie carries preferences and reset metadata only. It must
+    // never outrank progress in localStorage just because local lost its
+    // reset fields (e.g. a legacy slice-only snapshot).
+    const cookieHasProgress = isPlausibleStateObject(cookie.progressByLanguage);
+    // A prefs-only cookie can carry a newer reset epoch after a failed local
+    // write, but only a local snapshot that also has reset metadata is known
+    // to be stale. A legacy slice-only snapshot has no marker to compare, so
+    // it must keep its progress instead of being discarded by a minimal cookie.
+    const localHasResetMetadata = local.progressResetAt !== undefined || local.progressResetActor !== undefined;
     // Field-level merge: localStorage wins for every field it actually has;
     // the cookie fills whatever the localStorage payload is missing. Exception:
     // a lean cookie (the one carrying progress) written after localStorage
@@ -93,28 +141,15 @@ export function loadSavedState(): Partial<AppState> {
     // localStorage win would resurrect the old progress on every reload. The
     // tiny prefs-only cookie is always written alongside a successful local
     // write, so it never overrides a local payload that has progress.
-    const localSavedAt = typeof local.savedAt === "number" ? local.savedAt : 0;
-    const cookieSavedAt = typeof cookie.savedAt === "number" ? cookie.savedAt : 0;
-    const cookieHasProgress = cookie.progressByLanguage !== undefined;
-    const localResetAt = typeof local.progressResetAt === "number" ? local.progressResetAt : 0;
-    const cookieResetAt = typeof cookie.progressResetAt === "number" ? cookie.progressResetAt : 0;
-    const localActor = typeof local.progressResetActor === "string" ? local.progressResetActor : "";
-    const cookieActor = typeof cookie.progressResetActor === "string" ? cookie.progressResetActor : "";
-    const cookieHasNewerReset = cookieResetAt > localResetAt || (cookieResetAt === localResetAt && cookieActor > localActor);
-    const cookieIsNewer = cookieSavedAt > localSavedAt && (cookieHasProgress || (cookieHasNewerReset && cookie.storageFailed === true));
-    if (cookieIsNewer) {
+    const order = cookieHasProgress || localHasResetMetadata ? compareProgressReset(cookie, local) : 0;
+    if (order > 0) {
+      // Neither legacy top-level progress nor stars may cross a deletion.
+      parsed = { settings: local.settings, tolerance: local.tolerance, preferredReviewMode: local.preferredReviewMode, ...cookie };
+    } else if (order < 0) {
+      parsed = local;
+    } else if (cookieHasProgress && cookieSavedAt > localSavedAt) {
       parsed = { ...local, ...cookie };
-      if (cookieHasNewerReset && !cookieHasProgress) {
-        // A newer reset marker with no progress is a deletion: empty the slice.
-        parsed.progressByLanguage = { [isValidLanguageId(cookie.activeLanguageId) ? cookie.activeLanguageId : DEFAULT_LANGUAGE_ID]: {} };
-      } else if (cookieHasProgress && !cookieHasNewerReset) {
-        // The newer fallback cookie must not bury a language/entry that only the
-        // local snapshot still holds (another tab may have written it after this
-        // tab's last merge). Union per language; per-key versions decide winners.
-        parsed.progressByLanguage = mergeProgressByLanguage(local.progressByLanguage, cookie.progressByLanguage);
-      }
-      // else: cookie carries a newer reset *with* progress — it is the post-reset
-      // replacement, so letting it win wholesale (above) is correct.
+      parsed.progressByLanguage = mergeProgressByLanguage(local.progressByLanguage, cookie.progressByLanguage);
     } else {
       parsed = { ...cookie, ...local };
     }
@@ -124,15 +159,16 @@ export function loadSavedState(): Partial<AppState> {
     parsed = cookie;
   }
 
-  if (parsed) {
-    return normalizeParsedState(parsed);
-  }
-  return {};
+  if (!parsed) return {};
+  // Only a full primary write can supersede a full IndexedDB snapshot. Even
+  // the progress cookie omits settings, stars and some review preferences.
+  if (localSavedAt) parsed.savedAt = localSavedAt;
+  else delete parsed.savedAt;
+  if (parsed.storageFailed === true && cookieSavedAt > localSavedAt) reportStorageWrite(false);
+  else delete parsed.storageFailed;
+  return normalizeParsedState(parsed);
 }
 let getCurrentState: (() => AppState) | undefined;
-// Strictly increasing per tab, so a cookie written after localStorage rejected
-// a write is unambiguously newer than the stale copy it could not replace.
-let lastSavedAt = 0;
 let progressChannel: BroadcastChannel | null = null;
 let receivingBroadcast = false;
 
@@ -174,18 +210,22 @@ export function saveState(state: AppState, options?: { immediate?: boolean }) {
   const current = getCurrentState?.();
   if (current && (persistenceRuntime.hasHydratedFromStorage || !persistenceRuntime.bootSavedState || Object.keys(persistenceRuntime.bootSavedState).length === 0) && current.activeLanguageId === state.activeLanguageId && current.progressResetAt === state.progressResetAt) {
     let versions = state.progressVersions;
-    for (const entries of Object.values(versions)) {
-      for (const version of Object.values(entries)) progressClock = Math.max(progressClock, Number(version.slice(0, 16)));
-    }
     for (const field of ["lessonProgress", "wordMastery", "srsCards", "sentenceCards"] as const) {
       const before = current[field];
       const after = state[field];
       if (before === after) continue;
+      let changed: Record<string, string> | undefined;
       for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
         if (before[key as keyof typeof before] === after[key as keyof typeof after]) continue;
         if (JSON.stringify(before[key as keyof typeof before]) === JSON.stringify(after[key as keyof typeof after])) continue;
-        versions = { ...versions, [field]: { ...versions[field], [key]: nextProgressVersion() } };
+        // Versions are compared only within the same field and key. Advance
+        // past that key's imported clock, and copy its map once per batch.
+        const prior = versions[field][key];
+        if (prior) progressClock = Math.max(progressClock, Number(prior.slice(0, 16)));
+        changed ??= { ...versions[field] };
+        changed[key] = nextProgressVersion();
       }
+      if (changed) versions = { ...versions, [field]: changed };
     }
     state.progressVersions = versions;
   }
@@ -212,8 +252,11 @@ export function saveState(state: AppState, options?: { immediate?: boolean }) {
 // storage (see hydrateFromStorage). Declared here rather than seeded into the
 // store's initial state: the store must start from deterministic defaults or
 // the client's first render disagrees with the server-rendered HTML.
+const bootRaw = typeof window === "undefined" ? null : safeStorageGet(STORAGE_KEY);
 export const persistenceRuntime = {
-  bootSavedState: typeof window === "undefined" ? null : loadSavedState(),
+  bootRaw,
+  bootSavedState: typeof window === "undefined" ? null : readSavedState(bootRaw),
+  bootBackup: loadIdbStateSnapshot(),
   hasHydratedFromStorage: false,
   hasAutoOpenedOnboarding: false,
   lastSerialized: "",
@@ -267,18 +310,28 @@ function writeState(state: AppState) {
   const savedAt = Math.max(Date.now(), lastSavedAt + 1);
   lastSavedAt = savedAt;
 
-  // 1. Save to localStorage
-  let localOk = true;
-  try {
-    const storedPayload = JSON.stringify({ ...toPersist, savedAt });
-    localStorage.setItem(STORAGE_KEY, storedPayload);
-    // Keep the canonical payload (no savedAt) so the dedupe check above and
-    // hydration's externalDuringBoot comparison actually match on the next call.
-    persistenceRuntime.lastSerialized = serialized;
-    reportStorageWrite(true);
-  } catch {
-    localOk = false;
-    reportStorageWrite(false);
+  const storedPayload = JSON.stringify({ ...toPersist, savedAt });
+  // Keep damaged primary data in place until the learner explicitly replaces
+  // it. The independent durable copy still receives new progress meanwhile.
+  let localOk = false;
+  if (getStorageHealth() !== "corrupt") {
+    try {
+      localStorage.setItem(STORAGE_KEY, storedPayload);
+      persistenceRuntime.lastSerialized = serialized;
+      localOk = true;
+    } catch {
+      // Quota or privacy restrictions: try both fallback stores below.
+    }
+  }
+  if (!localOk) persistenceRuntime.lastSerialized = "";
+  reportStorageWrite(localOk);
+  const backup = saveIdbStateSnapshot(storedPayload, {
+    savedAt, progressResetAt: state.progressResetAt, progressResetActor: state.progressResetActor,
+  });
+  if (!localOk) {
+    void backup.then((saved) => {
+      if (saved && lastSavedAt === savedAt) reportStorageWrite(true);
+    });
   }
 
   // 2. Cookie (sent with every document request, so kept <= 2048 encoded
@@ -346,7 +399,7 @@ export function initializePersistence(getState: () => AppState) {
       try {
         progressChannel = new window.BroadcastChannel(STORAGE_KEY);
         progressChannel.onmessage = (event: MessageEvent<unknown>) => {
-          if (typeof event.data !== "string" || !isPlausibleStateObject(parseStoredJson(event.data))) return;
+          if (typeof event.data !== "string" || event.data.length > 2 * 1024 * 1024) return;
           receivingBroadcast = true;
           try {
             getState().hydrateFromStorage({ reread: true, snapshot: event.data, source: "broadcast" });

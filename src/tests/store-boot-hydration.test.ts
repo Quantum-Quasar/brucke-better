@@ -216,6 +216,24 @@ describe("boot hydration snapshot", () => {
     expect(store.useAppStore.getState().completedLessons).toEqual([]);
   });
 
+  it("does not resurrect pre-reset progress when a storage re-read carries no reset marker", async () => {
+    localStorage.clear();
+    (document as any).cookie = "";
+    vi.resetModules();
+    const store = await import("../lib/store");
+    store.useAppStore.getState().hydrateFromStorage();
+    store.useAppStore.getState().completeLesson(1);
+    store.useAppStore.getState().resetProgress();
+    (document as any).cookie = "";
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ activeLanguageId: "de", progressByLanguage: { de: { completedLessons: [9] } } })
+    );
+    store.useAppStore.getState().hydrateFromStorage({ reread: true });
+    expect(store.useAppStore.getState().completedLessons).toEqual([]);
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).progressByLanguage.de.completedLessons).toEqual([]);
+  });
+
   it("persists an import made before hydration while keeping saved preferences", async () => {
     localStorage.clear();
     (document as any).cookie = "";
@@ -360,32 +378,148 @@ describe("boot hydration snapshot", () => {
     expect(store.useAppStore.getState().completedLessons).toEqual([1, 2, 3]);
   });
 
-  it("merges broadcast progress and preferences when storage rejects writes", async () => {
+  it("receives fallback snapshots without echoing, reviving deleted progress, or trusting malformed resets", async () => {
     localStorage.clear();
     document.cookie = "";
-    // Reload the module so its boot snapshot belongs to this storage scenario.
+    const postMessage = vi.fn();
+    let receive!: (event: { data: unknown }) => void;
+    vi.stubGlobal("addEventListener", vi.fn());
+    // The channel listener and the IndexedDB read below are bound at module
+    // initialization; static imports would share a boot snapshot between cases.
+    vi.stubGlobal("BroadcastChannel", class {
+      postMessage = postMessage;
+      set onmessage(handler: typeof receive) { receive = handler; }
+    });
     vi.resetModules();
-    const { useAppStore } = await import("../lib/store");
-    useAppStore.getState().hydrateFromStorage();
-    useAppStore.getState().markWordEncountered("haus");
     const write = vi.spyOn(localStorage, "setItem").mockImplementation(() => { throw new Error("quota"); });
     try {
-      useAppStore.getState().hydrateFromStorage({
-        reread: true,
-        source: "broadcast",
-        snapshot: JSON.stringify({
-          activeLanguageId: "de",
-          progressByLanguage: { de: { completedLessons: [2], wordMastery: { boot: "encountered" } } },
-          settings: { showKeyTips: false },
-          hasCompletedOnboarding: true,
-        }),
-      });
-      expect(useAppStore.getState().completedLessons).toEqual([2]);
-      expect(useAppStore.getState().wordMastery).toMatchObject({ haus: "encountered", boot: "encountered" });
-      expect(useAppStore.getState().settings.showKeyTips).toBe(false);
-      expect(useAppStore.getState().hasCompletedOnboarding).toBe(true);
+      const { useAppStore } = await import("../lib/store");
+      const { getState } = useAppStore;
+      getState().hydrateFromStorage();
+      getState().markWordEncountered("haus");
+      getState().toggleStarWord("haus");
+      expect(postMessage).toHaveBeenCalled();
+      postMessage.mockClear();
+      const send = (payload: object) => receive({ data: JSON.stringify(payload) });
+      const incoming = {
+        activeLanguageId: "de",
+        progressByLanguage: { de: { completedLessons: [2], wordMastery: { boot: "encountered" } } },
+        settings: { showKeyTips: false },
+        hasCompletedOnboarding: true,
+        starredWordIds: { de: ["haus"] },
+      };
+      send(incoming);
+      expect(getState().completedLessons).toEqual([2]);
+      expect(getState().wordMastery).toMatchObject({ haus: "encountered", boot: "encountered" });
+      expect(getState().settings.showKeyTips).toBe(false);
+      expect(getState().hasCompletedOnboarding).toBe(true);
+
+      const reset = { ...incoming, progressResetAt: 20, progressResetActor: "b", progressByLanguage: { de: { completedLessons: [] } }, starredWordIds: {} };
+      const before = getState();
+      for (const data of [incoming, "{", "null", "[]", "{}", '{"progressResetAt":99}']) receive({ data });
+      send({ ...reset, progressByLanguage: { de: { completedLessons: "bad" } } });
+      send({ ...reset, progressByLanguage: { de: { completedLessons: ["bad"] } } });
+      send({ ...reset, progressResetAt: "99" });
+      send({ ...reset, padding: "x".repeat(2 * 1024 * 1024) });
+      expect(getState()).toBe(before);
+
+      send(reset);
+      expect(getState().wordMastery).toEqual({});
+      expect(getState().srsCards).toEqual({});
+      expect(getState().completedLessons).toEqual([]);
+      expect(getState().starredWordIds).toEqual({});
+      expect(postMessage).not.toHaveBeenCalled();
+      getState().completeLesson(3);
+      postMessage.mockClear();
+      send({ ...incoming, progressResetAt: 19 });
+      send({ ...incoming, progressResetAt: 20, progressResetActor: "a" });
+      expect(getState().wordMastery).toEqual({});
+      expect(getState().starredWordIds).toEqual({});
+      expect(getState().completedLessons).toEqual([3]);
+      send({ ...reset, progressByLanguage: { de: { completedLessons: [4] } } });
+      expect(getState().completedLessons).toEqual([3, 4]);
+      expect(postMessage).not.toHaveBeenCalled();
     } finally {
       write.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("recovers a newer durable snapshot despite a preferences-only cookie and preserves corrupt primary data until consent", async () => {
+    localStorage.clear();
+    localStorage.setItem(STORAGE_KEY, "{damaged");
+    const cookie = { savedAt: 200, activeLanguageId: "de", storageFailed: true };
+    document.cookie = `${STORAGE_COOKIE_KEY}=${encodeURIComponent(JSON.stringify(cookie))}`;
+    const raw = JSON.stringify({ ...cookie, progressByLanguage: { de: { completedLessons: [3], wordMastery: { haus: "mastered" } } } });
+    vi.resetModules();
+    vi.doMock("../lib/idb-backup", () => ({
+      loadIdbStateSnapshot: () => Promise.resolve(raw),
+      saveIdbStateSnapshot: async () => true,
+    }));
+    try {
+      const { useAppStore } = await import("../lib/store");
+      const { dismissStorageCorruption, getStorageHealth, getQuarantinedStoragePayload } = await import("../lib/storage-health");
+      useAppStore.getState().hydrateFromStorage();
+      await Promise.resolve();
+      expect(useAppStore.getState().completedLessons).toEqual([3]);
+      expect(useAppStore.getState().wordMastery.haus).toBe("mastered");
+      expect(getStorageHealth()).toBe("corrupt");
+      expect(getQuarantinedStoragePayload()).toBe("{damaged");
+      expect(localStorage.getItem(STORAGE_KEY)).toBe("{damaged");
+      dismissStorageCorruption();
+      useAppStore.getState().completeLesson(4);
+      expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).progressByLanguage.de.completedLessons).toEqual([3, 4]);
+    } finally {
+      vi.doUnmock("../lib/idb-backup");
+    }
+  });
+
+  it("merges a newer durable snapshot over stale local progress and avoids writing the same state again", async () => {
+    localStorage.clear();
+    document.cookie = "";
+    const stale = { activeLanguageId: "de", savedAt: 100, progressByLanguage: { de: { completedLessons: [1] } } };
+    const fresh = { ...stale, savedAt: 200, progressByLanguage: { de: { completedLessons: [2] } }, preferredReviewMode: "typing" };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(stale));
+    vi.resetModules();
+    const saveIdbStateSnapshot = vi.fn(async () => true);
+    vi.doMock("../lib/idb-backup", () => ({ loadIdbStateSnapshot: async () => JSON.stringify(fresh), saveIdbStateSnapshot }));
+    try {
+      const { useAppStore } = await import("../lib/store");
+      const { saveState } = await import("../lib/store/persistence");
+      useAppStore.getState().hydrateFromStorage();
+      await Promise.resolve();
+      expect(useAppStore.getState().completedLessons).toEqual([1, 2]);
+      expect(useAppStore.getState().preferredReviewMode).toBe("typing");
+      const restored = localStorage.getItem(STORAGE_KEY)!;
+      expect(JSON.parse(restored).progressByLanguage.de.completedLessons).toEqual([1, 2]);
+      saveState(useAppStore.getState(), { immediate: true });
+      expect(localStorage.getItem(STORAGE_KEY)).toBe(restored);
+      expect(saveIdbStateSnapshot).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.doUnmock("../lib/idb-backup");
+    }
+  });
+
+  it("does not overwrite a newer durable snapshot during boot or apply it over a later reset", async () => {
+    localStorage.clear();
+    document.cookie = "";
+    const base = { activeLanguageId: "de", savedAt: 100, progressByLanguage: { de: { completedLessons: [1] } } };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(base));
+    const { promise, resolve } = Promise.withResolvers<string>();
+    const saveIdbStateSnapshot = vi.fn(async () => true);
+    vi.resetModules();
+    vi.doMock("../lib/idb-backup", () => ({ loadIdbStateSnapshot: () => promise, saveIdbStateSnapshot }));
+    try {
+      const { useAppStore } = await import("../lib/store");
+      useAppStore.getState().hydrateFromStorage();
+      expect(saveIdbStateSnapshot).not.toHaveBeenCalled();
+      useAppStore.getState().resetProgress();
+      resolve(JSON.stringify({ ...base, savedAt: Date.now() + 1000 }));
+      await promise;
+      expect(useAppStore.getState().completedLessons).toEqual([]);
+      expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).progressByLanguage.de.completedLessons).toEqual([]);
+    } finally {
+      vi.doUnmock("../lib/idb-backup");
     }
   });
 });

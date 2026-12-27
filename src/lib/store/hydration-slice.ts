@@ -1,13 +1,12 @@
 import type { AppState, LanguageProgress, StoreSlice } from "./types";
-import { saveState, persistenceRuntime } from "./persistence";
-import { loadSavedState, safeStorageGet, parseStoredJson, cancelPendingSave } from "./persistence";
+import { saveState, persistenceRuntime, loadSavedState, safeStorageGet, parseStoredJson, cancelPendingSave, isValidSnapshot } from "./persistence";
 import { applyAppearanceSettings, applyTheme, DEFAULT_THEME } from "../theme-runtime";
 import { applyFont, DEFAULT_FONT } from "@/data/fonts";
 import { DEFAULT_SETTINGS } from "@/data/settings";
 import { isValidLanguageId } from "@/data/languages";
 import { STORAGE_KEY } from "../storage-keys";
 import { preloadClickSoundOnFirstInteraction } from "../sound";
-import { emptyVersions, sliceFromMirrors, mergeLanguageSlice } from "./progress-state";
+import { compareProgressReset, emptyVersions, sliceFromMirrors, mergeLanguageSlice, resetTime } from "./progress-state";
 import { isPlausibleStateObject, normalizeParsedState, normalizeSettings, normalizeStarredWordIds, normalizeThemeId, normalizeFontId, isDangerousKey, normalizeLanguageSlice, normalizeTolerance, oneOf, VALID_REVIEW_MODES } from "./schema";
 
 /**
@@ -40,26 +39,41 @@ export const createHydrationSlice: StoreSlice<"hydrateFromStorage"> = (set, get)
     // storage copy that a child effect may have already overwritten with the
     // defaults. Only an explicit re-read (cross-tab event, test) is allowed.
     if (persistenceRuntime.hasHydratedFromStorage && !options?.reread) return;
-    // A pending deferred write holds this tab's pre-merge snapshot; flushing it
-    // after adopting another tab's write would clobber that write.
-    if (options?.reread) cancelPendingSave();
+    const firstHydration = !persistenceRuntime.hasHydratedFromStorage;
+    const snapshot = options?.snapshot !== undefined ? parseStoredJson(options.snapshot) : null;
+    // A malformed or pre-reset message is not a request to re-read the local
+    // store. In particular, it must not cancel an unsaved change or revive stars.
+    if (options?.source && !isValidSnapshot(snapshot)) return;
+    if (options?.snapshot !== undefined && !isPlausibleStateObject(snapshot)) return;
+    if (isPlausibleStateObject(snapshot) && compareProgressReset(snapshot, get()) < 0) {
+      if (!options?.source) saveState(get(), { immediate: true });
+      return;
+    }
     // The FIRST hydration must use the snapshot captured before React mounted.
     // Child mount effects run before the root layout's effect and some of them
     // (LessonReader persists the current segment) write the not-yet-hydrated
     // defaults back to localStorage. Re-reading storage here would then hydrate
     // from that clobbered copy and lose the learner's real progress. Later calls
     // (cross-tab) re-read storage on purpose.
-    const fromBoot = !persistenceRuntime.hasHydratedFromStorage && persistenceRuntime.bootSavedState && Object.keys(persistenceRuntime.bootSavedState).length > 0;
+    const boot = persistenceRuntime.bootSavedState;
+    const fromBoot = firstHydration && boot && Object.keys(boot).length > 0;
     const duringBoot = fromBoot ? safeStorageGet(STORAGE_KEY) : null;
-    const duringBootParsed = parseStoredJson(duringBoot);
-    if (isPlausibleStateObject(duringBootParsed)) delete duringBootParsed.savedAt;
-    const externalDuringBoot = duringBoot && isPlausibleStateObject(duringBootParsed) && JSON.stringify(duringBootParsed) !== persistenceRuntime.lastSerialized;
-    const snapshot = options?.snapshot ? parseStoredJson(options.snapshot) : null;
+    const externalDuringBoot = duringBoot && duringBoot !== persistenceRuntime.bootRaw;
     const snapshotState = isPlausibleStateObject(snapshot) ? normalizeParsedState(snapshot) : null;
-    const saved = fromBoot ? persistenceRuntime.bootSavedState : snapshotState
-      ? options?.source === "broadcast" ? snapshotState
-        : { ...loadSavedState(), progressByLanguage: snapshotState.progressByLanguage, progressResetAt: snapshotState.progressResetAt, progressResetActor: snapshotState.progressResetActor }
-      : loadSavedState();
+    const current = !fromBoot && snapshotState && !options?.source ? loadSavedState() : null;
+    const saved = fromBoot ? boot : current && snapshotState
+      ? compareProgressReset(current, snapshotState) > 0 ? current : {
+          ...current,
+          progressByLanguage: snapshotState.progressByLanguage,
+          progressResetAt: snapshotState.progressResetAt,
+          progressResetActor: snapshotState.progressResetActor,
+        }
+      : snapshotState ?? loadSavedState();
+    if (saved && Object.keys(saved).length > 0 && compareProgressReset(saved, get()) < 0) {
+      saveState(get(), { immediate: true });
+      return;
+    }
+    if (options?.reread) cancelPendingSave();
     if (saved && Object.keys(saved).length > 0) {
       set((s) => {
         const nextSettings = normalizeSettings(saved.settings, s.settings);
@@ -80,7 +94,7 @@ export const createHydrationSlice: StoreSlice<"hydrateFromStorage"> = (set, get)
             ? saved.progressResetAt
             : 0;
         const incomingResetActor = saved.progressResetActor ?? "";
-        const resetComparison = incomingResetAt - s.progressResetAt || incomingResetActor.localeCompare(s.progressResetActor);
+        const resetComparison = compareProgressReset(saved, s);
         const isReset = resetComparison > 0;
 
         // Seed the merge with the in-memory mirrors: progressByLanguage is not
@@ -92,9 +106,8 @@ export const createHydrationSlice: StoreSlice<"hydrateFromStorage"> = (set, get)
               ...s.progressByLanguage,
               [s.activeLanguageId]: sliceFromMirrors(s),
             };
-        for (const [langId, rawSlice] of Object.entries(snapshotState && resetComparison < 0 ? {} : saved.progressByLanguage ?? {})) {
+        for (const [langId, incoming] of Object.entries(saved.progressByLanguage ?? {})) {
           if (!isValidLanguageId(langId) || isDangerousKey(langId)) continue;
-          const incoming = normalizeLanguageSlice(rawSlice);
           const existing = mergedSlices[langId];
           // A same-tab language switch restores the parked slice exactly; a
           // cross-tab re-hydration always unions (so a fresher parked slice in
@@ -102,7 +115,7 @@ export const createHydrationSlice: StoreSlice<"hydrateFromStorage"> = (set, get)
           mergedSlices[langId] =
             !existing || isReset || (isLangSwitch && langId === nextLang && !isCrossTab)
               ? incoming
-              : mergeLanguageSlice(existing, incoming, Boolean(fromBoot));
+              : mergeLanguageSlice(existing, incoming, Boolean(fromBoot) || options?.source === "indexedDB");
         }
         const activeSlice = mergedSlices[nextLang] ?? normalizeLanguageSlice({});
         mergedSlices[nextLang] = activeSlice;
@@ -197,16 +210,33 @@ export const createHydrationSlice: StoreSlice<"hydrateFromStorage"> = (set, get)
     }
     persistenceRuntime.hasAutoOpenedOnboarding = true;
     persistenceRuntime.hasHydratedFromStorage = true;
-    if (fromBoot) {
-      // Capture another tab's write that landed before the listener was added.
-      if (externalDuringBoot) {
-        get().hydrateFromStorage({ reread: true, snapshot: duringBoot });
+    if (externalDuringBoot) {
+      get().hydrateFromStorage({ reread: true, snapshot: duringBoot });
+    }
+    if (fromBoot && options?.snapshot !== undefined) get().hydrateFromStorage(options);
+    if (firstHydration) {
+      const backup = persistenceRuntime.bootBackup;
+      persistenceRuntime.bootBackup = null;
+      persistenceRuntime.bootRaw = null;
+      // Read the durable copy before repairing or migrating primary storage.
+      // A prefs-only cookie with a matching timestamp must not bury it. A
+      // reset/import performed while the read was pending always takes priority.
+      if (backup) {
+        void backup.then((raw) => {
+          const stored = parseStoredJson(raw);
+          if (raw && isValidSnapshot(stored)) {
+            const order = compareProgressReset(stored, get());
+            if (order > 0 || (order === 0 && resetTime(stored.savedAt) > resetTime(boot?.savedAt))) {
+              get().hydrateFromStorage({ reread: true, source: "indexedDB", snapshot: raw });
+              return;
+            }
+            if (order === 0 && resetTime(stored.savedAt) === resetTime(boot?.savedAt)) return;
+          }
+          if (fromBoot && !boot.storageFailed) saveState(get(), { immediate: true });
+        });
+      } else if (fromBoot && !boot.storageFailed) {
+        saveState(get(), { immediate: true });
       }
-      // A child mount effect may have written the defaults over the saved
-      // state before this effect ran. Put the hydrated state back, bypassing
-      // saveState's dedupe (it still holds the clobbering payload).
-      persistenceRuntime.lastSerialized = "";
-      saveState(get(), { immediate: true });
     }
     // Components that seeded local state from the (default) store at mount can
     // now adopt the real saved values — and an already-open view can re-adopt
