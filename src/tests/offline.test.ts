@@ -153,11 +153,14 @@ describe("Offline worker update and outage recovery", () => {
   it("keeps every static app route (and exp-ui webfonts) offline-cacheable, including /words and the UIs added after /exp-ui5", async () => {
     const browser = workerBrowser("V3");
     browser.setNetwork(async (req) => new Response(`body:${req}`));
-    for (const route of ["/words", "/taste/read", "/design/read", "/exp-ui6", "/exp-ui11/words"]) {
+    for (const route of ["/words", "/taste/read", "/design/read", "/exp-ui6", "/exp-ui11/words", "/exp-ui12", "/exp-ui12/settings"]) {
       expect(await (await browser.request(route)).text()).toBe(`body:https://brucke.test${route}`);
     }
     expect(await (await browser.request("/exp-ui11/Geist-latin.woff2", "cors")).text()).toBe(
       "body:https://brucke.test/exp-ui11/Geist-latin.woff2"
+    );
+    expect(await (await browser.request("/exp-ui12/Urbanist-latin.woff2", "cors")).text()).toBe(
+      "body:https://brucke.test/exp-ui12/Urbanist-latin.woff2"
     );
   });
 

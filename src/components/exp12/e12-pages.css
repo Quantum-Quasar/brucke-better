@@ -1,0 +1,1121 @@
+/*
+ * Brücke — experimental UI 12 (/exp-ui12): the inner pages. Review, Words,
+ * Settings, the word sheet, the checkpoint, the accent keys and the lesson
+ * wrapper keep their markup; this file restyles it to the new interface.
+ *
+ * The look is olive on bone: ink-coloured type and 1px hairlines on a bone
+ * ground, stone panels and cards, soft radii, and one action colour for
+ * buttons, links and focus. Green and red exist only as right/wrong states.
+ * Urbanist sets every word (500 for headings and labels, 400 for body); DM
+ * Mono carries only numbers, counts and short codes. The design tokens live
+ * in kit.css on .x12 and are referenced here, never repeated.
+ * Scoped under .x12 so no other interface is touched.
+ */
+
+/* ------------------------------------------------------------------ tokens */
+
+.x12 {
+  /* the two state colours; everything else is ink on bone */
+  --x12-good: #2f6f4f;
+  --x12-bad: #a2372a;
+
+  /* names the inner pages' own inline styles still read */
+  --x12-ink: var(--ink);
+  --x12-muted: var(--muted);
+
+  /* display steps above the kit's --t-h3: straight lines from 390 to 1440 */
+  --x12-t-head: clamp(28px, 21px + 1.8vw, 44px);
+  --x12-t-title: clamp(36px, 24px + 2.6vw, 60px);
+  --x12-t-word: clamp(36px, 24px + 3vw, 56px);
+
+  /* motion: in / out */
+  --x12-in: 150ms;
+  --x12-out: 120ms;
+}
+
+/* ------------------------------------------------------------------ base */
+
+.x12 ::selection {
+  background: color-mix(in oklab, var(--ink) 18%, transparent);
+}
+/* 2px ring, 2px off every focusable control, inside modals too */
+.x12 :focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+}
+/* Element resets sit in Tailwind's base layer so the shared lesson engine's
+   utility classes (layered) still win over them inside .x12. */
+@layer base {
+  :where(.x12) a {
+    color: inherit;
+    text-decoration: none;
+  }
+  :where(.x12) button {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  :where(.x12) h1,
+  :where(.x12) h2,
+  :where(.x12) h3,
+  :where(.x12) p,
+  :where(.x12) ul,
+  :where(.x12) ol,
+  :where(.x12) dl,
+  :where(.x12) dd,
+  :where(.x12) fieldset,
+  :where(.x12) legend {
+    margin: 0;
+  }
+  :where(.x12) ul {
+    padding: 0;
+    list-style: none;
+  }
+}
+
+/* ------------------------------------------------------------------ type */
+
+.x12 .x12-title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--x12-t-title);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.x12 .x12-head {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--x12-t-head);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.x12 .x12-card-h {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--t-h3);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.x12 .x12-lead {
+  max-width: 40rem;
+  font-size: var(--t-lead, calc(var(--t-body) + 2px));
+  line-height: 1.55;
+  color: var(--ink);
+}
+.x12 .x12-body {
+  font-size: var(--t-body);
+  line-height: 1.55;
+  color: var(--ink);
+}
+.x12 .x12-small {
+  font-size: var(--t-small);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.x12 .x12-strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+.x12 .x12-label {
+  font-size: var(--t-label);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.x12 .x12-mono,
+.x12 .x12-num {
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  font-weight: 400;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.x12 .x12-gender {
+  font-weight: 400;
+  color: var(--muted);
+}
+/* the letters that changed from English: marked by an ink underline only */
+.x12 .x12-shifted {
+  text-decoration: underline;
+  text-decoration-color: var(--ink);
+  text-decoration-thickness: clamp(1px, 0.06em, 2px);
+  text-underline-offset: 0.14em;
+}
+.x12 .x12-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--t-label);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.x12 .x12-kicker-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 var(--s-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+}
+.x12 .x12-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--action);
+  font: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.x12 .x12-link:hover {
+  opacity: 0.7;
+}
+.x12 .x12-arrow {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* ------------------------------------------------------------------ layout */
+
+/* the kit's .wrap */
+.x12 .x12-wrap {
+  width: min(100% - 2 * var(--gut), var(--container));
+  margin-inline: auto;
+}
+/* every inner page starts under the fixed header */
+.x12 .x12-page-hero {
+  display: grid;
+  gap: var(--s-4);
+  justify-items: start;
+  padding-top: calc(var(--nav) + var(--s-7));
+  padding-bottom: var(--s-7);
+}
+/* a bare row in the hero (the review session's toolbar) and the progress bar
+   run the full width; the title, kicker, lead and actions stay start-aligned */
+.x12 .x12-page-hero > div:not(.x12-hero-actions),
+.x12 .x12-page-hero > .x12-progress {
+  justify-self: stretch;
+  width: 100%;
+}
+.x12 .x12-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+.x12 .x12-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+.x12 .x12-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--action);
+}
+
+/* ------------------------------------------------------------------ buttons + fields */
+
+.x12 .x12-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: var(--btn-h);
+  padding: 0 var(--s-5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-btn);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: var(--t-body);
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.x12 .x12-btn:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+}
+.x12 .x12-btn--primary {
+  background: var(--action);
+  color: var(--action-ink);
+  border-color: var(--action);
+}
+.x12 .x12-btn--primary:hover:not(:disabled) {
+  background: var(--action);
+  opacity: 0.9;
+}
+.x12 .x12-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.x12 .x12-btn--small {
+  min-height: var(--btn-h-sm, 36px);
+  padding: 0 var(--s-4);
+  font-size: var(--t-small);
+}
+.x12 .x12-btn svg {
+  flex: none;
+}
+/* a key hint inside a button ("Space", "1") */
+.x12 .x12-btn .x12-small {
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  font-weight: 400;
+  color: inherit;
+  opacity: 0.7;
+}
+.x12 .x12-input,
+.x12 .x12-select {
+  width: 100%;
+  min-height: var(--btn-h);
+  padding: var(--s-2) var(--s-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--t-body);
+  line-height: 1.4;
+}
+.x12 .x12-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.x12 .x12-input:focus-visible,
+.x12 .x12-select:focus-visible {
+  border-color: var(--action);
+}
+.x12 .x12-select {
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  padding-right: var(--s-6);
+  cursor: pointer;
+}
+/* a segmented control: an inset track, one chosen option in the action colour */
+.x12 .x12-seg {
+  display: grid;
+  gap: var(--s-2);
+}
+.x12 .x12-seg > div,
+.x12 .x12-seg-control {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-self: start;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+}
+.x12 .x12-seg button,
+.x12 .x12-seg-control button {
+  min-height: var(--btn-h-sm, 36px);
+  min-width: 44px;
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: calc(var(--r-sm) - var(--s-1));
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: var(--t-small);
+  line-height: 1.2;
+  cursor: pointer;
+}
+.x12 .x12-seg button:hover:not([aria-checked="true"]),
+.x12 .x12-seg-control button:hover:not([aria-checked="true"]) {
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+  color: var(--ink);
+}
+.x12 .x12-seg button[aria-checked="true"],
+.x12 .x12-seg-control button[aria-checked="true"] {
+  background: var(--action);
+  color: var(--action-ink);
+}
+.x12 .x12-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--btn-h);
+  font-size: var(--t-body);
+  font-weight: 500;
+  cursor: pointer;
+}
+.x12 .x12-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--action);
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------------ inner pages */
+
+/* review: the deck list and the session's side panel */
+.x12 .x12-review-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: var(--s-5);
+  align-items: start;
+  padding-bottom: var(--s-8);
+}
+.x12 .x12-review-main {
+  min-width: 0;
+}
+.x12 .x12-review-side {
+  position: sticky;
+  top: calc(var(--nav) + var(--s-5));
+}
+.x12 .x12-side-block {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.x12 .x12-side-block > .x12-num {
+  font-weight: 500;
+  color: var(--ink);
+}
+.x12 .x12-launcher {
+  padding: var(--s-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+.x12 .x12-launcher-head {
+  padding: var(--s-3) var(--s-3) var(--s-2);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.x12 .x12-launcher-head span {
+  color: var(--muted);
+}
+.x12 .x12-decks {
+  display: grid;
+  gap: 2px;
+}
+.x12 .x12-deck {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: var(--s-3);
+  row-gap: 2px;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: var(--s-2) var(--s-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.x12 .x12-deck:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+}
+.x12 .x12-deck:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.x12 .x12-deck-key {
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  color: var(--muted);
+}
+.x12 .x12-deck-name {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: var(--t-body);
+  font-weight: 500;
+  line-height: 1.25;
+}
+.x12 .x12-deck-note {
+  grid-column: 2;
+  grid-row: 2;
+  font-size: var(--t-small);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.x12 .x12-deck-count {
+  grid-row: 1 / span 2;
+  grid-column: 3;
+  min-width: 32px;
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+/* the family and topic selects under a deck row line up with the deck's name */
+.x12 .x12-decks .x12-select {
+  width: calc(100% - 44px);
+  margin-left: 44px;
+}
+.x12 .x12-legacy {
+  display: grid;
+  gap: var(--s-6);
+  padding-bottom: var(--s-8);
+}
+
+/* review: the card on the table */
+.x12 .x12-card-stage {
+  display: grid;
+  gap: var(--s-4);
+  padding: clamp(24px, 3vw, 40px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.x12 .x12-card-stage > .x12-head {
+  font-size: var(--x12-t-word);
+}
+.x12 .x12-feedback {
+  display: grid;
+  gap: var(--s-5);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+.x12 .x12-grades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.x12 .x12-choice-list {
+  display: grid;
+  gap: var(--s-2);
+}
+.x12 .x12-choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: var(--t-body);
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.x12 .x12-choice:hover:not(:disabled, [aria-checked="true"], [data-chosen]) {
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+}
+.x12 .x12-choice[aria-checked="true"],
+.x12 .x12-choice[data-chosen] {
+  background: var(--action);
+  color: var(--action-ink);
+  border-color: var(--action);
+}
+.x12 .x12-choice:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.x12 .x12-choice:disabled:is([aria-checked="true"], [data-chosen]) {
+  opacity: 1;
+}
+.x12 .x12-choice .x12-small {
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+}
+.x12 .x12-stick-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 56px;
+  padding: var(--s-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--bg);
+}
+.x12 .x12-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.x12 .x12-tile {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 var(--s-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.x12 .x12-tile:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+}
+.x12 .x12-tile[data-picked="true"] {
+  background: var(--action);
+  color: var(--action-ink);
+  border-color: var(--action);
+}
+.x12 .x12-tile:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* words: one card holds the search, the list and the preview */
+.x12 .x12-words-stage {
+  padding-bottom: var(--s-8);
+}
+.x12 .x12-clip {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.x12 .x12-clip-search {
+  position: relative;
+  margin: 0 var(--s-5);
+  border-bottom: 1px solid var(--line);
+}
+.x12 .x12-clip-input {
+  width: 100%;
+  min-height: 64px;
+  padding: 0 48px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  caret-color: var(--action);
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-size: clamp(24px, 18px + 1.2vw, 32px);
+}
+/* id selector: outranks the global 16px touch rule, and stays above 16px itself */
+.x12 #x12-word-search {
+  font-size: clamp(24px, 18px + 1.2vw, 32px);
+}
+.x12 .x12-clip-input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+/* the input covers the whole search row, so its own ring clears the hairline */
+.x12 .x12-clip-input:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+.x12 .x12-clip-search:focus-within {
+  border-bottom-color: var(--action);
+}
+.x12 .x12-clip-search svg {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
+.x12 .x12-clip-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  min-height: 520px;
+}
+.x12 .x12-clip-list {
+  max-height: 620px;
+  padding: var(--s-2) var(--s-3);
+  overflow: auto;
+}
+.x12 .x12-clip-group {
+  padding: var(--s-3) var(--s-3) var(--s-2);
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.x12 .x12-clip-rows,
+.x12 .x12-clip-tries {
+  display: grid;
+  gap: var(--s-1);
+}
+.x12 .x12-cliprow {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--s-2) var(--s-3);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+.x12 .x12-cliprow:hover {
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+}
+.x12 .x12-cliprow[data-active] {
+  background: var(--bg);
+}
+.x12 .x12-cliprow svg {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+.x12 .x12-cliprow[data-active] svg {
+  color: var(--action);
+}
+.x12 .x12-cliprow-en {
+  font-size: var(--t-small);
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.x12 .x12-cliprow[data-active] .x12-cliprow-en {
+  font-weight: 500;
+}
+.x12 .x12-cliprow-target {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.x12 .x12-preview {
+  display: grid;
+  align-content: start;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border-left: 1px solid var(--line);
+  background: var(--bg);
+}
+.x12 .x12-preview-card {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.x12 .x12-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding-bottom: var(--s-2);
+  border-bottom: 1px solid var(--line);
+}
+.x12 .x12-preview-en {
+  margin-top: var(--s-2);
+  font-size: var(--t-lead, calc(var(--t-body) + 2px));
+  line-height: 1.3;
+  color: var(--muted);
+}
+.x12 .x12-preview-target {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--x12-t-word);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.x12 .x12-preview-rule {
+  justify-self: start;
+  margin-top: var(--s-1);
+  padding: var(--s-1) var(--s-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.x12 .x12-preview-meta {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--ink);
+}
+.x12 .x12-preview-meta p[lang] {
+  font-weight: 500;
+}
+.x12 .x12-words-note {
+  margin-top: var(--s-4);
+  color: var(--ink);
+}
+
+/* settings: one list, a hairline between rows */
+.x12 .x12-settings {
+  display: grid;
+  padding-bottom: var(--s-8);
+  border-top: 1px solid var(--line);
+}
+.x12 .x12-setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--s-6);
+  row-gap: var(--s-3);
+  padding: var(--s-5) 0;
+  border-bottom: 1px solid var(--line);
+}
+.x12 .x12-setting > :nth-child(2) {
+  justify-self: end;
+}
+.x12 .x12-setting h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.x12 .x12-setting p {
+  max-width: 52ch;
+  margin-top: var(--s-1);
+  font-size: var(--t-small);
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* the word sheet and the checkpoint: one modal card on a dimmed page */
+.x12 .x12-info {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4) var(--s-5);
+}
+.x12 .x12-info > div {
+  display: grid;
+  gap: var(--s-1);
+}
+.x12 .x12-info dt {
+  font-size: var(--t-label);
+  font-weight: 500;
+  color: var(--muted);
+}
+.x12 .x12-info dd {
+  font-size: var(--t-body);
+  line-height: 1.55;
+  color: var(--ink);
+}
+.x12 .x12-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: var(--s-5) var(--s-4);
+  background: color-mix(in oklab, var(--ink) 45%, transparent);
+  backdrop-filter: blur(4px);
+}
+.x12 .x12-modal {
+  position: relative;
+  display: flex;
+  width: min(620px, 100%);
+  max-height: calc(100dvh - 2 * var(--s-5));
+}
+/* the dialog takes focus on open: the ring sits round the sheet itself */
+.x12 .x12-modal:focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: 2px;
+  border-radius: calc(var(--r-lg) + 2px);
+}
+.x12 .x12-modal-panel {
+  flex: 1;
+  min-width: 0;
+  padding: var(--s-6) var(--s-5) var(--s-5);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: var(--ink);
+}
+.x12 .x12-modal-head {
+  margin: 0 0 var(--s-4);
+  padding: 0 var(--s-8) var(--s-4) 0;
+  border-bottom: 1px solid var(--line);
+}
+.x12 .x12-modal-body {
+  display: grid;
+  gap: var(--s-4);
+}
+.x12 .x12-modal-close {
+  position: absolute;
+  top: var(--s-2);
+  right: var(--s-2);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-btn);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+.x12 .x12-modal-close:hover {
+  background: color-mix(in oklab, var(--ink) 8%, transparent);
+}
+.x12 .x12-modal-word {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--x12-t-word);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.x12 .x12-modal-panel .x12-info {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+.x12 .x12-modal-panel .x12-info > div {
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: baseline;
+}
+
+/* ------------------------------------------------------------------ lesson */
+
+/* a plain bar at the top of the lesson (the header is not shown there): the wordmark on the
+   left, a link back to the trail; the lesson number on the right. The engine's own sticky
+   header below carries its back button and the progress bar */
+.x12 .x12-lesson-view {
+  min-height: 100dvh;
+}
+.x12 .x12-lesson-bar {
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+/* the bar's .wrap row */
+.x12 .x12-lesson-bar-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+.x12 .x12-lesson-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 40px;
+  font: var(--display-weight) 18px/1 var(--font-display);
+  letter-spacing: var(--display-tracking);
+  color: var(--ink);
+}
+.x12 .x12-lesson-brand .mark {
+  width: 16px;
+  height: 16px;
+}
+.x12 .x12-lesson-plate {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-family: var(--font-mono);
+  font-size: var(--t-label);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.x12 .x12-lesson-body {
+  padding-top: var(--s-5);
+  padding-bottom: var(--s-8);
+}
+
+/* the shared lesson engine, re-skinned through the classic variables */
+html.x12 body {
+  --bg-color: #ecebe7; --main-color: #38450f; --caret-color: #38450f; --sub-color: #5a6537; --sub-alt-color: #e1dfd9; --text-color: #38450f; --error-color: #a2372a; --error-extra-color: #a2372a; --font-app: "Urbanist", system-ui, sans-serif;
+  background: #ecebe7; color: #38450f;
+}
+html.x12 body .font-mono { font-family: "DM Mono", ui-monospace, monospace !important; }
+
+/* ------------------------------------------------------------------ motion */
+
+@keyframes x12-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes x12-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* transform and opacity only, 150ms in / 120ms out; with reduced motion
+   nothing moves: no transitions, no entrances, no travel on click */
+@media (prefers-reduced-motion: no-preference) {
+  .x12 :is(.x12-btn, .x12-tile, .x12-choice, .x12-deck, .x12-cliprow, .x12-modal-close) {
+    transition:
+      transform var(--x12-out) var(--ease),
+      opacity var(--x12-out) var(--ease);
+  }
+  .x12 :is(.x12-btn, .x12-tile, .x12-choice, .x12-deck, .x12-cliprow, .x12-modal-close):is(:hover, :active) {
+    transition-duration: var(--x12-in);
+  }
+  .x12 :is(.x12-btn, .x12-tile, .x12-choice, .x12-deck, .x12-cliprow, .x12-modal-close):active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .x12 .x12-link {
+    transition: opacity var(--x12-out) var(--ease);
+  }
+  .x12 .x12-link:hover {
+    transition-duration: var(--x12-in);
+  }
+  .x12 .x12-arrow {
+    transition: transform var(--x12-out) var(--ease);
+  }
+  .x12 :is(a, button):hover .x12-arrow {
+    transform: translateX(3px);
+    transition-duration: var(--x12-in);
+  }
+  .x12 .x12-modal-backdrop {
+    animation: x12-fade var(--x12-in) var(--ease) both;
+  }
+  .x12 .x12-modal,
+  .x12 .x12-preview-card {
+    animation: x12-rise var(--x12-in) var(--ease) both;
+  }
+}
+
+/* ------------------------------------------------------------------ responsive */
+
+@media (max-width: 1023px) {
+  .x12 .x12-review-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .x12 .x12-review-side {
+    position: static;
+  }
+  .x12 .x12-clip-body {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .x12 .x12-preview {
+    order: -1;
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .x12 .x12-clip-list {
+    max-height: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .x12 .x12-page-hero {
+    gap: var(--s-3);
+    padding-bottom: var(--s-6);
+  }
+  .x12 .x12-hero-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+  .x12 .x12-hero-actions .x12-btn {
+    width: 100%;
+  }
+  /* nothing tappable under 44px on a phone */
+  .x12 .x12-btn--small,
+  .x12 .x12-seg button,
+  .x12 .x12-seg-control button {
+    min-height: var(--btn-h);
+  }
+  .x12 .x12-card-stage {
+    padding: var(--s-4);
+  }
+  .x12 .x12-grades .x12-btn {
+    flex: 1 1 calc(50% - var(--s-2));
+  }
+  .x12 .x12-clip-search {
+    margin: 0 var(--s-4);
+  }
+  .x12 .x12-clip-input,
+  .x12 #x12-word-search {
+    min-height: 56px;
+  }
+  .x12 .x12-cliprow {
+    grid-template-columns: 20px minmax(0, 1fr);
+    row-gap: 2px;
+  }
+  .x12 .x12-cliprow-target {
+    grid-column: 2;
+    white-space: normal;
+  }
+  .x12 .x12-preview {
+    padding: var(--s-4);
+  }
+  .x12 .x12-setting {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    row-gap: var(--s-3);
+    padding: var(--s-4) 0;
+  }
+  .x12 .x12-setting > :nth-child(2) {
+    grid-column: 1;
+    justify-self: start;
+    max-width: 100%;
+  }
+  /* the modal sits at the foot of the screen */
+  .x12 .x12-modal-backdrop {
+    place-items: end center;
+    padding: var(--s-2);
+  }
+  .x12 .x12-modal {
+    max-height: calc(100dvh - 2 * var(--s-2));
+  }
+  .x12 .x12-modal-panel {
+    padding: var(--s-5) var(--s-4) var(--s-4);
+  }
+  .x12 .x12-modal-head {
+    padding-right: var(--s-8);
+  }
+  .x12 .x12-modal-panel .x12-info > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .x12 .x12-lesson-bar-in {
+    gap: var(--s-2);
+  }
+}

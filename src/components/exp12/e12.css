@@ -1,0 +1,1305 @@
+/*
+ * Brücke — experimental UI 12 (/exp-ui12), "Oliv" (olive).
+ * The interface on a warm stone ground under deep olive ink: the taste skill's olive-on-bone
+ * palette, Urbanist for words and headlines, DM Mono for numbers. The product's own lesson
+ * window stands on a pale sky ground, cut by its frame; the ink is the one accent, on the next
+ * step. The kit's system, scoped, is kit.css; this file holds the palette, the page's own pieces
+ * (the hero window and its card, the open lesson, the tour, the statement, the trail, the close)
+ * and what the chrome adds. Everything is scoped under .x12.
+ */
+
+/* ------------------------------------------------------------------ tokens (as start.mjs prints them) */
+
+.x12 {
+  --p-bg: #ecebe7; --p-surface: #e1dfd9; --p-ink: #38450f; --p-muted: #5a6537;
+  --p-accent: #38450f; --p-accent-ink: #ecebe7; --p-action: #38450f; --p-action-ink: #ecebe7;
+  --p-inv-bg: #38450f; --p-inv-surface: #435020; --p-inv-ink: #ecebe7; --p-inv-muted: #bbbfaf;
+  --p-inv-accent: #ecebe7; --p-inv-accent-ink: #38450f; --p-inv-action: #ecebe7; --p-inv-action-ink: #38450f;
+  --font-display: "Urbanist", system-ui, sans-serif;
+  --font-text: "Urbanist", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.03em;
+  --display-tracking-xl: -0.04em;
+  --ly-scale: .98;
+  /* the page's own two state colours, and the product's surface inside the kit's grounds */
+  --x12-good: #2f6f4f;
+  --x12-bad: #a2372a;
+  --x12-surface: #fbfaf7;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+html.x12 body {
+  background: #ecebe7;
+}
+html.x12-nav-locked {
+  overflow: hidden;
+}
+/* a product window or fragment on the page's grounds takes the product's own colours */
+.x12 :is(.x12-art, .x12-screen, .menu-card) .ui,
+.x12 .x12-app.ui {
+  --u-bg: var(--x12-surface); --u-surface: var(--p-surface); --u-ink: var(--p-ink); --u-muted: var(--p-muted);
+  --u-accent: var(--p-accent); --u-accent-ink: var(--p-accent-ink);
+}
+/* every fragment sets its own tones: labels at 5.3:1, running text over 7:1 on the surface */
+.x12 .ui {
+  --u-soft: var(--p-muted);
+  --u-text-2: color-mix(in oklab, var(--p-ink) 60%, var(--p-muted));
+}
+.x12 .x12-row-no {
+  font: 400 13px/1 var(--ui-mono, var(--font-mono));
+  color: var(--u-soft);
+}
+
+/* ------------------------------------------------------------------ nav extras */
+
+@media (min-width: 1024px) {
+  .x12 .nav__menu {
+    box-shadow: 0 28px 40px -28px rgb(30 36 10 / 0.35);
+  }
+}
+.x12 .x12-nav-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: 2px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--ink) 10%, transparent);
+  font: 500 13px/1 var(--font-mono);
+}
+.x12 .menu-col .x12-menu-course {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-2) 0;
+  text-align: left;
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+}
+.x12 .menu-col .x12-menu-course span {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: var(--t-small);
+}
+.x12 .menu-col .x12-menu-course:hover,
+.x12 .menu-col .x12-menu-course[aria-current="true"] {
+  color: var(--action);
+}
+.x12 .x12-menu-card-title {
+  font-weight: 500;
+  font-size: var(--t-body);
+  line-height: 1.3;
+}
+.x12 .x12-menu-card-line {
+  color: var(--muted);
+  font-size: var(--t-small);
+}
+/* the menu card's picture: the lit ground plain, one twin on the product's surface */
+.x12 .menu-card .panel {
+  border-radius: var(--r-md);
+  background:
+    radial-gradient(70% 60% at 18% 12%, color-mix(in oklab, var(--ground-surface) 80%, white), transparent 70%),
+    var(--ground-bg);
+}
+.x12 .menu-card .ui-panel {
+  position: absolute;
+}
+.x12 .x12-frag {
+  display: grid;
+  gap: 6px;
+  width: max-content;
+  min-width: 180px;
+  padding: 12px 16px;
+  border-radius: var(--u-r2);
+}
+.x12 .x12-frag-pair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+.x12 .x12-frag-en {
+  color: var(--u-muted);
+  font-size: 13px;
+}
+
+/* ------------------------------------------------------------------ footer extras */
+
+.x12 .footer__col button {
+  padding: 0;
+  text-align: left;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.x12 .footer__col button:hover {
+  color: var(--ink);
+}
+.x12 .footer__col button[aria-current="true"] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
+}
+
+/* ------------------------------------------------------------------ hero: the collage */
+
+.x12 .x12-art {
+  background:
+    radial-gradient(70% 60% at 18% 12%, color-mix(in oklab, var(--ground-surface) 80%, white), transparent 70%),
+    radial-gradient(60% 50% at 90% 100%, color-mix(in oklab, var(--ground-bg) 80%, var(--ground-accent)), transparent 70%),
+    var(--ground-bg);
+}
+.x12 .x12-scene {
+  position: absolute;
+  inset: 0;
+}
+.x12 .x12-scene > .ly-piece {
+  position: absolute;
+}
+.x12 .x12-scene > .ly-piece--main {
+  left: var(--s-8);
+  top: var(--s-8);
+  width: calc(100% - var(--s-8) + var(--ly-cut));
+}
+.x12 .x12-scene > .ly-piece--note {
+  left: var(--s-6);
+  bottom: var(--s-6);
+  width: 300px;
+  z-index: 2;
+}
+.x12 .x12-win .ui-win__cols span:first-child {
+  grid-column: auto;
+}
+/* the window's rows without their widest column; its content keeps --ly-cut-room clear at the
+   right, so the frame's cut falls in empty margin after the status chips */
+.x12 .x12-win .ui-win__cols,
+.x12 .x12-win .ui-win__row {
+  grid-template-columns: 28px minmax(0, 1fr) 72px 88px;
+  grid-template-areas: "no who words status";
+  padding-right: var(--ly-cut-room);
+}
+.x12 .x12-win .x12-row-no { grid-area: no; }
+.x12 .x12-win .ui-win__who { grid-area: who; }
+.x12 .x12-win .ui-win__sub { grid-area: words; }
+.x12 .x12-win .ui-win__st { grid-area: status; }
+.x12 .x12-win .ui-win__who {
+  font-weight: 500;
+}
+/* the small card: a twin arriving in three steps */
+.x12 .x12-note {
+  padding: 14px 16px 8px;
+}
+.x12 .x12-note-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.x12 .x12-note-title {
+  font-weight: 500;
+}
+.x12 .x12-note-line {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border-top: 1px solid var(--u-line);
+  font-size: 13px;
+  color: var(--u-text-2);
+}
+.x12 .x12-note-line i {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--u-fill-2);
+  color: var(--u-muted);
+  font: 500 11px/1 var(--ui-mono);
+  font-style: normal;
+}
+.x12 .x12-note-line b {
+  font-weight: 500;
+  color: var(--u-ink);
+}
+/* the pause disc shows only while the card loops (a phone and reduced motion hold it still) */
+.x12 .x12-art:not(:has([data-loop-live])) .loop-pause {
+  display: none;
+}
+.x12 .x12-art .loop-pause {
+  z-index: 6;
+  border-color: transparent;
+}
+@media (max-width: 1023px) {
+  .x12 .x12-scene > .ly-piece--main {
+    left: var(--s-6);
+    top: var(--s-6);
+    width: calc(100% - var(--s-6) + var(--ly-cut));
+  }
+  .x12 .x12-scene > .ly-piece--note {
+    left: var(--s-4);
+    bottom: var(--s-4);
+    width: 270px;
+  }
+  .x12 .x12-win .ui-win__cols {
+    display: none;
+  }
+  .x12 .x12-win .ui-win__row {
+    grid-template-columns: 28px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      "no who status"
+      ". words status";
+    height: auto;
+    padding: 8px var(--ly-cut-room) 8px 14px;
+    row-gap: 2px;
+  }
+}
+@media (max-width: 639px) {
+  .x12 .x12-scene > .ly-piece--main {
+    left: var(--s-4);
+    top: var(--s-4);
+    width: calc(100% - var(--s-4) + var(--ly-cut));
+  }
+  .x12 .x12-scene > .ly-piece--note {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ the open lesson (app-frame) */
+
+.x12 .x12-frame-lede {
+  align-self: start;
+  font-size: var(--t-lead);
+  line-height: 1.5;
+  color: var(--ink);
+  max-width: 46ch;
+}
+.x12 .app.ui {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  margin-top: var(--s-7);
+  background: var(--u-bg);
+  border: 1px solid var(--u-border);
+  box-shadow: var(--u-shadow);
+  border-radius: var(--u-r);
+  overflow: hidden;
+}
+.x12 .app > .app__pane {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.x12 .app > .app__pane + .app__pane {
+  border-left: 1px solid var(--u-line);
+}
+.x12 .app > .app__pane::after {
+  content: none;
+}
+.x12 .app .x12-app-list {
+  width: 100%;
+  min-height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--u-bg);
+}
+.x12 .app .ui-win__row {
+  display: block;
+  height: auto;
+  padding: 0;
+}
+.x12 .app .x12-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 72px 80px;
+  align-items: center;
+  gap: 0 12px;
+  width: 100%;
+  height: 44px;
+  padding: 0 16px;
+  text-align: left;
+  color: var(--u-ink);
+  cursor: pointer;
+}
+.x12 .app .x12-row:disabled {
+  cursor: default;
+}
+.x12 .app .x12-row:disabled .ui-win__who {
+  color: var(--u-muted);
+}
+.x12 .app .x12-row .ui-win__who,
+.x12 .app .x12-row .ui-win__sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* the open lesson: the lesson's own summary, as its page will show it */
+.x12 .x12-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  align-content: start;
+  min-height: 100%;
+  padding: 24px 28px;
+}
+.x12 .app .x12-app-list .ui-win__rows {
+  display: grid;
+  grid-auto-rows: 1fr;
+  height: 100%;
+}
+.x12 .x12-open-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.x12 .x12-open-head > .ui-meta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.x12 .x12-open-title {
+  font: 500 22px/1.2 var(--font-display);
+  letter-spacing: var(--display-tracking);
+  color: var(--u-ink);
+}
+.x12 .x12-open-sub,
+.x12 .x12-open-takeaway {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--u-text-2);
+}
+.x12 .x12-open-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.x12 .x12-open-words .ui-chip {
+  height: 24px;
+}
+.x12 .x12-open-example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: var(--s-1);
+  padding: 14px 16px;
+  border-radius: var(--u-r2);
+  background: var(--u-fill);
+}
+.x12 .x12-open-de {
+  flex: 1 0 100%;
+  font: 500 18px/1.3 var(--font-display);
+  letter-spacing: var(--display-tracking);
+}
+.x12 .x12-open-en {
+  color: var(--u-muted);
+  font-size: 14px;
+}
+.x12 .x12-open-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: var(--s-2);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--u-line);
+}
+.x12 .x12-open-foot .ui-btn {
+  cursor: pointer;
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .x12 .app.ui {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .x12 .app .x12-row {
+    grid-template-columns: 36px minmax(0, 1fr) 80px;
+  }
+  .x12 .app .x12-row .ui-win__sub {
+    display: none;
+  }
+  /* a short frame: the lesson's lede and its takeaway wait for a wider screen */
+  .x12 .x12-frame-lede,
+  .x12 .x12-open-takeaway {
+    display: none;
+  }
+  .x12 .x12-app.ui {
+    margin-top: var(--s-6);
+  }
+}
+@media (max-width: 1023px) {
+  /* the kit lets a frame give up its height inside a one-screen section (so it can scroll there);
+     here the content sets the height and the section grows with it */
+  .x12 .app.ui {
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+
+  .x12 .app > .app__pane--list {
+    max-height: 252px;
+  }
+
+  .x12 .app .x12-row {
+    grid-template-columns: 36px minmax(0, 1fr) 80px;
+  }
+  .x12 .app .x12-row .ui-win__sub {
+    display: none;
+  }
+  .x12 .app > .app__pane + .app__pane {
+    border-left: 0;
+    border-top: 1px solid var(--u-line);
+  }
+}
+@media (max-width: 639px) {
+  .x12 .x12-open {
+    padding: 20px;
+    gap: var(--s-2);
+  }
+  .x12 .app > .app__pane--list {
+    max-height: 176px;
+  }
+  .x12 .x12-app.ui {
+    margin-top: var(--s-5);
+  }
+  .x12 .x12-frame-lede,
+  .x12 .x12-open-takeaway,
+  .x12 .x12-open-sub,
+  .x12 .x12-open-foot > .ui-meta {
+    display: none;
+  }
+  .x12 .x12-open-head {
+    flex-wrap: nowrap;
+  }
+  .x12 .x12-open-words .ui-chip:nth-of-type(n + 7):not(.x12-more) {
+    display: none;
+  }
+  /* the picker's rows: a long name wraps instead of being cut */
+  .x12 .app .x12-row {
+    grid-template-columns: 28px minmax(0, 1fr);
+    height: auto;
+    min-height: 44px;
+    padding-block: 8px;
+  }
+  .x12 .app .x12-row .ui-win__st {
+    display: none;
+  }
+  .x12 .app .x12-row .ui-win__who {
+    white-space: normal;
+  }
+}
+
+/* ------------------------------------------------------------------ the tour: tabs and their screens */
+
+.x12 .x12-tour-panel {
+  min-height: 132px;
+  margin-top: var(--s-5);
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+}
+.x12 .x12-tour-panel p {
+  font-size: var(--t-lead);
+  line-height: 1.5;
+  color: var(--ink);
+  max-width: 46ch;
+}
+.x12 .x12-tour-frame {
+  --ratio: auto;
+  height: 400px;
+}
+@media (min-width: 1024px) {
+  .x12 .x12-tour-frame {
+    height: 520px;
+  }
+}
+.x12 .x12-screen {
+  --w: 84%;
+  --fit-max: 520px;
+}
+.x12 .x12-screen .ui-panel {
+  width: 100%;
+}
+.x12 .x12-screen-note {
+  display: block;
+  padding: var(--s-5);
+  color: var(--u-muted);
+  font-size: 14px;
+}
+/* twins: four English words and the German they already are */
+.x12 .x12-twins.ui-panel {
+  container: x12-twins / inline-size;
+}
+.x12 .x12-twins-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 44px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--u-line);
+}
+.x12 .x12-twins-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 16px minmax(0, auto) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0 12px;
+  min-height: 56px;
+  padding: 0 20px;
+  font-size: 14px;
+  color: var(--u-text-2);
+}
+.x12 .x12-twins-row + .x12-twins-row {
+  box-shadow: inset 0 1px 0 var(--u-line);
+}
+.x12 .x12-twins .m-arrow {
+  width: 12px;
+  height: 12px;
+  color: var(--u-soft);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.x12 .x12-twins-no {
+  font: 400 13px/1 var(--ui-mono);
+  color: var(--u-soft);
+}
+.x12 .x12-twins-target {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--u-ink);
+}
+.x12 .x12-twins-rule {
+  justify-self: end;
+  font: 400 13px/1 var(--ui-mono);
+  color: var(--u-muted);
+  white-space: nowrap;
+}
+@container x12-twins (max-width: 439px) {
+  .x12 .x12-twins-row {
+    grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "en arrow target chip"
+      "rule rule rule rule";
+    padding: 0 16px;
+    gap: 4px 10px;
+  }
+  .x12 .x12-twins-no {
+    display: none;
+  }
+  .x12 .x12-twins-en { grid-area: en; }
+  .x12 .x12-twins-row > .m-arrow { grid-area: arrow; }
+  .x12 .x12-twins-target { grid-area: target; }
+  .x12 .x12-twins-row > .ui-chip {
+    grid-area: chip;
+    justify-self: end;
+  }
+  .x12 .x12-twins-rule {
+    grid-area: rule;
+    justify-self: start;
+  }
+}
+@media (max-width: 1023px) {
+  .x12 .x12-tour-panel {
+    min-height: 140px;
+  }
+  .x12 .x12-tour-frame > .x12-screen {
+    left: 16px;
+    right: 16px;
+  }
+}
+@media (max-width: 639px) {
+  .x12 .x12-tour-frame {
+    height: 280px;
+    margin-top: 0;
+  }
+  .x12 .hero--collage .hero__art {
+    min-height: 204px;
+  }
+  .x12 .x12-twins-row {
+    min-height: 50px;
+  }
+  .x12 .x12-tour-panel .link {
+    display: none;
+  }
+  .x12 .x12-tour-panel {
+    min-height: 0;
+  }
+}
+/* pattern: one sound shift, set large, the changed letters heavier */
+.x12 .x12-pattern {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-3);
+  padding: 28px 24px;
+}
+.x12 .x12-pattern-pair {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+  font: 500 40px/1 var(--font-display);
+  letter-spacing: var(--display-tracking);
+  color: var(--u-ink);
+}
+.x12 .x12-pattern-pair > :first-child {
+  color: var(--u-muted);
+}
+.x12 .x12-pattern-pair .m-arrow {
+  width: 20px;
+  height: 20px;
+  align-self: center;
+  color: var(--u-soft);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.x12 .x12-pattern .x12-shifted {
+  font-weight: 650;
+}
+.x12 .x12-pattern :is(.x12-pattern-note, .ui-meta) {
+  justify-self: stretch;
+}
+.x12 .x12-pattern-note {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--u-text-2);
+  max-width: 48ch;
+}
+/* sentence: tiles you set in order */
+.x12 .x12-builder {
+  display: grid;
+  gap: var(--s-3);
+  padding: 20px;
+}
+.x12 .x12-builder-hint {
+  color: var(--u-muted);
+  font-size: 14px;
+}
+.x12 .x12-builder-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-height: 52px;
+  padding: 8px;
+  border-radius: var(--u-r2);
+  background: var(--u-fill);
+}
+.x12 .x12-builder-slot {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--u-r2);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.x12 .x12-builder-slot--empty {
+  height: auto;
+  padding: 0 4px;
+  background: none;
+  color: var(--u-soft);
+  cursor: default;
+}
+.x12 .x12-builder-slot--filled {
+  background: var(--u-ink);
+  color: var(--u-bg);
+}
+.x12 .x12-builder-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.x12 .x12-builder-tile {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--u-r2);
+  background: var(--u-bg);
+  box-shadow: inset 0 0 0 1px var(--u-line-2), 0 1px 2px color-mix(in oklab, var(--u-sh) 30%, transparent);
+  font-size: 15px;
+  line-height: 1;
+  color: var(--u-ink);
+  cursor: pointer;
+}
+.x12 .x12-builder-tile:disabled {
+  cursor: default;
+}
+.x12 .x12-builder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.x12 .x12-builder-actions .ui-btn {
+  cursor: pointer;
+}
+.x12 .x12-builder-msg {
+  font-size: 14px;
+}
+.x12 .x12-builder-msg[data-state="right"] {
+  color: var(--x12-good);
+}
+.x12 .x12-builder-msg[data-state="wrong"] {
+  color: var(--x12-bad);
+}
+/* review: one card and its four grades */
+.x12 .x12-review {
+  display: grid;
+  gap: var(--s-3);
+  padding: 20px;
+}
+.x12 .x12-review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.x12 .x12-review-q {
+  color: var(--u-muted);
+  font-size: 14px;
+}
+.x12 .x12-review-word {
+  font: 500 44px/1 var(--font-display);
+  letter-spacing: var(--display-tracking);
+  color: var(--u-ink);
+}
+.x12 .x12-review-grades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: var(--s-1);
+}
+.x12 .x12-review-grades .ui-btn {
+  height: 36px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+.x12 .x12-review-foot {
+  color: var(--u-soft);
+  font-size: 13px;
+}
+@media (max-width: 639px) {
+  .x12 .x12-builder-tile,
+  .x12 .x12-builder-slot,
+  .x12 .x12-review-grades .ui-btn {
+    min-height: 44px;
+  }
+  .x12 .x12-tour-grid {
+    row-gap: var(--s-3);
+  }
+}
+
+/* ------------------------------------------------------------------ the statement: letters-assemble */
+
+.x12 .mo-la__type {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-size: clamp(56px, 12.5vw, 208px);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  margin: 0;
+  color: var(--ink);
+  text-wrap: balance;
+  max-width: 13ch;
+}
+.x12 .mo-la__sub {
+  margin-top: var(--s-6);
+  max-width: 52ch;
+  font-size: var(--t-lead);
+  line-height: 1.5;
+  color: var(--ink);
+}
+.x12 .mo-la.is-live {
+  overflow-x: clip;
+}
+.x12 .mo-la.is-live .mo-w {
+  display: inline-block;
+  white-space: nowrap;
+}
+.x12 .mo-la.is-live .mo-c {
+  display: inline-block;
+}
+.x12 .mo-la.is-live .mo-i {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+@media (max-width: 639px) {
+  .x12 .mo-la__type {
+    font-size: clamp(48px, 16vw, 96px);
+  }
+}
+
+/* ------------------------------------------------------------------ the trail: chapters beside one topic
+   One topic shows at a time (a numbered chip row), so the pane never scrolls inside its one-screen
+   section; a desktop lists the chapters with their progress on the left, a tablet and a phone pick
+   the chapter from a chip row above the topic. */
+
+.x12 {
+  --x12-row-h: 44px;
+}
+.x12 .x12-trail-grid {
+  flex: 1 1 0;
+  min-height: 0;
+  align-content: start;
+}
+.x12 .x12-bands {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+}
+.x12 .x12-band {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 12px;
+  width: 100%;
+  padding: 8px 14px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: transparent;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+.x12 .x12-band[aria-pressed="true"] {
+  background: var(--surface);
+  border-color: var(--line-strong);
+}
+.x12 .x12-band-no,
+.x12 .x12-band-pct {
+  font: 500 13px/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.x12 .x12-band-no {
+  grid-row: 1 / span 2;
+  align-self: start;
+  padding-top: 3px;
+}
+.x12 .x12-band-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.x12 .x12-band-main b {
+  font-weight: 500;
+  font-size: var(--t-body);
+  line-height: 1.3;
+}
+.x12 .x12-band-sub {
+  font-size: var(--t-small);
+  line-height: 1.4;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.x12 .x12-band-bar {
+  grid-column: 2 / -1;
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+.x12 .x12-band-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--ink);
+}
+/* a short screen (a laptop at 768 tall): the chapters keep their names and drop the rest */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .x12 .x12-band-bar,
+  .x12 .x12-band-sub {
+    display: none;
+  }
+  .x12 .x12-band-no {
+    grid-row: auto;
+    align-self: center;
+    padding-top: 0;
+  }
+}
+
+/* the chip rows: chapters and topics, numbered */
+.x12 .x12-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+.x12 .x12-chip-label {
+  margin-right: 4px;
+  font: 500 12px/1 var(--font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.x12 .x12-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.x12 .x12-chip .mono {
+  font-size: 13px;
+  color: var(--muted);
+}
+.x12 .x12-chip[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+.x12 .x12-chip[aria-pressed="true"] .mono {
+  color: inherit;
+  opacity: 0.72;
+}
+.x12 .x12-chip--num {
+  flex: 1 1 40px;
+  max-width: 48px;
+  min-width: 0;
+  padding: 0;
+}
+
+@media (min-width: 1024px) {
+  .x12 .x12-chapter-chips {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  .x12 .x12-trail-grid {
+    flex: 0 0 auto;
+  }
+  .x12 .x12-bands {
+    display: none;
+  }
+  .x12 .x12-chapter-chips {
+    grid-column: 1 / -1;
+    margin-bottom: var(--s-4);
+  }
+  .x12 .x12-trail-pane {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 639px) {
+  .x12 {
+    --x12-row-h: 56px;
+  }
+  .x12 .x12-chip-label,
+  .x12 .x12-chip-name {
+    display: none;
+  }
+  .x12 .x12-chip {
+    height: 44px;
+  }
+}
+
+/* the topic pane */
+.x12 .x12-trail-pane {
+  padding: 20px 24px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--x12-surface);
+}
+@media (max-width: 1023px) {
+  .x12 .x12-trail-pane {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+}
+.x12 .x12-topic-chips {
+  margin-bottom: var(--s-4);
+}
+.x12 .x12-topic-title h3 {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.x12 .x12-topic-title h3 .mono {
+  margin-right: 6px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.x12 .x12-topic-title p {
+  margin-top: 4px;
+  font-size: var(--t-small);
+  line-height: 1.45;
+}
+.x12 .x12-topic-title > p:last-child {
+  min-height: calc(2 * 1.45 * var(--t-small));
+}
+.x12 .x12-chapter-meta {
+  color: var(--muted);
+}
+@media (min-width: 1024px) {
+  .x12 .x12-chapter-meta {
+    display: none;
+  }
+}
+.x12 .x12-lessons {
+  margin-top: var(--s-2);
+}
+.x12 .x12-lesson {
+  display: grid;
+  grid-template-columns: 12px 84px minmax(0, 1fr) 72px;
+  grid-template-areas: "mark kind name state";
+  align-items: center;
+  gap: 0 12px;
+  width: 100%;
+  min-height: var(--x12-row-h);
+  padding: 2px 12px 2px 0;
+  border-radius: var(--r-sm);
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+.x12 .x12-lesson:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.x12 .x12-lesson-mark {
+  grid-area: mark;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-strong);
+}
+.x12 .x12-lesson[data-status="completed"] .x12-lesson-mark {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+.x12 .x12-lesson[data-status="available"] .x12-lesson-mark {
+  border-color: var(--ink);
+}
+.x12 .x12-lesson[data-next] {
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+}
+.x12 .x12-lesson[data-next] .x12-lesson-mark {
+  background: var(--ink);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ink) 18%, transparent);
+}
+.x12 .x12-lesson-kind,
+.x12 .x12-lesson-state {
+  font-size: var(--t-label);
+  line-height: 1.4;
+  color: var(--muted);
+}
+.x12 .x12-lesson-kind {
+  grid-area: kind;
+}
+.x12 .x12-lesson-state {
+  grid-area: state;
+  justify-self: end;
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+.x12 .x12-lesson[data-next] .x12-lesson-state {
+  color: var(--ink);
+}
+.x12 .x12-lesson-name {
+  grid-area: name;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.x12 .x12-lesson--gate {
+  margin-top: var(--s-1);
+}
+.x12 .x12-lesson--gate .x12-lesson-mark {
+  border-color: var(--ink);
+  border-width: 2px;
+  background: transparent;
+}
+@media (max-width: 1279px) {
+  .x12 .x12-lesson-name {
+    white-space: normal;
+    overflow: visible;
+  }
+}
+@media (max-width: 1023px) {
+  .x12 #trail > .wrap {
+    justify-content: center;
+  }
+}
+@media (max-width: 639px) {
+  .x12 .x12-lesson {
+    grid-template-columns: 12px minmax(0, 1fr) 64px;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      "mark name state"
+      ". kind kind";
+    row-gap: 2px;
+    padding-block: 8px;
+  }
+  .x12 .x12-chapter-meta {
+    display: none;
+  }
+}
+@media (max-width: 639px) {
+  .x12 .x12-statement > .wrap {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+/* ------------------------------------------------------------------ the close: the name set wide */
+
+.x12 .closing__cta.close--word .section-head {
+  max-width: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--s-5);
+}
+.x12 .closing__cta.close--word h2 {
+  max-width: none;
+}
+.x12 .closing__cta.close--word .close__word {
+  overflow: visible;
+  font-size: clamp(72px, 19.5vw, 296px);
+}
+@media (max-width: 639px) {
+  .x12 footer.closing.x12-hm2 {
+    --hm: 2;
+  }
+}
+
+/* the legal row sits on the column lines of the links above it */
+.x12 .footer__legal.g12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: var(--s-2);
+  align-items: center;
+}
+.x12 .x12-legal-brand { grid-column: 1 / span 4; }
+.x12 .x12-legal-note { grid-column: 5 / span 4; }
+.x12 .x12-legal-id { grid-column: 11 / span 2; text-align: right; }
+@media (max-width: 1023px) {
+  .x12 .x12-legal-brand { grid-column: 1 / span 6; }
+  .x12 .x12-legal-note { grid-column: 7 / span 6; }
+  .x12 .x12-legal-id { grid-column: 1 / -1; text-align: left; }
+}
+@media (max-width: 639px) {
+  .x12 .closing__cta.close--word .section-head {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* ------------------------------------------------------------------ motion (the hover layer's numbers) */
+
+/* the motion layer's base: what answers hover eases its colour and border in */
+html.x12[data-motion] .x12-chip,
+html.x12[data-motion] .x12-lesson,
+html.x12[data-motion] .x12-band {
+  transition:
+    background-color var(--m-in) var(--m-ease),
+    border-color var(--m-in) var(--m-ease),
+    color var(--m-in) var(--m-ease),
+    transform var(--m-in) var(--m-ease);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  html.x12[data-motion] .x12-chip:not(:disabled):hover {
+    border-color: var(--line-strong);
+    background: var(--surface);
+    transition: background-color var(--m-in) var(--m-ease), border-color var(--m-in) var(--m-ease), transform var(--m-in) var(--m-ease);
+    transform: translateY(-1px);
+  }
+  html.x12[data-motion] .x12-chip:not(:disabled):active {
+    transform: translateY(0);
+    transition-duration: var(--m-out);
+  }
+  html.x12[data-motion] .x12-lesson:not(:disabled):hover {
+    background: color-mix(in oklab, var(--ink) 6%, transparent);
+    transition: background-color var(--m-in) var(--m-ease);
+  }
+  html.x12[data-motion] .x12-band:not(:disabled):hover {
+    border-color: var(--line-strong);
+    transition: border-color var(--m-in) var(--m-ease);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .x12 .x12-band,
+  .x12 .x12-lesson,
+  .x12 .app .x12-row,
+  .x12 .x12-builder-tile,
+  .x12 .menu-col .x12-menu-course,
+  .x12 .footer__col button {
+    transition:
+      background-color var(--dur) var(--ease),
+      border-color var(--dur) var(--ease),
+      color var(--dur) var(--ease);
+  }
+  .x12 .x12-band:hover {
+    border-color: var(--line-strong);
+    background: color-mix(in oklab, var(--ink) 4%, var(--bg));
+  }
+  .x12 .x12-lesson:not(:disabled):hover,
+  .x12 .app .x12-row:not(:disabled):hover {
+    background: color-mix(in oklab, var(--ink) 5%, transparent);
+  }
+  .x12 .x12-builder-tile:not(:disabled):hover {
+    background: var(--u-fill-2);
+  }
+  .x12 .app .x12-row[aria-pressed="true"] {
+    background: color-mix(in oklab, var(--u-ink) 4%, var(--u-bg));
+  }
+  .x12 .x12-open {
+    animation: x12-open-in 200ms var(--ease);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .x12 .mo-la .mo-i {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+  .x12 .x12-band:hover {
+    border-color: var(--line-strong);
+  }
+  .x12 .x12-builder-tile:not(:disabled):hover {
+    background: var(--u-fill-2);
+  }
+  .x12 .app .x12-row[aria-pressed="true"],
+  .x12 .x12-lesson[data-next] {
+    background: color-mix(in oklab, var(--ink) 5%, transparent);
+  }
+}
+@keyframes x12-open-in {
+  from {
+    opacity: 0;
+  }
+}

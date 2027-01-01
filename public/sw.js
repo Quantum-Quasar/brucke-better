@@ -10,7 +10,7 @@ const mainRoutes = [
   "/about", "/read", "/practice", "/cando", "/mistakes",
 ];
 const variantRoutes = mainRoutes.filter((route) => route !== "/words");
-const experimentalRoutes = Array.from({ length: 11 }, (_, index) => {
+const experimentalRoutes = Array.from({ length: 12 }, (_, index) => {
   const root = index === 0 ? "/exp-ui" : `/exp-ui${index + 1}`;
   return [root, `${root}/review`, `${root}/words`, `${root}/settings`];
 }).flat();
@@ -35,6 +35,7 @@ function isMediaAsset(url) {
     /^\/data\/(de|fr|es|nl)\/(compendium|lesson-index|search-index|word-index|word-details|lessons\/\d+)\.json$/.test(url.pathname) ||
     url.pathname.startsWith("/webfonts/") ||
     url.pathname.startsWith("/exp-ui") && url.pathname.endsWith(".woff2") ||
+    url.pathname.startsWith("/exp-ui12/moments/") ||
     url.pathname.startsWith("/sounds/")
   );
 }

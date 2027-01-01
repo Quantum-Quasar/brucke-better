@@ -1,0 +1,2419 @@
+/*
+ * Brücke — experimental UI 12 (/exp-ui12): the design kit, scoped.
+ * A port of the design kit's system.css, cards.css, motion.css, layout.css and UI base under .x12
+ * (its .grid is .g12 here, so the lesson engine's Tailwind grid utility is untouched). Element-only
+ * rules sit in Tailwind's base layer and the rest in its components layer, so the shared lesson
+ * engine's utility classes still win inside .x12; bare heading rules name the sections they belong to.
+ * Tokens, keyframe names (x12-*) and every number are the kit's own.
+ * Pruned to the classes /exp-ui12 uses. Page-specific rules live in e12.css.
+ */
+/*
+ * Brücke — experimental UI 12 (/exp-ui12): the taste-skill kit, scoped.
+ * A port of the design kit's system.css, cards.css, motion.css, layout.css and UI base under .x12
+ * (its .grid is .g12 here, so the lesson engine's Tailwind grid utility is untouched). Element-only
+ * rules sit in Tailwind's base layer and the rest in its components layer, so the shared lesson
+ * engine's utility classes still win inside .x12. Tokens, keyframe names (x12-*) and every number
+ * are the kit's own. Page-specific rules live in e12.css.
+ */
+/*  ====== assets/system.css ====== */
+@media (max-width: 639px) {
+  .x12 { --nav: 56px; --padt: 96px; --padb: 48px; --hgap: 40px; --hpadb: 24px; --gut: 24px; --gutter: 12px; --card-gap: 12px; --head-gap: 32px; }
+}
+@media (min-width: 640px) {
+  .x12 { --gut: 48px; --section: 48px; --section-band: 72px; --card-pad: 24px; }
+}
+@media (min-width: 1024px) {
+  .x12 { --gut: 80px; --section: 56px; --section-band: 96px; --card-gap: 24px;
+          --t-lead: 20px; --t-card: 20px; --t-h3: 28px; }
+  /* a place (and a local service): the 1200 column at x 120-1320 */
+  .x12[data-type="place"] { --gut: 120px; --container: 1200px; }
+}
+@media (max-width: 639px) {
+  .x12[data-type="place"] { --hgap: 24px; }
+  .x12[data-type="place"] :is(.hero h1, .t-h1) { line-height: 1.156; }
+}
+@media (min-width: 1024px) {
+  .x12 main > .section.g2 > .wrap > .g12:last-child, .x12 main > .section.g2 > .wrap > .group > .g12:last-child { align-self: stretch; flex: 1 1 auto; min-height: 0; }
+}
+@media (min-width: 640px) and (max-width: 1279px) {
+  .x12 main > .section:not(.hero, .section--hero), .x12 footer.closing {
+    height: auto; min-height: calc(var(--h, 1) * 100vh); min-height: calc(var(--h, 1) * 100svh);
+  }
+  /* the section is a column and its .wrap takes all of it, so a .fill (a photograph, a frame) still
+     grows to the section's foot (a min-height percentage would not resolve, leaving it at its least) */
+  /* :where() keeps it at no weight, so a page's own phone- or tablet-only hiding (section.desk-only { display: none }) wins */
+  .x12 :where(main > .section:not(.hero, .section--hero), footer.closing) { display: flex; flex-direction: column; }
+  .x12 main > .section:not(.hero, .section--hero) > .wrap, .x12 footer.closing > .wrap { flex: 1 0 auto; height: auto; min-height: 0; }
+}
+@media (max-width: 639px) {
+  /* at least its screens, never less: content a screen cannot hold makes the section taller (the rhythm
+     check then asks for --hm: 2 or less content); a fixed height would lay its last rows over the next
+     section, the fault the phone shots showed most (a list under the closing heading and its button) */
+  .x12 main > .section:not(.hero, .section--hero), .x12 footer.closing {
+    height: auto; min-height: calc(var(--hm, var(--h, 1)) * 100vh); min-height: calc(var(--hm, var(--h, 1)) * 100lvh);
+  }
+  /* one grid row at least the screens tall that grows with the .wrap's content: the .wrap is stretched to
+     it, so its .fill and its two groups still share a definite height */
+  /* (at no weight, as on the tablet: a page's own section.desk-only { display: none } still hides it) */
+  .x12 :where(main > .section:not(.hero, .section--hero):has(> .wrap), footer.closing) {
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; grid-auto-rows: auto;
+  }
+  .x12 main > .section:not(.hero, .section--hero) > .wrap, .x12 footer.closing > .wrap { height: auto; }
+  .x12 main > .section.g2m, .x12 footer.closing.g2m { --hm: 2; }
+  .x12 main > .section.g2m > .wrap, .x12 footer.closing.g2m > .wrap { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); row-gap: calc(var(--padt) + var(--padb) + var(--bar)); }
+  /* stacked in one, the two groups keep the open cards' 32px, so the first group's last panel never meets
+     the next card's title */
+  .x12 main > .section.g2:not(.g2m) > .wrap { display: flex; row-gap: var(--s-6); }
+  /* what the two screens leave goes around the second group, so it opens below the header, not on the fold */
+  .x12 main > .section.g2:not(.g2m) > .wrap > :last-child { margin-block: auto; }
+  .x12 main > .section.g2:not(.g2m) > .wrap > * { align-self: stretch; }
+}
+@media (max-width: 639px) {
+  .x12 main > :is(.hero, .section--hero) { height: auto; min-height: 100vh; min-height: 100svh; }
+  .x12 main > :is(.hero, .section--hero):has(> .wrap) { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; grid-auto-rows: auto; }
+  .x12 main > :is(.hero, .section--hero) > .wrap { height: auto; }
+}
+@media (max-width: 1023px) {
+  .x12 .hero-text.hero-split { display: flex; flex-direction: column; gap: var(--s-6); }
+}
+@media (min-width: 1024px) {
+  .x12 .hero-split > .hero-copy { height: 100%; display: flex; flex-direction: column; }
+}
+@media (max-width: 639px) { .x12 .g12:has(> .card--open) { row-gap: var(--s-6); } }
+@media (max-width: 639px) { .x12 main > .section.g2 .card--open > .panel { --p-h: 180px; } }
+@media (min-width: 640px) and (max-width: 1023px) {
+  .x12 .g12 > .card.span-3:not(:has(> .panel)), .x12 .g12 > .card.span-6:not(:has(> .panel)) { grid-column: auto / span 6; }
+  /* the one exception with a panel: a 2x2 (or a pair) of span-6 cards stays two-up from 720px (a panel
+     of about 310px and more, wide enough for a kit fragment), so four cards take one or two screens
+     at 768-820 instead of a card per row (four stacked panels run past two screens). Split cards and
+     every other span keep the full row. Under 720 a card per row. */
+  @media (min-width: 720px) {
+    .x12 .g12 > .card.span-6:has(> .panel):not(.card--split) { grid-column: auto / span 6; }
+    .x12 .g12 > .card.span-6:has(> .panel):not(.card--split):nth-child(odd of .card.span-6):nth-last-child(1 of .card.span-6) { grid-column: 1 / -1; }
+  }
+  /* open tiles (rooms, models, people, a photo pair) go two-up; an odd last one takes the row */
+}
+@media (min-width: 1024px) {
+  .x12 .span-2  { grid-column: auto / span 2; }
+  .x12 .span-3  { grid-column: auto / span 3; }
+  .x12 .span-4  { grid-column: auto / span 4; }
+  .x12 .span-5  { grid-column: auto / span 5; }
+  .x12 .span-6  { grid-column: auto / span 6; }
+  .x12 .span-7  { grid-column: auto / span 7; }
+  .x12 .span-8  { grid-column: auto / span 8; }
+  .x12 .span-9  { grid-column: auto / span 9; }
+  .x12 .span-10 { grid-column: auto / span 10; }
+  .x12 .span-12 { grid-column: auto / span 12; }
+  .x12 .k-1 { grid-column-start: 1; } .x12 .k-2 { grid-column-start: 2; } .x12 .k-3 { grid-column-start: 3; }
+  .x12 .k-5 { grid-column-start: 5; } .x12 .k-6 { grid-column-start: 6; } .x12 .k-7 { grid-column-start: 7; }
+  .x12 .k-4 { grid-column-start: 4; } .x12 .k-8 { grid-column-start: 8; } .x12 .k-9 { grid-column-start: 9; }
+  .x12 .k-10 { grid-column-start: 10; }
+  /* a split is top-aligned: the words' first line and the picture's top on one line (never centred
+     against each other, never mirrored: text left, the visual right, on every split of the page) */
+  .x12 .g12--middle, .x12 .g12--top { align-items: start; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .x12 .g12 > .card.span-4:has(> .panel) { grid-column: auto / span 6; }
+  .x12 .g12 > .card.span-8:has(> .panel),
+  .x12 .g12 > .card.span-4:has(> .panel):nth-child(odd of .card.span-4):nth-last-child(1 of .card.span-4) { grid-column: 1 / -1; }
+}
+@media (hover: hover) and (pointer: fine) { .x12:is([data-buttons="pill"], [data-buttons="arrow"]) .btn:hover::after { transform: translateX(3px); } }
+@media (hover: hover) and (pointer: fine) { .x12 .btn--arrow:hover::after { transform: translateX(3px); } }
+@media (max-width: 639px) {
+  .x12 .btn-row { flex-direction: column; align-items: stretch; width: 100%; justify-self: stretch; }
+  /* full width, the second action is a text link at the button's height under the filled one (an
+     outline across the whole screen reads as a rule, a pale fill as a switched-off button) */
+  .x12 .btn-row > .btn--secondary { background: none; border-color: transparent; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-strong); }
+  .x12 .section-head--split > .btn { width: 100%; }
+}
+@media (hover: hover) and (pointer: fine) { .x12 .link:hover::after { transform: translateX(3px); } }
+@media (max-width: 1023px) {
+  .x12 .g12.fill:has(> .frame--fill) { display: flex; flex-direction: column; gap: var(--s-6); }
+  .x12 .g12.fill > .frame--fill { flex: 1 1 0; height: auto; min-height: 200px; }
+}
+@media (min-width: 1024px) { .x12 .split-col { height: 100%; } .x12 .split-col > .split-col__end { margin-top: auto; } }
+@media (max-width: 639px) { .x12 .frame--lit { --ratio: 150%; } .x12 .frame--lit > .frame__text { align-self: flex-start; } }
+@media (max-width: 639px) { .x12 .frame--split { --ratio: 100%; } }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .x12 .frame--split > .stage > :is(.at-over, .at-over-l) { display: none; }
+}
+@media (max-width: 639px) {
+  .x12 .frame > .stage > :is(.at-over, .at-over-l) { display: none; }
+  /* phone: cards.css sets a fragment 16px in on both sides, and system.js holds every loop on its
+     finished picture, so no pause button lands on the UI */
+}
+@container hero-stage (max-width: 1060px) { .x12 .hero-stage__row > :nth-child(n + 3) { display: none; } }
+@container hero-stage (max-width: 740px)  { .x12 .hero-stage__row > :nth-child(n + 2) { display: none; } }
+@media (prefers-reduced-motion: reduce) { .x12 .loop-pause { display: none; } }
+@media (max-width: 639px) { .x12 .nav__logo { font-size: 20px; } }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .x12 .nav__bar { gap: var(--s-6); }
+  .x12 .nav__link { padding: 0 var(--s-2); }
+  .x12 .nav__link::before, .x12 .nav__link[aria-current="page"]::after { left: var(--s-2); right: var(--s-2); }
+  .x12 .nav__links { gap: 0; }
+}
+@media (min-width: 1024px) {
+  /* hover opens the full-width panel after 150ms of intent; a click on the word goes to its page */
+  .x12 .nav__item:hover > .nav__menu, .x12 .nav__item:focus-within > .nav__menu {
+    opacity: 1; visibility: visible; transform: none; transition-duration: 200ms, 200ms, 0s; transition-delay: 150ms, 150ms, 150ms;
+  }
+  .x12 .nav__item:hover > .nav__link .chev, .x12 .nav__item:focus-within > .nav__link .chev { transform: rotate(180deg); }
+}
+
+@media (max-width: 1023px) {
+  .x12 .nav__links, .x12 .nav__actions { display: none; }
+  /* the menu button takes the secondary button's look on a 44px tap area */
+  .x12 .nav__toggle {
+    display: inline-grid; place-items: center; margin-left: auto; width: 44px; height: 44px; border-radius: var(--r-btn);
+    border: 1px solid var(--line-strong); background: transparent; color: var(--ink); cursor: pointer; flex: none;
+  }
+  .x12 .nav.is-open .nav__links {
+    display: flex; flex-direction: column; position: fixed; top: var(--nav); left: 0; right: 0; bottom: 0;
+    padding: var(--s-4) var(--gut) calc(var(--btn-h) * 2 + 56px); background: var(--bg); overflow-y: auto; gap: 0;
+  }
+  .x12 .nav.is-open .nav__item { display: grid; grid-template-columns: 1fr auto; height: auto; border-bottom: 1px solid var(--line); }
+  .x12 .nav.is-open .nav__link { height: 56px; padding: 0; font-size: 20px; background: none; }
+  .x12 .nav.is-open .nav__link[aria-current="page"]::after { left: 0; right: auto; width: 24px; bottom: 10px; }
+  .x12 .nav.is-open .nav__link::before { display: none; }
+  .x12 .nav.is-open .nav__link .chev { display: none; }
+  .x12 .nav.is-open .nav__expand {
+    display: inline-grid; place-items: center; width: 44px; height: 56px; border: 0; background: none; color: var(--ink); cursor: pointer;
+  }
+  .x12 .nav__expand svg { width: 16px; height: 16px; transition: transform var(--dur) var(--ease); }
+  .x12 .nav__item.is-expanded .nav__expand svg { transform: rotate(180deg); }
+  .x12 .nav.is-open .nav__menu {
+    position: static; grid-column: 1 / -1; display: none; opacity: 1; visibility: visible; transform: none;
+    box-shadow: none; border: 0; padding: 0 0 var(--s-4);
+  }
+  .x12 .nav.is-open .nav__item.is-expanded .nav__menu { display: block; }
+  .x12 .nav.is-open .nav__menu :is(.wrap, .wrap) { width: 100%; }
+  .x12 .nav.is-open .nav__menu .g12 { row-gap: var(--s-4); }
+  /* menu cards become plain rows in the sheet (their title and line), the picture panel hidden */
+  .x12 .nav.is-open .menu-card { display: grid; gap: var(--s-1); padding: var(--s-2) 0; }
+  .x12 .nav.is-open .menu-card .panel { display: none; }
+  .x12 .nav.is-open .nav__actions {
+    display: grid; gap: var(--s-2); position: fixed; left: 0; right: 0; bottom: 0; z-index: 51;
+    padding: var(--s-4) var(--gut) calc(var(--s-4) + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line);
+  }
+  .x12 .nav.is-open .nav__actions .btn { width: 100%; height: 48px; font-size: var(--t-body); }
+  /* a text action (Sign in, a phone line) under the buttons, centred at their height */
+  .x12 .nav.is-open .nav__actions .nav__link { display: inline-flex; order: 2; justify-content: center; height: var(--btn-h); font-size: var(--t-body); }
+  .x12.nav-locked { overflow: hidden; }
+}
+@media (max-width: 1023px) {
+  .x12 .nav__bar { gap: var(--s-3); }
+  .x12 .nav:not(.is-open) .nav__actions { display: flex; margin-left: auto; }
+  .x12 .nav:not(.is-open) .nav__actions > :not(.btn--primary) { display: none; }
+  .x12 .nav:not(.is-open) .nav__actions + .nav__toggle { margin-left: 0; }
+}
+@media (max-width: 639px) {
+  /* a long name (15 characters, "Verdigris Works"), the main button and the menu button fit 342px (390 wide) on
+     one line each, with no page CSS: the name steps down with the screen (18px at 390), the button is the small
+     size, and the three sit 8px apart. A name of 17 characters or more is the client's to shorten to its mark. */
+  .x12 .nav__bar { gap: var(--s-2); }
+  .x12 .nav__logo { font-size: clamp(16px, 4.6vw, 20px); gap: 6px; white-space: nowrap; }
+  .x12 .nav__logo .mark:not(.mark--initial) { width: 20px; height: 20px; }
+  .x12 .nav:not(.is-open) .nav__actions .btn { height: 44px; padding-inline: var(--s-3); font-size: var(--t-small); }
+  /* with the phone action bar the bar's button is the action's copy at the foot: the nav's goes into the sheet, so
+     the first screen shows it once, the hero's (the bar waits until that has scrolled away; without script, twice
+     at most, the hero's and the bar's; copy.md rule 5, action-repeat) */
+  .x12:has(nav.actionbar) .nav:not(.is-open) .nav__actions { display: none; }
+  .x12:has(nav.actionbar) .nav:not(.is-open) .nav__toggle { margin-left: auto; }
+}
+@media (scripting: none) and (max-width: 1023px) {
+  .x12 .nav__links { display: flex; overflow-x: auto; scrollbar-width: none; margin-right: var(--s-3); padding-right: var(--s-2); border-right: 1px solid var(--line); }   /* stops short of the button, and a hairline marks where the row is cut (it scrolls) */
+  .x12 .nav__toggle { display: none; }
+}
+@media (scripting: none) and (max-width: 639px) { .x12 .nav__links { display: none; } }
+@media (min-width: 1024px) {
+  .x12 .nav--split .nav__bar, .x12 .nav--centre .nav__bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .x12 .nav--split .nav__logo { grid-column: 2; grid-row: 1; font-size: 26px; }
+  .x12 .nav--split .nav__links { grid-column: 1; grid-row: 1; }
+  /* the first word starts on the left line (its box, its letters and its underline) */
+  .x12 .nav--split .nav__links > .nav__item:nth-child(1 of .nav__item) > .nav__link { padding-left: 0; }
+  .x12 .nav--split .nav__links > .nav__item:nth-child(1 of .nav__item) > .nav__link::before,
+  .x12 .nav--split .nav__links > .nav__item:nth-child(1 of .nav__item) > .nav__link[aria-current="page"]::after { left: 0; }
+  .x12 .nav--split .nav__actions, .x12 .nav--centre .nav__actions { grid-column: 3; grid-row: 1; justify-self: end; }
+  .x12 .nav--centre .nav__logo { grid-column: 1; grid-row: 1; justify-self: start; }
+  .x12 .nav--centre .nav__links { grid-column: 2; grid-row: 1; justify-content: center; flex: none; }
+}
+@media (max-width: 1023px) { .x12 .stat-aside { margin-top: var(--s-7); } }
+@media (max-width: 1023px) { .x12 .footer .footer__col { grid-column: auto / span 6; } .x12 .footer .g12 > .span-4 { grid-column: 1 / -1; } }
+@media (min-width: 640px) and (max-width: 1023px) { .x12 .footer .footer__col { grid-column: auto / span 3; } }
+@media (min-width: 1024px) {
+  .x12 .visit--card { --bg: var(--p-surface); --surface: var(--p-bg); --card: var(--p-bg); background: var(--bg); border-radius: var(--r-lg); padding: var(--s-7); }
+}
+@media (max-width: 1023px) { .x12 .visit--cols .visit__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 639px) {
+  .x12 .visit__cols, .x12 .visit--cols .visit__cols { grid-template-columns: minmax(0, 1fr); }
+  .x12 .visit__address { font-size: 18px; line-height: 28px; }
+  .x12 .visit__rows > li { align-items: flex-start; flex-direction: column; justify-content: center; gap: 0; padding-block: var(--s-2); }
+  .x12 .visit__rows > li > :last-child { text-align: left; }
+}
+@media (max-width: 639px) {
+  .x12 footer.closing > .wrap { row-gap: var(--s-7); }
+  .x12 .closing__links { gap: var(--s-5); }
+  .x12 .closing__links > .g12 { row-gap: var(--s-5); }
+  .x12 .closing__links .footer__col { grid-column: auto / span 6; }
+  .x12 .close__word { font-size: clamp(56px, 19vw, 96px); }
+}
+@media (max-width: 639px) {
+  .x12 { --btn-h-sm: 44px; }
+  .x12 .nav__logo, .x12 .footer__mark, .x12 .link, .x12 :is(a, button).pill { min-height: 44px; }
+  .x12 :is(a, button).pill { height: auto; }
+  .x12 .footer ul:has(> li > a) { gap: 0; }
+  .x12 .footer ul:has(> li > a) > li:not(:has(> a)) { display: flex; align-items: center; min-height: 44px; }
+  .x12 :is(.footer ul, .footer__legal, .footer__nav) a:not(.btn) { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
+  /* a block, not a flex row: "Credits" stays on the line after the sources instead of wrapping alone */
+  .x12 .credits > summary { display: block; min-height: 44px; padding-block: 12px; line-height: 20px; }
+  .x12 .socials a, .x12 .footer__legal .socials a { width: 44px; height: 44px; }
+}
+@media (max-width: 639px) { .x12 .btn--xl, .x12 .btn--xl.btn--wide { width: 100%; height: 48px; font: 500 18px/1 var(--font-text); letter-spacing: 0; } }
+@media (min-width: 640px) {
+  .x12:not([data-type="place"]) .photo-band__text {
+    width: fit-content; max-width: min(560px, calc(100% - 2 * var(--s-6))); margin: var(--s-6);
+    padding: var(--s-6); background: var(--bg); border-radius: var(--r-md);
+  }
+  .x12:not([data-type="place"]) .photo-band--bleed > .photo-band__text { margin: var(--s-8) max(var(--gut), (100% - var(--container)) / 2); }
+  .x12:not([data-type="place"]) main > .photo-band--hero:first-child > .photo-band__text { margin-top: calc(var(--nav) + var(--hgap)); padding-top: var(--s-6); }
+  .x12 .photo-band--left { align-items: center; }
+}
+@media (max-width: 639px) {
+  .x12 .photo-band { display: block; min-height: 0; overflow: visible; background: none; border-radius: 0; }
+  .x12 .photo-band > :is(img, video, picture) { position: relative; inset: auto; height: auto; aspect-ratio: 4 / 5; border-radius: var(--r-lg); }
+  .x12 .photo-band--bleed > :is(img, video, picture) { border-radius: 0; }
+  .x12 .photo-band__text { padding: var(--s-5) 0 0; }
+  .x12 .photo-band--bleed > .photo-band__text { padding: var(--s-5) var(--pad) 0; }
+  .x12 .photo-band--hero > .photo-band__text { padding-bottom: var(--section); }
+  /* the hero's photograph grows to fill the first screen above its words */
+  .x12 .photo-band--hero { display: flex; flex-direction: column; min-height: calc(100svh - var(--nav-h)); }
+  .x12 .photo-band--hero > :is(img, video, picture) { flex: 1 0 0; min-height: 100vw; aspect-ratio: auto; object-fit: cover; }
+}
+@media (max-width: 1023px) { .x12 .pl-photo > img, .x12 .pl-photo > picture > img { width: 100%; height: auto; } }
+@media (max-width: 639px) {
+  .x12 [data-place="visit"] > .wrap:not(.g12) > .g12:has(> .pl-photo:last-child) { flex: 1 0 auto; }
+  .x12 [data-place="visit"] > .wrap.g12:has(> .pl-photo:last-child),
+  .x12 [data-place="visit"] > .wrap > .g12:has(> .pl-photo:last-child) { display: flex; flex-direction: column; }
+  .x12 [data-place="visit"] .g12 > .pl-photo:last-child,
+  .x12 [data-place="visit"] .g12 > .pl-photo:last-child > picture { display: flex; flex-direction: column; flex: 1 0 auto; }
+  .x12 [data-place="visit"] .g12 > .pl-photo:last-child > img,
+  .x12 [data-place="visit"] .g12 > .pl-photo:last-child > picture > img { flex: 1 0 auto; max-height: calc(100cqw * 1.25); }
+}
+@media (hover: hover) {
+  .x12 .drawing .part:hover :is(.ln, .fill) { stroke: var(--accent); }
+  .x12 .drawing .part:hover .fill { fill: color-mix(in oklab, var(--accent) 14%, var(--bg)); }
+  .x12 .drawing .part:hover .ink { fill: var(--accent); stroke: var(--accent); }
+}
+@media (max-width: 639px) {
+  .x12 .drawing__dim { font-size: var(--t-label); padding: 1px 6px; }
+  /* room for a figure at the drawing's edge, which keeps its 13px while the drawing shrinks */
+  .x12 .frame > .drawing:not(.drawing--crop) { width: min(84%, calc(var(--ratio, 50%) * var(--ar, 1.5) * 0.8)); }
+  /* a whole drawing (wider than tall) in a phone frame: the frame shortens to it, so a desk or a bike is
+     not a small line across a tall empty box (a hero stage still grows to the first screen) */
+  .x12 .frame:not(:has(> .frame__text)):has(> .drawing:not(.drawing--crop)) { --ratio: 80%; }
+}
+@media (max-width: 1023px) { .x12 [data-peek-to] .rows__name::after { display: none; } }
+@media (max-width: 479px) { .x12 .rows__value { white-space: normal; max-width: 11ch; text-wrap: balance; } }
+@media (max-width: 639px) {
+  .x12:has(nav.actionbar) { --bar: calc(64px + env(safe-area-inset-bottom)); }
+  .x12 .actionbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+    gap: var(--s-3); align-items: center; height: calc(64px + env(safe-area-inset-bottom));
+    padding: var(--s-2) var(--gut) env(safe-area-inset-bottom); background: var(--bg); border-top: 1px solid var(--line);
+    transition: transform 240ms var(--ease), visibility 0s;
+  }
+  .x12 .actionbar .btn { width: 100%; height: 48px; }
+  /* hidden: below the screen's edge and out of the focus order (visibility; system.js adds inert) */
+  .x12 .actionbar[data-bar="hidden"] { transform: translateY(100%); visibility: hidden; transition: transform 240ms var(--ease), visibility 0s 240ms; }
+  .x12:has(nav.actionbar:is([data-bar="shown"], [data-bar="hidden"])) main > :is(.hero, .section--hero) { --bar: 0px; }
+}
+@media (max-width: 639px) and (scripting: enabled) {
+  .x12 .actionbar:not([data-bar="shown"], [data-bar="always"]) { transform: translateY(100%); visibility: hidden; }
+  .x12:not(:has(> nav.actionbar[data-bar="always"])) main > :is(.hero, .section--hero) { --bar: 0px; }
+}
+@media (max-width: 639px) and (prefers-reduced-motion: reduce) {
+  .x12 .actionbar, .x12 .actionbar[data-bar="hidden"] { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* a card loop of motion.css ([data-m-loop]) holds its own finished frame */
+  .x12 :not([data-m-loop], [data-m-loop] *), .x12 ::before, .x12 ::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important;
+                           transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+/*  ====== assets/ui/cards.css ====== */
+@media (min-width: 1024px) { .x12 .card { --c-pad: 32px; } }
+@media (max-width: 639px) { .x12 .card { --c-r: 18px; --c-pad: 20px; } }
+@media (min-width: 1024px) { .x12 .card--row > p { min-height: 2lh; } }
+@media (min-width: 640px) { .x12 .stage > :not(.at-center) > [data-ui] { max-width: none; } }
+@media (max-width: 639px) {
+  .x12 .stage > :is(.at-corner, .at-right, .at-rise) { left: var(--ax-sm, 16px); right: var(--ax-sm, 16px); top: var(--ay-sm, 24px); max-width: none; }
+  .x12 .stage > :is(.at-corner, .at-right, .at-rise) > :is([data-ui], .ui) { max-width: 100%; }
+  .x12 .stage > .wide { width: auto; }
+  .x12 .stage > .at-center { max-width: calc(100% - 2 * var(--ax-sm, 16px)); }
+  /* a dialog over a window takes the panel's width less 12px a side, never running past it */
+  .x12 .stage > :is(.at-over, .at-over-l) { left: 12px; right: 12px; bottom: 16px; }
+  .x12 .stage > :is(.at-over, .at-over-l) > :is([data-ui], .ui) { width: auto; max-width: 100%; }
+}
+@media (max-width: 899px) {
+  .x12 .card--split { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .x12 .card--split > .card__body { padding: 0; }
+  .x12 .card--split > .panel { margin: 28px calc(var(--c-gap) - var(--c-pad)) calc(var(--c-gap) - var(--c-pad)); min-height: 360px; }
+}
+@media (max-width: 1023px) { .x12 .result { padding: 28px 0 0; border-left: 0; border-top: 1px solid var(--c-border); } }
+@media (max-width: 639px) { .x12 .card__link { min-height: 44px; margin-top: 5px; } .x12 .plan__btn { height: 44px; } }
+@media (max-width: 639px) {
+  .x12 .stage--fade-r { -webkit-mask: none; mask: none; }
+  .x12 .stage--fade-b, .x12 .stage--fade-br {
+    -webkit-mask: linear-gradient(to bottom, #000 calc(100% - min(56px, var(--fade-h))), transparent calc(100% - 4px));
+    mask: linear-gradient(to bottom, #000 calc(100% - min(56px, var(--fade-h))), transparent calc(100% - 4px));
+  }
+}
+@keyframes x12-ui-spin { to { transform: rotate(360deg); } }
+/*  ====== assets/motion/motion.css ====== */
+@media (hover: hover) and (pointer: fine) {
+  .x12:not([data-motion="off"]) .btn:hover { transform: translateY(-1px); }
+  .x12:not([data-motion="off"]) .btn--xl:hover { transform: translateY(-2px); }
+  .x12:not([data-motion="off"]):is([data-buttons="arrow"], [data-buttons="block"]) .btn--secondary:hover { transform: none; }
+  .x12:not([data-motion="off"]) .btn:active { transform: translateY(1px) scale(.985); }
+  .x12:not([data-motion="off"]):is([data-buttons="arrow"], [data-buttons="block"]) .btn--secondary:active { transform: scale(.985); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .x12:not([data-motion="off"]) :is(.btn--arrow, .link):hover::after { transform: translateX(3px); transition-duration: var(--m-in); }
+  .x12 :is(a, button):hover > .m-arrow .m-arrow__stem { opacity: 1; transform: none; transition-duration: var(--m-in); }
+  .x12 :is(a, button):hover > .m-arrow .m-arrow__head { transform: translateX(3px); transition-duration: var(--m-in); }
+}
+@media (min-width: 1024px) {
+  /* the full-width panel: fades and settles 6px in 200ms with its columns together (one surface, read
+     as one); it closes in 120ms. While one menu is open, the next word swaps the panel at once
+     (motion.js .m-menu-open) */
+  .x12:not([data-motion="off"]) .nav__menu {
+    transform: translateY(-6px);
+    transition: opacity var(--m-close) var(--m-ease), transform var(--m-close) var(--m-ease), visibility 0s linear var(--m-close);
+  }
+  .x12:not([data-motion="off"]) .nav__item:is(:hover, :focus-within) > .nav__menu {
+    transition: opacity var(--m-panel) var(--m-ease) 150ms, transform var(--m-panel) var(--m-ease) 150ms, visibility 0s linear 150ms;
+  }
+  /* .m-menu-open comes on when the first panel starts to show (150ms): from then the next word swaps
+     the panel at once. Duration and delay go to 0, the properties stay listed, so the panel that is
+     still fading in finishes its own 200ms instead of snapping */
+  .x12:not([data-motion="off"]) .nav.m-menu-open .nav__menu,
+  .x12:not([data-motion="off"]) .nav.m-menu-open .nav__item:is(:hover, :focus-within) > .nav__menu { transition-duration: 0s; transition-delay: 0s; }
+  .x12:not([data-motion="off"]) .menu-col a { transition: color var(--m-out) var(--m-ease); }
+  .x12:not([data-motion="off"]) .menu-col a:hover { transition-duration: var(--m-in); }
+  .x12:not([data-motion="off"]) .menu-card .panel { transition: border-color var(--m-out) var(--m-ease); }
+}
+@media (max-width: 1023px) {
+  .x12:not([data-motion="off"]) .nav.is-open .nav__links { transition: opacity var(--m-panel) var(--m-ease), transform var(--m-panel) var(--m-ease); }
+  @starting-style { .x12:not([data-motion="off"]) .nav.is-open .nav__links { opacity: 0; transform: translateY(-8px); } }
+}
+@media (hover: hover) and (pointer: fine) {
+  .x12:not([data-motion="off"]) .card:not(.card--open, .card--plan, .m-nolift):hover {
+    transform: translateY(var(--m-lift));
+    border-color: color-mix(in oklab, var(--ink) 16%, transparent);
+    /* the shadow is deeper on a dark card (its lightness l): about .2 on white, .64 on near-black */
+    box-shadow: inset 0 1px 0 var(--c-hi, transparent), 0 1px 2px rgb(0 0 0 / .06),
+                0 14px 32px -18px oklch(from var(--card, #fff) 0 0 0 / calc(0.75 - l * 0.55));
+    transition-duration: 180ms;
+  }
+  .x12:not([data-motion="off"]) .card--open:not(.m-nolift):hover > .panel {
+    transform: translateY(var(--m-lift)); box-shadow: 0 14px 32px -18px oklch(from var(--bg, #fff) 0 0 0 / calc(0.75 - l * 0.55)); transition-duration: 180ms;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .x12:not([data-motion="off"]) :is(a, .card:has(a), .m-zoom):hover :is(.frame__img, .tile__media > img), .x12:not([data-motion="off"]) .m-zoom:hover :is(img, video) { transform: scale(1.03); transition-duration: var(--m-image); }
+}
+@media (max-width: 639px) {
+  .x12 [data-m-loop] * { animation-duration: var(--m-cycle) !important; animation-delay: calc(-1 * var(--m-still) * var(--m-cycle)) !important;
+                    animation-play-state: paused !important; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* the mark passed before motion.js arrived: the words fade in instead of appearing at once */
+  html.x12.m-enter.m-enter-done:not([data-motion="off"]) .hero[data-enter]:not([data-enter="off"], .is-entering, .is-entered) :is(h1, h1 ~ *, :has(> h1) ~ *, :has(~ h1)) { transition: opacity 400ms var(--m-ease); }
+  /* the settle: a photograph from 1.05 inside its frame (the hero clips one of its own), anything else from .98 */
+  /* the clip's resting value, kept below the waiting rule's weight so that one wins while it applies */   /* a picture that is itself the media (a band under the header, a full-bleed layer) has no frame: its own clip keeps it inside its box while larger, (1 - 1/1.05) / 2 */
+  html.x12.m-enter:not([data-motion="off"]) .hero[data-enter]:not([data-enter="off"], .is-entered) { overflow: clip; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .x12:not([data-motion="off"]) .card:hover, .x12:not([data-motion="off"]) .card--open:hover > .panel, .x12:not([data-motion="off"]) :is(a, .card:has(a), .m-zoom):hover :is(.frame__img, .tile__media > img, img, video), .x12:not([data-motion="off"]) .btn:is(:hover, :active), .x12:not([data-motion="off"]) :is(.btn--arrow, .link):hover::after, .x12 :is(a, button):hover > .m-arrow :is(.m-arrow__head, .m-arrow__stem) { transform: none !important; }
+  .x12 .m-arrow__stem { opacity: 1; transform: none; }
+  .x12:not([data-motion="off"]) .nav__menu { transform: none !important; }
+  /* the controls keep their state and their colour change, without travel: the tab pill and the switch
+     knob jump, the tick fades in at full size, the underline is drawn at once */
+  .x12 .m-tab-ind { transition: none; }
+  .x12:not([data-motion="off"]) :is(.link, .m-link, p a:not([class]), .footer ul a, .footer .link) { transition-property: color, opacity, background-color, border-color; }
+  /* a press still shows, as a deeper tone instead of a move */
+  .x12:not([data-motion="off"]) .btn--primary:active { background: color-mix(in oklab, var(--action) 74%, var(--bg)); }
+  .x12:not([data-motion="off"]) .btn--secondary:active { background: color-mix(in oklab, var(--bg) 86%, var(--ink)); }
+  .x12 [data-m-loop] * { animation-duration: var(--m-cycle) !important; animation-iteration-count: infinite !important;
+                    animation-delay: calc(-1 * var(--m-still) * var(--m-cycle)) !important; animation-play-state: paused !important; }
+}
+/*  ====== assets/layout/layout.css ====== */
+@media (max-width: 1023px) { .x12 .fit-screen { height: auto; } }
+@media (max-width: 1023px) {
+  .x12 .hero__head > :first-child, .x12 .hero__head > .btn-row { grid-column: 1 / -1; justify-content: flex-start; }
+  .x12 .hero__foot > .btn-row { justify-content: flex-start; }
+}
+@keyframes x12-ly-pulse { 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (max-width: 1023px) {
+  .x12 .hero--collage .hero__grid { display: flex; flex-direction: column; align-items: stretch; }
+}
+@media (max-width: 639px) {
+  /* a render or a cut-out takes what the head leaves, at least 240 tall: the product's width is the bound */
+  .x12 .ly-spot__card, .x12 .ly-spot--left .ly-spot__card { left: 50%; right: auto; top: calc(100% + 10px); width: 230px;
+    transform: translate(calc(-50% + var(--dx, 0px)), -4px); }
+}
+@media (max-width: 1023px) {
+  .x12 .hero__art { height: auto; flex: 1 1 0; min-height: 220px; margin-top: var(--s-6); }
+  .x12 .hero__art > .ly-piece--main { left: var(--s-6); top: var(--s-6); width: calc(100% - var(--s-6) + var(--ly-cut)); }
+}
+@media (max-width: 639px) {
+  .x12 .hero__art > .ly-piece--main { left: var(--s-4); top: var(--s-4); width: calc(100% - var(--s-4) + var(--ly-cut)); }
+  .x12 .hero__art > .ly-piece:not(.ly-piece--main) { display: none; }
+}
+@media (max-width: 1023px) {
+  .x12 .hero__facts--col > div { display: grid; gap: var(--s-1); justify-content: start; }
+  .x12 .hero__facts--col > div:nth-last-child(2) { border-bottom: 1px solid var(--line); }
+  .x12 .hero__facts--col dd { text-align: left; }
+}
+@media (max-width: 1023px) {
+  .x12 .hero__over { grid-template-columns: 1fr; gap: var(--s-4); padding: var(--s-5); }
+  .x12 .hero__over > :first-child { max-width: none; justify-self: stretch; padding: var(--s-6); }
+  .x12 .ly-play__label small { display: none; }
+}
+@media (max-width: 639px) {
+  .x12 .hero__over { padding: var(--s-3); }
+  .x12 .hero__over > :first-child { padding: var(--s-5); }
+}
+@media (max-width: 639px) { .x12 .ly-play__disc { width: 52px; height: 52px; } }
+@media (prefers-reduced-motion: reduce) {
+  .x12 .ly-live::before { animation: none; }
+  .x12 .ly-collage__set { transition: none; }
+}
+@media (max-width: 639px) and (max-height: 700px) {
+  .x12 { --hgap: 24px; }
+}
+/*  ====== assets/ui/base.css ====== */
+@keyframes x12-ui-live { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes x12-ui-ring { from { opacity: 0.8; transform: var(--at) scale(0.4); } to { opacity: 0; transform: var(--at) scale(1.5); } }
+@keyframes x12-ui-spin { to { transform: rotate(360deg); } }
+@media (forced-colors: active) { .x12 button.ui-pause.ui-pause, .x12 button.loop-pause { border-color: ButtonText; } }
+@media (prefers-reduced-motion: reduce) {
+  .x12 :where(.ui) *, .x12 :where(.ui) *::before, .x12 :where(.ui) *::after { transition-duration: 0ms !important; animation: none !important; }
+  .x12 button.ui-pause.ui-pause, .x12 button.loop-pause { display: none; }
+}
+/*  ====== assets/ui/window/fragment.css ====== */
+@container ui-win (max-width: 539px) {
+  .x12 .ui-win .ui-win__cols { display: none; }
+  .x12 .ui-win .ui-win__row { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-rows: 18px 16px; align-content: center; height: 56px; row-gap: 1px; padding: 0 14px; }
+  .x12 .ui-win .ui-win__row .ui-avatar { grid-row: 1 / 3; }
+  .x12 .ui-win .ui-win__who { grid-column: 2; grid-row: 1; line-height: 18px; }
+  .x12 .ui-win .ui-win__sub { grid-column: 2; grid-row: 2; font-size: 13px; }
+  .x12 .ui-win .ui-win__st { grid-column: 3; grid-row: 1 / 3; align-self: center; }
+  .x12 .ui-win .ui-win__age { display: none; }
+  .x12 .ui-win .ui-win__body { grid-template-columns: 128px minmax(0, 1fr); }
+  .x12 .ui-win .ui-win__search { width: 112px; }
+}
+@container ui-win (max-width: 419px) {
+  .x12 .ui-win .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+  .x12 .ui-win .ui-win__side { display: none; }
+  .x12 .ui-win .ui-win__search { width: 28px; padding: 0; justify-content: center; gap: 0; }
+  .x12 .ui-win .ui-win__search :is(.ui-kbd, .ui-win__ph) { display: none; }
+  .x12 .ui-win .ui-win__row { gap: 0 10px; padding: 0 12px; }
+  .x12 .ui-win .ui-win__bar { gap: 10px; padding: 0 8px 0 12px; }
+}
+@container ui-win (max-width: 299px) {
+  .x12 .ui-win .ui-dots { display: none; }
+}
+@media (max-width: 639px) {
+  .x12 .ui-win, .x12 .ui-win--compact { width: 100%; }
+}
+@layer base {
+/*  ====== assets/system.css ====== */
+.x12 {
+  /* palette (hex only; fx.js reads --bg --surface --ink --muted --accent --accent-ink) */
+  --p-bg: #ffffff;
+  --p-surface: #f4f4f4;
+  --p-ink: #111111;
+  --p-muted: #6b6b6b;
+  --p-accent: #1a4be0;
+  --p-accent-ink: #ffffff;
+  --p-action: #1a4be0;      /* buttons, links, focus: the accent, or the ink when the accent is too pale */
+  --p-action-ink: #ffffff;
+  --p-inv-bg: #111111;
+  --p-inv-surface: #1c1c1c;
+  --p-inv-ink: #f4f4f4;
+  --p-inv-muted: #a3a3a3;
+  --p-inv-accent: #ffffff;
+  --p-inv-accent-ink: #111111;
+  --p-inv-action: #ffffff;
+  --p-inv-action-ink: #111111;
+  /* the lit ground behind UI and in the closing band (references/cards.md), one per page, tech pages only
+     (none on kind other, which is flat): <html data-ground="sand|sky|sage|painting">. system.js gives it to every ground
+     that holds UI, on light and dark pages alike; --hue on one panel changes only its accent */
+  --ground-bg: #d9ccb7; --ground-surface: #e9e0d2; --ground-ink: #2a2622; --ground-muted: #5a534a; --ground-accent: #a8794a;
+
+  /* fonts */
+  --font-display: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-text: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;    /* headlines 400; 500 on a tech page (software, gaming, hardware) */
+  --display-tracking: -0.025em;
+
+  /* the page rhythm (references/layout-v4.md): one section per screen. The header is fixed and
+     --nav tall; every section is padded --padt above and --padb (plus the phone action bar, --bar)
+     below, and is exactly one or two screens tall (--h: 1 or 2; --hm on a phone). The hero's words
+     start --hgap under the header and its content ends --hpadb above the fold. */
+  --nav: 72px;
+  --padt: 120px;
+  --padb: 72px;
+  --hgap: 48px;
+  --hpadb: 64px;
+  --bar: 0px;
+  /* grid: one .wrap (alias .container) for the header, every section and the footer, the same
+     --gut on both sides: 1280 wide at x 80-1360 at 1440, 342 at x 24-366 at 390 */
+  --container: 1280px;
+  --gut: 80px;
+  --pad: var(--gut);
+  --gutter: 24px;
+
+  /* spacing: 4/8 scale */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px; --s-5: 24px;
+  --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px;
+  --section: 40px;      /* only a .section outside main (the kit's demo pages); every main > section and
+                           footer.closing take --padt and --padb */
+  --section-band: 56px; /* the same for an older footer outside footer.closing */
+  --head-gap: 48px;     /* the one heading-to-content gap, 32 on a phone (layout.css reads it as --ly-head-gap) */
+  --card-pad: 16px;     /* card padding (cards.css sets its own for cards with a panel) */
+  --card-gap: 16px;     /* gap between cards */
+
+  /* type scale (the only sizes on the page) */
+  --t-label: 13px;
+  --t-small: 14px;
+  --t-body: 16px;
+  --t-lead: 18px;
+  --t-card: 18px;
+  --t-h3: 24px;
+  /* straight lines from the phone size at 390 to the desktop size at 1440 (system.md's table) */
+  --t-h2: clamp(30px, 1.72vw + 23.3px, 48px);
+  --t-h1: clamp(38px, 3.24vw + 25.4px, 72px);
+  /* a big number stays a step under the h2 (VI-11): 38 at 1440, 28 at 390, so it never reads as a
+     section heading; a stats row and a price set their own, smaller still */
+  --t-stat: clamp(28px, .952vw + 24.29px, 38px);
+
+  /* radius: one scale (soft by default; data-radius on <html> switches it) */
+  --r-sm: 8px;  --r-md: 12px; --r-lg: 20px; --r-btn: 8px;
+
+  /* controls (fixed here; a page never adds its own) */
+  --btn-h: 44px;
+  --btn-h-sm: 36px;
+  --nav-h: var(--nav);  /* the older name, kept for the kit's files */
+  --icon: 16px;         /* small icons: socials, menu chevrons, mono brand marks */
+
+  /* motion: the one UI ease-out (motion.css --m-ease and ui/base.css --u-ease read it; references/motion.md) */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --dur: 180ms;
+}
+.x12 *, .x12 *::before, .x12 *::after { box-sizing: border-box; }
+.x12 { -webkit-text-size-adjust: 100%; scroll-padding-top: 0; scroll-behavior: auto; margin: 0; }
+.x12 {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 var(--t-body)/1.55 var(--font-text);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip;
+}
+.x12 img, .x12 svg, .x12 video, .x12 canvas { display: block; max-width: 100%; }
+.x12 img, .x12 video { height: auto; }
+.x12 a { color: inherit; text-decoration: none; }
+.x12 button { font: inherit; color: inherit; }
+.x12 .hero h1, .x12 :is(.section, .closing, .nav__menu, .card, .frame) h2, .x12 :is(.card, .closing, .menu-col, .ui, .footer) h3, .x12 :is(.footer, .menu-col, .ui) h4, .x12 p, .x12 ul, .x12 ol, .x12 figure, .x12 blockquote { margin: 0; }
+.x12 ul, .x12 ol { padding: 0; list-style: none; }
+.x12 .hero h1, .x12 :is(.section, .closing, .nav__menu, .card, .frame) h2, .x12 :is(.card, .closing, .menu-col, .ui, .footer) h3, .x12 :is(.footer, .menu-col, .ui) h4 {
+  font-family: var(--font-display); font-weight: var(--display-weight);
+  letter-spacing: var(--display-tracking); text-wrap: balance; overflow-wrap: break-word;
+  /* a long word (a German compound at 390) breaks at a syllable with a hyphen, in the language of <html lang>;
+     only words of 10 letters or more, 4 at least on each side, so a short English heading never breaks */
+  hyphens: auto; -webkit-hyphens: auto; hyphenate-limit-chars: 10 4 4;
+}
+.x12 p { text-wrap: pretty; }
+.x12 :focus-visible { outline: 2px solid var(--action); outline-offset: 2px; border-radius: 2px; }
+.x12 ::selection { background: color-mix(in oklab, var(--accent) 30%, transparent); }
+.x12 { --pl-room: calc(100svh - var(--padt) - var(--padb) - var(--bar)); }
+/*  ====== assets/motion/motion.css ====== */
+.x12 {
+  --m-in: 150ms;                              /* hover in: buttons, links, nav, tabs */
+  --m-out: 120ms;                             /* hover out */
+  --m-press: 90ms;                            /* a press */
+  --m-panel: 200ms;                           /* a menu or sheet opening */
+  --m-close: 120ms;                           /* a menu closing */
+  --m-slide: 240ms;                           /* an indicator travelling between two tabs or links */
+  --m-image: 600ms;                           /* a photograph scaling inside its mask */
+  --m-image-out: 400ms;                       /* ...and settling back */
+  --m-ease: var(--ease, cubic-bezier(.2, .8, .2, 1)); /* the one UI ease-out (system.css --ease): fast start, soft landing */
+  --m-ease-io: cubic-bezier(.65, 0, .35, 1);  /* the indicator: leaves and lands softly */
+  --m-ease-enter: cubic-bezier(.22, 1, .36, 1); /* an entrance settling: long soft tail, never past its mark */
+  --m-cycle: 3.2s;                            /* one cycle of a card's loop (2.5-4 s) */
+  --m-lift: -2px;
+}
+/*  ====== assets/layout/layout.css ====== */
+.x12 {
+  --ly-nav: var(--nav, 72px);
+  --ly-screen: calc(100svh - var(--ly-nav));      /* one screen under the fixed header: 828 at 1440x900, 788 at 390x844 */
+  --ly-pad: var(--padt, 120px);
+  --ly-hero-pad: var(--hgap, 48px);
+  --ly-head-gap: var(--head-gap, 48px);            /* a section's heading block to its visual (system.css) */
+  /* the content box of one screen (708 at 1440x900) and of the hero (716 = 900 - 72 - 48 - 64) */
+  --ly-fit: calc(100svh - var(--padt, 120px) - var(--padb, 72px) - var(--bar, 0px));
+  --ly-hero-h: calc(100svh - var(--nav, 72px) - var(--hgap, 48px) - var(--hpadb, 64px) - var(--bar, 0px));
+  --ly-scale: 1;
+  /* hero sizes: straight lines from 390 to 1440, times the pairing's --ly-scale (layout-v4.md, section 3) */
+  --ly-h1:       calc(var(--ly-scale) * clamp(40px, 3.048vw + 28.11px, 72px));    /* 72 / 40: split, product, film, centred */
+  --ly-h1-xl:    calc(var(--ly-scale) * clamp(44px, 3.429vw + 30.63px, 80px));    /* 80 / 44: photo */
+  --ly-h1-col:   calc(var(--ly-scale) * clamp(40px, 2.286vw + 31.09px, 64px));    /* 64 / 40: collage */
+  --ly-h1-mega:  calc(var(--ly-scale) * clamp(56px, 9.524vw + 18.86px, 156px));   /* 156 / 56: editorial */
+  --ly-h1-word:  calc(var(--ly-scale) * clamp(54px, 8.571vw + 20.57px, 144px));   /* 144 / 54: word */
+  --ly-h1-quiet: calc(var(--ly-scale) * clamp(34px, 2.095vw + 25.83px, 56px));    /* 56 / 34: statement */
+  --ly-h1-side:  calc(var(--ly-scale) * clamp(40px, 1.143vw + 35.54px, 52px));    /* 52 / 40: triptych */
+  --ly-lead: clamp(17px, .286vw + 15.89px, 20px);                                  /* 20 / 17 */
+}
+}
+@layer components {
+/*
+   ====== assets/system.css ======
+*//*
+  taste-skill system.css - the one system for the page. Link it first, then assets/ui/cards.css (the
+  feature card, its panel and the fragment placements), then set the palette (--p-*), the fonts and
+  the radius set on :root in the page (node scripts/start.mjs prints that block).
+  Do not add a second grid, spacing scale, type scale, radius scale, button or card style.
+*/
+
+/* ---------------------------------------------------------------- tokens */
+.x12[data-radius="sharp"] { --r-sm: 4px; --r-md: 6px;  --r-lg: 8px;  --r-btn: 4px; }
+.x12[data-radius="soft"]  { --r-sm: 8px; --r-md: 12px; --r-lg: 20px; --r-btn: 8px; }
+.x12[data-radius="round"] { --r-sm: 10px; --r-md: 16px; --r-lg: 24px; --r-btn: 999px; }
+/* the four lit grounds (references/cards.md); sand is the default above. painting goes with
+   painterly-landscape (x.ai's daylight sky over olive hills) */
+.x12[data-ground="sky"]      { --ground-bg: #c6d3df; --ground-surface: #d6e0e9; --ground-ink: #25303a; --ground-muted: #4d5964; --ground-accent: #3f6a92; }
+.x12[data-ground="sage"]     { --ground-bg: #cdd6c6; --ground-surface: #dce3d6; --ground-ink: #262d24; --ground-muted: #535b51; --ground-accent: #6c8e63; }
+.x12[data-ground="painting"] { --ground-bg: #79a8d6; --ground-surface: #a6c4e2; --ground-ink: #16212c; --ground-muted: #273949; --ground-accent: #9c9b3c; }
+/* cards.css takes its card and panel radii from this scale */
+.x12[data-radius] .card { --c-r: var(--r-lg); }
+.x12[data-radius] .panel { --p-r: var(--r-md); }
+
+/* a phone: the header 56, the sections padded 96 / 48, the hero's words 40 under the header and its
+   content ending 24 above the fold, 24 at both sides, 12 between columns */
+/* a place (VI-06, ST-96, PH-23): its own smaller type (h1 48/53 and 32/37, h2 32/40 and 24/30, titles
+   and the sub-line 20 and 18), the Recipe 3 hero's gap under its photograph (40, 24 on a phone),
+   square photographs and cards and 2px buttons, whatever data-radius and data-buttons say */
+.x12[data-type="place"] {
+  --hgap: 40px;
+  --t-h1: clamp(32px, 1.524vw + 26.06px, 48px);
+  --t-h2: clamp(24px, .762vw + 21px, 32px);
+  --t-h3: clamp(20px, .381vw + 18.51px, 24px);
+  --r-sm: 2px; --r-md: 0px; --r-lg: 0px; --r-btn: 2px;
+}
+.x12[data-type="place"] :is(.hero h1, .t-h1) { line-height: 1.104; }
+.x12[data-type="place"] :is(:is(.section, .closing, .nav__menu, .card, .frame) h2, .t-h2) { line-height: 1.25; }
+
+/* ---------------------------------------------------------------- grounds (at most three) */
+.x12, .x12 .ground-base {
+  --bg: var(--p-bg); --surface: var(--p-surface); --ink: var(--p-ink); --muted: var(--p-muted);
+  --accent: var(--p-accent); --accent-ink: var(--p-accent-ink); --card: var(--p-surface);
+  --action: var(--p-action); --action-ink: var(--p-action-ink);
+}
+.x12 .ground-surface {
+  --bg: var(--p-surface); --surface: var(--p-bg); --ink: var(--p-ink); --muted: var(--p-muted);
+  --accent: var(--p-accent); --accent-ink: var(--p-accent-ink); --card: var(--p-bg);
+  --action: var(--p-action); --action-ink: var(--p-action-ink);
+}
+.x12 .ground-inverse {
+  --bg: var(--p-inv-bg); --surface: var(--p-inv-surface); --ink: var(--p-inv-ink); --muted: var(--p-inv-muted);
+  --accent: var(--p-inv-accent); --accent-ink: var(--p-inv-accent-ink); --card: var(--p-inv-surface);
+  --action: var(--p-inv-action); --action-ink: var(--p-inv-action-ink);
+}
+.x12, .x12 .ground-base, .x12 .ground-surface, .x12 .ground-inverse {
+  --line: color-mix(in oklab, var(--ink) 11%, transparent);
+  --line-strong: color-mix(in oklab, var(--ink) 20%, transparent);
+  /* effects (fx.js) and UI fragments (assets/ui) take the colours of the ground they sit on */
+  --fx-bg: var(--bg); --fx-surface: var(--surface); --fx-ink: var(--ink); --fx-muted: var(--muted);
+  --fx-accent: var(--accent); --fx-accent-ink: var(--accent-ink);
+  --ui-font: var(--font-text); --ui-mono: var(--font-mono); --ui-radius: var(--r-md);
+}
+.x12 .ground-base, .x12 .ground-surface, .x12 .ground-inverse { background: var(--bg); color: var(--ink); }
+
+/* ---------------------------------------------------------------- base */
+/* an anchor lands on the section's top (the judge's frame): the fixed header covers --nav of its --padt */
+/* hidden means hidden, also on an img the line above makes a block (a menu tab's photograph, a peek photograph) */
+.x12 [hidden] { display: none !important; }
+.x12 .hero h1, .x12 .t-h1 { font-size: var(--t-h1); line-height: 1.04; }
+.x12 :is(.section, .closing, .nav__menu, .card, .frame) h2, .x12 .t-h2 { font-size: var(--t-h2); line-height: 1.1; }
+.x12 :is(.card, .closing, .menu-col, .ui, .footer) h3, .x12 .t-h3 { font-size: var(--t-h3); line-height: 1.2; }
+.x12 :is(.footer, .menu-col, .ui) h4, .x12 .t-card { font-family: var(--font-text); font-weight: 500; font-size: var(--t-card); line-height: 1.3; letter-spacing: -0.01em; }
+.x12 .t-lead  { font-size: var(--t-lead); line-height: 1.5; }
+.x12 .t-body  { font-size: var(--t-body); line-height: 1.55; }
+.x12 .t-small { font-size: var(--t-small); line-height: 1.5; }
+.x12 .t-label { font-size: var(--t-label); font-weight: 500; line-height: 1.4; letter-spacing: 0.01em; }
+.x12 .t-stat  { font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-stat);
+           line-height: 1; letter-spacing: var(--display-tracking); font-variant-numeric: tabular-nums; }
+.x12 .muted { color: var(--muted); }
+.x12 .mono  { font-family: var(--font-mono); }
+.x12 .measure { max-width: 62ch; }
+
+/* ---------------------------------------------------------------- grid */
+.x12 .wrap, .x12 .wrap { width: min(100% - 2 * var(--gut), var(--container)); margin-inline: auto; padding-inline: 0; }
+.x12 .g12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--card-gap); }
+.x12 .g12 > * { min-width: 0; grid-column: 1 / -1; }
+.x12 .section { padding-block: var(--section); }
+
+/* ---------------------------------------------------------------- one section per screen
+   The page is a stack of screens. Framed at scrollY = k x the screen height, a shot shows exactly one
+   section: the hero alone on the first screen, every other section (and footer.closing, the close and
+   the footer in one) exactly one or two screens tall, its h2 first, --padt under its top. Heights
+   and padding do it: no pinning, snapping or script.
+     <section class="section" id=".." style="--h: 2">     (2 screens; --hm sets a phone's count alone)
+       <div class="wrap"> the h2 first, then the content </div>     (the one in-flow child)
+     </section>
+   A layer (a full-bleed photograph or ground behind the words) is an <img class="layer" aria-hidden="true">
+   beside the .wrap. Content must fit: one screen holds 708px of content at 1440x900 (900 - 120 - 72),
+   two hold 1,608 (the second screen's part starts --padt under its top with .g2). From 640 to 1279 a
+   section keeps at least its screens and grows past them rather than overlap the next. */
+.x12 main > .section, .x12 footer.closing {
+  position: relative; box-sizing: border-box;
+  height: calc(var(--h, 1) * 100vh); height: calc(var(--h, 1) * 100svh);
+  padding: var(--padt) 0 calc(var(--padb) + var(--bar));
+}
+.x12 main > .section > .wrap, .x12 footer.closing > .wrap { position: relative; z-index: 1; height: 100%; }
+.x12 main > .section > .wrap:not(.g12) { display: flex; flex-direction: column; }
+/* a .wrap that is the section's grid too (class="wrap grid"): its rows start at the top */
+.x12 main > .section > .wrap.g12 { align-content: start; }
+/* .fill: the block that takes what the screen leaves under the heading (a photograph, a frame) */
+.x12 main > .section > .wrap > .fill { flex: 1 1 0; min-height: 0; }
+/* two screens as two groups: row 1 the h2 and the first group, row 2 the rest (no second h2), starting
+   --padt under the second screen's top, so the second shot looks like any other section */
+.x12 main > .section.g2, .x12 footer.closing.g2 { --h: 2; }
+.x12 main > .section.g2 > .wrap, .x12 footer.closing.g2 > .wrap { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); row-gap: calc(var(--padt) + var(--padb) + var(--bar)); }
+.x12 main > .section.g2 > .wrap > *, .x12 footer.closing.g2 > .wrap > * { min-height: 0; align-self: start; }
+.x12 main > .section.g2 > .wrap > :is(.group, .fill) { align-self: stretch; }
+/* a group: one screen's part of a .g2 section (its h2 and first rows, or the rest) */
+.x12 .group { display: flex; flex-direction: column; min-height: 0; }
+/* each screen's card row runs down to that screen's foot (the cards stretch, their panels grow), so
+   the second screen of a .g2 is never a short row over an empty ground; both rows end on the same line */
+.x12 .group > .fill { flex: 1 1 0; min-height: 0; }
+/* a phone: lvh (the screen with its bars hidden) for every section but the hero; --hm when stacking
+   makes the content taller than the desktop count */
+/* a layer: the photograph or ground of a whole section, under its words, edge to edge */
+.x12 main > .section > :is(img, video, canvas, picture).layer, .x12 footer.closing > :is(img, video, canvas, picture).layer {
+  position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: var(--pos, 50% 50%);
+}
+.x12 main > .section > picture.layer > img { width: 100%; height: 100%; object-fit: cover; }
+
+/* the hero: exactly the first screen, the fixed header over its top. Its words start --hgap under the
+   header (--photo adds a full-bleed photograph's height above them on a place); its content ends
+   --hpadb above the fold, and nothing of the next section shows, at 1440, 1024, 820 and 390.
+     <section class="hero hero--<type>"><div class="wrap"><div class="hero-text"> .. </div>[one strip]</div></section>
+   .hero-text holds the whole composition (the words, and the picture or window beside or under them);
+   one docked strip (logos, three facts) may follow it, at most 96px, desktop only. */
+.x12 main > :is(.hero, .section--hero) {
+  height: 100vh; height: 100svh; min-height: 0;
+  padding: calc(var(--nav) + var(--photo, 0px) + var(--hgap)) 0 calc(var(--hpadb) + var(--bar));
+}
+.x12 :is(.hero, .section--hero) > .wrap { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: var(--s-7); }
+.x12 :is(.hero, .section--hero) > .wrap > .hero-text { min-height: 0; }
+/* a phone: the hero is at least the first screen and grows when a short phone (320x640) cannot hold its
+   words, buttons and picture, so nothing of it lies over the next section or under the header */
+.x12 .section--hero .section-head { max-width: 860px; }
+/* the starter's own hero (hero-split): the words on span-5 top-aligned, the picture on span-6 start-7
+   as tall as the hero's content box (at most 716 at 1440x900); a phone stacks words, then the picture
+   in what is left */
+.x12 .hero-text.hero-split { height: 100%; align-items: stretch; }
+.x12 .hero-split > .hero-copy { align-self: start; }
+.x12 .hero-copy > * + * { margin-top: var(--s-5); }
+/* the h1 first in the words' column: its capitals start on the picture's top line, not the line box's
+   (the leading above the capitals would put the words about 12px under the photograph's top) */
+.x12 .hero-copy > h1:first-child { text-box: trim-start cap alphabetic; }
+.x12 .hero-copy > .btn-row { margin-top: var(--s-6); }
+/* three short facts at the foot of the words' column, on the picture's bottom line (no dead space
+   under the buttons): <dl class="hero-facts"><div><dt>..</dt><dd>..</dd></div> x3</dl> */
+/* a notice line above the h1 (changed hours, a delivery cut-off): one line with a number, static,
+   starting on the left line like the h1 under it */
+.x12 .hero-notice { font-size: var(--t-small); font-weight: 500; color: var(--ink); }
+.x12 .hero-notice b, .x12 .hero-notice strong { font-weight: 500; color: var(--accent); }
+.x12 .hero-copy > .hero-notice + h1 { margin-top: var(--s-5); }
+
+/* a phone: open tiles from a row of three or four (rooms, goods, beans) go two-up, an odd last one
+   across the row, so a row of three fits one 844px screen (stacked one under another they need two) */
+/* a phone: open cards (words on the ground, the panel under them) stacked one under another keep 32px
+   between a panel's foot and the next card's title, so a title never reads as the panel's caption */
+/* a phone stacks a two-screen section's four open tiles into its two screens: their panels take 180px (a wide
+   crop), so the h2 and the first two tiles of two lines each end on the first screen and the four inside both,
+   not a third of a screen past. A page that sets its group's own --p-h (#features .panel) sets its phone value
+   too, as the starter does */
+/* spans: desktop >= 1024. Tablet 640-1023: text cards on span-3 and span-6 go two-up; cards with a
+   panel (a visual needs the width; the one exception is a span-6 pair, below)
+   and everything else (split text and visuals, span-4 cards, span-5/7/8 blocks) take the full row, so a split stacks and no row is left half empty. Phone < 640: one column. */
+/* card rows: every card in a row the same height (a plain .grid stretches them) */
+.x12 .g12:is(.g12--middle, .g12--top) > .card { align-self: stretch; }
+/* 1024-1279: a span-4 card's panel would be about 220px wide, too narrow for real UI. Cards with a
+   panel on span-4 go two-up, a span-8 one takes the row, and an odd last one takes the row too
+   (steps, proof row: two, then one wide; bento: the wide card, then the four small ones two by two) */
+
+/* ---------------------------------------------------------------- section heading */
+.x12 .section-head { max-width: 760px; margin-bottom: var(--head-gap); display: grid; gap: var(--s-4); }
+/* every heading starts on the left line (a centred head among left ones reads as a mistake): the
+   old centred head is left-aligned too */
+.x12 .section-head--center { text-align: left; justify-items: start; }
+/* a head row: the h2 (and its line) left, one link or the section's button at the right line */
+.x12 .section-head--split { max-width: none; display: flex; align-items: end; justify-content: space-between; gap: var(--s-5); flex-wrap: wrap; }
+.x12 .section-head--split > div { display: grid; gap: var(--s-4); max-width: 760px; }
+.x12 .section-head p { color: var(--ink); font-size: var(--t-lead); line-height: 1.5; max-width: 60ch; }
+.x12 .section-head--row { max-width: none; display: flex; align-items: end; justify-content: space-between; gap: var(--s-5); flex-wrap: wrap; }
+.x12 .section-head--row > div { display: grid; gap: var(--s-4); max-width: 760px; }
+/* the hero row (hero-product, hero-cycle): the h1 and its line left, the buttons right, across 1280 */
+.x12 .section--hero .section-head--row { max-width: none; }
+
+/* ---------------------------------------------------------------- buttons (one pair, a dealt look)
+   One pair a page, .btn--primary and .btn--secondary, in the look dealt with the page (sections.md)
+   and set once on <html data-buttons>; the markup never changes:
+     solid  filled primary, outlined secondary, the radius scale (Figma; the default)
+     pill   pills, a chevron after the primary's label, a tinted secondary (x.ai)
+     tonal  the radius scale, a tinted secondary with no outline (Linear, Vercel)
+     arrow  an arrow after the primary's label; the secondary is a text link with an arrow (Stripe)
+     block  near-square corners, 48px tall; the secondary is an underlined text link (shops, hotels) */
+.x12 .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  height: var(--btn-h); padding: 0 var(--s-5); border-radius: var(--r-btn); border: 1px solid transparent;
+  font: 500 var(--t-body)/1 var(--font-text); letter-spacing: 0; white-space: nowrap; cursor: pointer;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease), text-decoration-color var(--dur) var(--ease);
+}
+.x12 .btn--primary { background: var(--action); color: var(--action-ink); }
+.x12 .btn--primary:hover { background: color-mix(in oklab, var(--action) 86%, var(--ink)); }
+/* an inverted primary (the action is the ground's ink: a brand band, a lit ground): its hover steps toward the ground, as the filled one steps toward the ink */
+.x12 .ground-brand .btn--primary:hover { background: color-mix(in oklab, var(--action) 88%, var(--bg)); }
+/* the ground's own colour with a clear border: never grey on grey, readable on an effect too */
+.x12 .btn--secondary { background: var(--bg); color: var(--ink); border-color: var(--line-strong); }
+.x12 .btn--secondary:hover { background: color-mix(in oklab, var(--bg) 94%, var(--ink)); border-color: color-mix(in oklab, var(--ink) 35%, transparent); }
+.x12 .btn--sm { height: var(--btn-h-sm); padding: 0 var(--s-4); font-size: var(--t-small); }
+.x12[data-buttons="pill"] { --r-btn: 999px; }
+.x12[data-buttons="block"] { --r-btn: 2px; --btn-h: 48px; }
+.x12:is([data-buttons="pill"], [data-buttons="tonal"]) .btn--secondary { background: color-mix(in oklab, var(--ink) 8%, var(--bg)); border-color: transparent; }
+.x12:is([data-buttons="pill"], [data-buttons="tonal"]) .btn--secondary:hover { background: color-mix(in oklab, var(--ink) 14%, var(--bg)); border-color: transparent; }
+/* arrow and block: the secondary is a text link at the button's height (no box: one button look) */
+.x12:is([data-buttons="arrow"], [data-buttons="block"]) .btn--secondary {
+  background: none; border-color: transparent; padding-inline: var(--s-2);
+  text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-strong);   /* the .link look */
+}
+.x12:is([data-buttons="arrow"], [data-buttons="block"]) .btn--secondary:hover { background: none; border-color: transparent; text-decoration-color: currentColor; }
+/* the glyph after a label: a chevron (pill) or an arrow (arrow), drawn so every font shows the same */
+.x12[data-buttons="pill"] .btn--primary::after,
+.x12[data-buttons="arrow"] :is(.btn--primary, .btn--secondary)::after {
+  content: ""; flex: none; width: 12px; height: 12px; margin-right: -2px; background: currentColor;
+  -webkit-mask: var(--btn-glyph) center / contain no-repeat; mask: var(--btn-glyph) center / contain no-repeat;
+  transition: transform var(--dur) var(--ease);
+}
+.x12[data-buttons="pill"] { --btn-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M4.5 2.5 8 6l-3.5 3.5' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.x12[data-buttons="arrow"] { --btn-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.5 6h8.5M6.5 2.5 10 6l-3.5 3.5' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.x12 .btn:active { transform: translateY(1px) scale(.985); }
+.x12 .btn--arrow::after { content: "\2192"; transition: transform var(--dur) var(--ease); }
+/* the drawn arrow (assets/motion: its stem grows and its head moves 3px on hover), the last child of
+   a primary button, a pill or a link: <svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
+   <path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg>.
+   It replaces the dealt glyph, so a button never shows two */
+.x12 .m-arrow { flex: none; width: 12px; height: 12px; margin-right: -2px; overflow: visible;
+           fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.x12 .btn--xl .m-arrow { width: 0.62em; height: 0.62em; stroke-width: 1.4; }
+.x12 :is(.btn, .link, .pill):has(> .m-arrow)::after { content: none; display: none; }
+.x12 .btn-row { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
+.x12 .section-head--center .btn-row { justify-content: center; }
+/* on the phone every button row stacks full width */
+.x12 .link { display: inline-flex; align-items: center; gap: var(--s-2); font-weight: 500; color: var(--ink);
+        text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px;
+        transition: text-decoration-color var(--dur) var(--ease); }
+.x12 .link:hover { text-decoration-color: currentColor; }
+.x12 .link::after { content: "\2192"; display: inline-block; text-decoration: none; transition: transform var(--dur) var(--ease); }
+.x12 .pill { display: inline-flex; align-items: center; gap: var(--s-2); height: 32px; padding: 0 var(--s-3);
+        border-radius: 999px; border: 1px solid var(--line); background: var(--card);
+        font-size: var(--t-label); color: var(--ink); }
+.x12 .pill .muted { color: var(--muted); }
+
+/* ---------------------------------------------------------------- card (one style) */
+.x12 .card {
+  display: flex; flex-direction: column; gap: var(--s-2); min-width: 0;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--card-pad);
+}
+/* small titles in the text face: a display face at 20px (a condensed or hairline serif) reads smaller than the body */
+.x12 .card > h3, .x12 .card > h4, .x12 .card--plan h3 { font-family: var(--font-text); font-weight: 500; font-size: var(--t-card); line-height: 1.3; letter-spacing: -0.01em; }
+/* the type floor (system.md): text people read is 16px or more in ink; cards.css sets it for its
+   card text, this for a plain card's lines */
+.x12 .card > p { color: var(--ink); font-size: var(--t-body); max-width: 52ch; }
+/* at most two boxes one inside the other (sections.md): a card whose panel holds UI drops its own
+   box, so its title and lines sit on the page ground over the panel (Figma's tiles), or runs the
+   panel flush to its sides and bottom (cards.css .panel--flush) */
+.x12 .card.card--open { --c-pad: 0px; background: none; border: 0; box-shadow: none; padding: 0; overflow: visible; }
+.x12 .card.card--open > .panel { margin: var(--s-5) 0 0; border-radius: var(--r-lg); }
+.x12 .card--plan.is-featured { border-color: var(--action); box-shadow: inset 0 0 0 1px var(--action); }
+/* cards.css (linked after this file) sets .card { gap: 0 } for feature cards; a plan keeps its 16px rows */
+.x12 .card.card--plan { gap: var(--s-4); }
+
+/* ---------------------------------------------------------------- visuals: panels and frames
+   A card's .panel (the inset visual), .stage and the placements (.at-corner, .at-rise, .at-over,
+   .at-right, .at-center, .stage--fade-*) come from assets/ui/cards.css (references/cards.md).
+   This file adds the frames (hero, split, square, closing band) and lets a .stage work inside them.
+   The grounds' colours: system.js lights every ground that holds UI (see there). */
+.x12 :not(.card) > .panel { border-radius: var(--p-r, var(--r-md)); }   /* a panel on its own: four round corners */
+.x12 .menu-card .panel { --p-h: 160px; }
+.x12 .frame {
+  position: relative; isolation: isolate; overflow: clip; display: flex; align-items: center; justify-content: center;
+  background: var(--surface); border-radius: var(--r-lg); border: 1px solid var(--line);
+  padding: clamp(var(--s-4), 4vw, var(--s-7));
+}
+/* a zero-width spacer keeps --ratio (height / width) as the frame's minimum height */
+.x12 .frame::before { content: ""; flex: none; width: 0; padding-top: var(--ratio, 0px); }
+/* an object or scene (assets/objects) and a photograph (.frame__img) fill the frame themselves */
+.x12 .frame > :not(canvas, .stage, .loop-pause, .frame__fx, .frame__img, [data-print], [data-scene], .print3d) { position: relative; max-width: 100%; min-width: 0; }
+/* a photograph is a plain rectangle in its frame: no border, no print, no filter */
+.x12 .frame--photo { padding: 0; border: 0; }
+/* .frame--fill: as tall as its row (a split's picture beside the words, down to the section's foot);
+   stacked on a tablet or a phone it takes what the screen leaves, at least 200px */
+.x12 .frame--fill { height: 100%; }
+/* a split's words as a column: the last block (stats, a link) on the picture's bottom line */
+.x12 .split-col { display: flex; flex-direction: column; gap: var(--s-5); }
+.x12 :is(.frame, .panel) > .frame__img { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+/* the product stage (hero-product): wide, the product whole on it; a phone gets a tall stage */
+.x12 .frame--split { --ratio: 80%; }
+.x12 .frame--square { --ratio: 100%; }
+/* the closing band: the hero's echo, lit with the page's ground (sand, sky, sage or painting) on light
+   and dark pages alike, so its text and buttons take that ground's ink. Its effect sits on a layer of
+   its own, <div class="frame__fx" data-fx="..">, held still and calm where the text sits (system.js) */
+/* .frame--lit: the same for an object's frame that holds a few words in its clear half (the
+   product statement's facts in a .frame__text, lower left; the object stands right of centre) */
+.x12 .frame--lit {
+  border-color: transparent; background: var(--ground-bg); color: var(--ground-ink);
+  --bg: var(--ground-surface); --surface: var(--ground-surface); --ink: var(--ground-ink); --muted: var(--ground-muted);
+  --action: var(--ground-ink); --action-ink: var(--ground-surface);
+  --line: color-mix(in oklab, var(--ground-ink) 12%, transparent); --line-strong: color-mix(in oklab, var(--ground-ink) 24%, transparent);
+}
+.x12 .frame > .frame__fx { position: absolute; inset: 0; z-index: 0; }
+/* on a light page the buttons on a lit ground keep the page's own action colour: one action, one look
+   (a dark page keeps the lit ground's ink, which reads on the bright ground) */
+/* a card on a photograph (a booking form over the room): the card holds the page's colours */
+.x12 .frame--photo:has(> .card) { padding: clamp(var(--s-5), 5vw, var(--s-8)) clamp(var(--s-4), 4vw, var(--s-7)); }
+.x12 .frame--photo > .card { position: relative; z-index: 1; width: min(100%, 480px); }   /* flat: no shadow at rest (ST-97) */
+.x12 .frame--lit > .frame__text { z-index: 2; align-self: flex-end; margin-right: auto; width: min(100%, 360px); display: grid; gap: var(--s-5); }
+/* 2:1 on a desktop; a phone gets 2:3, the words at the top and the object smaller and low under
+   them (its hero preset), so the facts never touch the object */
+.x12 .frame--lit { --ratio: 50%; }
+/* A hero, wide or split frame (x.ai's hero window): --w on the rising fragment's slot (its true width)
+   centres it while it fits; anchored 24px in and cut by the right edge once the frame is narrower.
+   --pair on the .stage (the main fragment's width plus the part of the second that sticks out)
+   centres the pair; below 1024 the main one alone. In a card's panel cards.css places it (.at-corner,
+   .at-rise, .at-right; a centred .at-rise.fit narrows with the panel), as its recipe says. */
+.x12 .frame > .stage > .at-rise { --ax: max(24px, calc(50% - var(--w, 64%) / 2)); }
+/* a frame holding a cards.css .stage: the stage fills it and places the fragments (references/cards.md);
+   the hero and wide frames are 16:7 and square on a phone; below 1024 only the main fragment shows */
+.x12 .frame:has(> .stage) { padding: 0; }
+/* a tablet held upright (820x1180): a taller frame, so the hero fills the screen without a gap */
+/* a split frame is about 440-560px wide from 1024 to 1279: the main piece alone there */
+/* a small object on a focal tile (.at-center): its true width (--w, 288px for the slider), narrowed
+   on a small panel so 24px of ground always shows on both sides (a span-4 panel is 304px at 1280) */
+.x12 .stage > .at-center { width: calc(100% - 48px); max-width: var(--w, 288px); }
+.x12 .stage > .at-center > :is([data-ui], .ui) { width: 100%; max-width: none; }
+/* .to-edge stretches a fragment's surface past the bottom (cards.css); doc's surface is its page */
+.x12 .stage > .to-edge > .ui-doc > .ui-doc__page { min-height: 100%; }
+/* .hero-stage: whole fragments side by side in a frame, never overlapping or cut (a row of app
+   screens); the first is the main one, and the ones that no longer fit drop out from the end */
+.x12 .hero-stage { container: hero-stage / inline-size; width: 100%; }
+.x12 .hero-stage__row { display: flex; align-items: center; justify-content: center; gap: var(--s-5); }
+.x12 .hero-stage__row > * { flex: none; max-width: 100%; }
+/* the pause button on every visual that moves by itself for more than 5 s (WCAG 2.2.2): ui.js adds it
+   to a loop when it starts to move, system.js to the hero's ground. Write a button.loop-pause into
+   the frame only for a loop of your own (hero-cycle). The same solid 32px disc in the page colours as
+   assets/ui/base.css's, 12px in from the bottom-right corner, with a 44px hit area. */
+.x12 .loop-pause {
+  position: absolute; right: 12px; bottom: 12px; z-index: 6; display: grid; place-items: center;
+  width: 32px; height: 32px; margin: 0; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 1px solid color-mix(in oklab, var(--ink) 16%, transparent); background: var(--bg); color: var(--ink);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .12), 0 4px 12px -4px rgb(0 0 0 / .28);
+}
+.x12 .loop-pause::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+.x12 .loop-pause svg { width: 14px; height: 14px; fill: currentColor; }
+
+/* ---------------------------------------------------------------- navigation */
+/* The header: fixed, opaque, one hairline under it, the same at every depth (no blur, no shadow, no
+   floating pill, never hidden on scroll). Its .wrap is the page's, so the logo starts on the left line
+   and the main button ends on the right one. Plain words, 15px, sentence case; one filled button. */
+.x12 .nav {
+  position: fixed; inset: 0 0 auto 0; z-index: 50; height: var(--nav);
+  background: var(--bg); color: var(--ink); border-bottom: 1px solid var(--line);
+}
+.x12 .nav__bar { height: 100%; display: flex; align-items: center; gap: var(--s-8); }
+/* a text logo: the display face at 500, 22px (the client's SVG logo replaces it when there is one) */
+.x12 .nav__logo { display: inline-flex; align-items: center; gap: var(--s-2); font: 500 22px/1 var(--font-display); letter-spacing: -0.02em; flex: none; }
+.x12 .nav__logo svg, .x12 .nav__logo img { height: 24px; width: auto; }
+/* the brand's mark beside its name, in the accent (the client's logo replaces both). Dealt shapes:
+   <span class="mark" data-mark="dots|arc|ring|petal|leaf|stack" aria-hidden="true"></span> */
+.x12 .mark { display: inline-block; flex: none; width: 22px; height: 22px; background: var(--accent);
+        -webkit-mask: var(--mark) center / contain no-repeat; mask: var(--mark) center / contain no-repeat; }
+.x12 .mark[data-mark="dots"]  { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='6.5' cy='6.5' r='4.5'/%3E%3Ccircle cx='17.5' cy='6.5' r='4.5'/%3E%3Ccircle cx='6.5' cy='17.5' r='4.5'/%3E%3Crect x='13' y='13' width='9' height='9' rx='1.5'/%3E%3C/svg%3E"); }
+.x12 .mark[data-mark="arc"]   { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2.5 21.5V12a9.5 9.5 0 0 1 19 0v9.5h-6V12a3.5 3.5 0 0 0-7 0v9.5z'/%3E%3C/svg%3E"); }
+.x12 .mark[data-mark="ring"]  { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 5.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z'/%3E%3C/svg%3E"); }
+.x12 .mark[data-mark="petal"] { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='6.6' r='5'/%3E%3Ccircle cx='17.4' cy='12' r='5'/%3E%3Ccircle cx='12' cy='17.4' r='5'/%3E%3Ccircle cx='6.6' cy='12' r='5'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3C/svg%3E"); }
+.x12 .mark[data-mark="leaf"]  { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 21C3 10 10 3 21 3c0 11-7 18-18 18z'/%3E%3C/svg%3E"); }
+.x12 .mark[data-mark="stack"] { --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='2.5' width='20' height='5.5' rx='2.75'/%3E%3Crect x='2' y='9.25' width='14' height='5.5' rx='2.75'/%3E%3Crect x='2' y='16' width='8' height='5.5' rx='2.75'/%3E%3C/svg%3E"); }
+/* initial: the name's first letter on a small accent tile (<span class="mark mark--initial" aria-hidden="true">K</span>);
+   wordmark: no mark, the name alone */
+.x12 .mark.mark--initial { -webkit-mask: none; mask: none; display: inline-grid; place-items: center; border-radius: calc(var(--r-sm) * 0.75);
+  color: var(--accent-ink); font: var(--display-weight, 400) 13px/1 var(--font-display); letter-spacing: 0; }
+.x12 .footer__mark .mark, .x12 .footer .nav__logo .mark { width: 0.8em; height: 0.8em; margin-right: 0.18em; vertical-align: -0.04em; }
+.x12 .footer__mark .mark--initial, .x12 .footer .nav__logo .mark--initial { width: 1em; height: 1em; font-size: 0.6em; }
+.x12 .nav--split .nav__logo .mark--initial { width: 26px; height: 26px; font-size: 15px; }
+.x12 .nav__links { display: flex; align-self: stretch; gap: var(--s-1); flex: 1; min-width: 0; }
+.x12 .nav__item { display: flex; align-items: center; height: 100%; }
+.x12 .nav__link {
+  position: relative; display: inline-flex; align-items: center; gap: var(--s-1); height: 36px; padding: 0 var(--s-3); border-radius: var(--r-sm);
+  font-size: 15px; font-weight: 500; color: var(--ink); white-space: nowrap; transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+/* a small laptop (1024-1279): the words sit closer, so a bar of four words never wraps or reaches the logo */
+/* the words take no pill or fill (ST-08, ST-11): a 2px line draws under the word from the left on hover and focus and leaves to the right */
+.x12 .nav__link::before { content: ""; position: absolute; left: var(--s-3); right: var(--s-3); bottom: -2px; height: 2px; border-radius: 2px; background: currentColor;
+  transform: scaleX(0); transform-origin: right; transition: transform var(--dur) var(--ease); pointer-events: none; }
+.x12 .nav__link:hover::before, .x12 .nav__link:focus-visible::before, .x12 .nav__item:hover > .nav__link::before, .x12 .nav__item:focus-within > .nav__link::before { transform: scaleX(1); transform-origin: left; }
+.x12 .nav__actions > .nav__link::before { left: var(--s-2); right: var(--s-2); }
+.x12 .nav__link .chev { width: 12px; height: 12px; opacity: .6; transition: transform var(--dur) var(--ease); }
+/* the page you are on: a 2px bar under its word (still, the same inset as the hover line) */
+.x12 .nav__link[aria-current="page"]::after { content: ""; position: absolute; left: var(--s-3); right: var(--s-3); bottom: -2px; height: 2px; border-radius: 2px; background: currentColor; }
+.x12 .nav__expand { display: none; }
+.x12 .nav__actions { display: flex; align-items: center; gap: var(--s-4); flex: none; }
+/* the bar's button: the page's primary at the one button height (44, 48 with data-buttons="block"; ST-09) */
+.x12 .nav__actions .btn { height: var(--btn-h); padding-inline: var(--s-5); font-size: 15px; }
+.x12 .nav__actions > .nav__link { padding-inline: var(--s-2); }
+.x12 .nav__toggle { display: none; }
+
+.x12 .nav__menu {
+  position: absolute; left: 0; right: 0; top: 100%; background: var(--bg); color: var(--ink);
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  padding: var(--s-7) 0 var(--s-8); opacity: 0; visibility: hidden; transform: translateY(-6px);
+  transition: opacity 120ms var(--ease), transform 120ms var(--ease), visibility 0s linear 120ms;
+}
+.x12 .menu-col { display: grid; gap: var(--s-2); align-content: start; }
+.x12 .menu-col > .t-label { color: var(--muted); margin-bottom: var(--s-2); }
+.x12 .menu-col a { display: grid; gap: var(--s-1); padding: var(--s-2) 0; font-weight: 500; }
+.x12 .menu-col a span { font-weight: 400; color: var(--muted); font-size: var(--t-small); }
+.x12 .menu-col a:hover { color: var(--action); }
+.x12 .menu-card { display: grid; gap: var(--s-3); }
+.x12 .menu-card .panel { --ratio: 56.25%; }
+/* a tablet and a phone (1023 and below, ST-15): the main button stays in the bar, at the right line
+   with the menu button 12px after it; the plain words go to the sheet */
+/* no script: the sheet cannot open, so the words stay in the bar (it scrolls sideways) and the dead menu button goes */
+/* a phone leaves the words under 80px of bar ("Bre" at 320): they stay in the footer's columns, the bar keeps the name
+   and the main button */
+
+/* nav types (dealt, sections.md). Every one is the same fixed bar on the page's .wrap; the full-width
+   hover panel on a desktop and the full-screen sheet on a phone are shared, so only the bar's order
+   and its panel's contents differ.
+   (default) nav-mega: the logo, the words 64px right of it, the actions at the right line; the panel
+              holds two or three link columns and one picture card (Figma)
+   nav-cards: the same bar; its panel holds three or four picture cards (a.menu-card, span-4 or span-3)
+   .nav--centre: the words in the middle of the bar (Linear, Vercel)
+   .nav--split: the words left, the name in the middle, the actions right (shops, hotels, restaurants)
+   .nav--tone: the bar on the page's inverse ground, a band of colour over a light page (x.ai's black
+              bar); the panel under it stays on the page ground */
+/* the older float type is the plain bar now (a floating, frosted pill is not a header) */
+
+/* ---------------------------------------------------------------- logo row */
+/* --mono marks in a logo row: 28px tall, each in the same box (the mask keeps its shape) */
+/* tablet and phone: a grid, so a wrapped row never leaves one logo on its own */
+
+/* ---------------------------------------------------------------- lists, quote, steps */
+.x12 .checks { display: grid; gap: var(--s-3); }
+.x12 .checks li { display: grid; grid-template-columns: 20px 1fr; gap: var(--s-3); align-items: start; }
+.x12 .checks li::before {
+  content: ""; width: 20px; height: 20px; margin-top: 2px; background: var(--action);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cmask id='m'%3E%3Crect width='20' height='20' fill='white'/%3E%3Cpath d='M6 10.2l2.6 2.6L14 7.4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Ccircle cx='10' cy='10' r='10' mask='url(%23m)'/%3E%3C/svg%3E") center / 20px no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cmask id='m'%3E%3Crect width='20' height='20' fill='white'/%3E%3Cpath d='M6 10.2l2.6 2.6L14 7.4' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Ccircle cx='10' cy='10' r='10' mask='url(%23m)'/%3E%3C/svg%3E") center / 20px no-repeat;
+}
+/* cards.css styles .quote as quote text; who said it stays in the text face */
+.x12 .person { display: flex; align-items: center; gap: var(--s-3); }
+.x12 .person img, .x12 .person .avatar { width: 40px; height: 40px; border-radius: 999px; object-fit: cover; background: var(--surface); flex: none; }
+.x12 .person .avatar { display: grid; place-items: center; font: 500 var(--t-small)/1 var(--font-text); color: var(--muted); }
+/* the number beside a quote (quote-stat): below 1024 it sits under the quote, by space alone (ST-43) */
+/* a stats row: two to four short facts, the number above its label (data-m-count on a count) */
+.x12 .step-num { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 999px;
+            border: 1px solid var(--line-strong); font: 500 var(--t-small)/1 var(--font-text); font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- tabs */
+.x12 .tabs { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.x12 .tab {
+  height: var(--btn-h-sm); padding: 0 var(--s-4); border-radius: var(--r-btn); border: 1px solid var(--line);
+  background: transparent; color: var(--muted); font-size: var(--t-small); font-weight: 500; cursor: pointer;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.x12 .tab:hover { color: var(--ink); border-color: var(--line-strong); }
+.x12 .tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+/* the panel shown at load is there on the first frame (MO-62); system.js fades a chosen one in */
+.x12 [role="tabpanel"][hidden] { display: none; }
+
+/* ---------------------------------------------------------------- pricing */
+.x12 .price { display: flex; align-items: baseline; gap: var(--s-2); }
+.x12 .price .t-stat { font-size: var(--t-stat); }
+.x12 .card--plan { gap: var(--s-4); }
+.x12 .card--plan .btn { width: 100%; }
+.x12 .card--plan .checks { margin-top: var(--s-2); }
+.x12 .badge { display: inline-flex; align-items: center; height: 24px; padding: 0 var(--s-3); border-radius: 999px; vertical-align: middle;
+         background: var(--action); color: var(--action-ink); font: 500 var(--t-label)/1 var(--font-text); letter-spacing: 0; }
+.x12 .card--plan h3 .badge { margin-left: var(--s-2); }
+
+/* ---------------------------------------------------------------- FAQ
+   Every answer is open, always (ST-47, MO-70): no accordion, no +/- marker, nothing changes height.
+     <div class="faq"><div class="faq__item"><h3>[Question]</h3><p>[Answer]</p></div> ...</div>
+   Older <details> markup shows its answer open too (system.js also sets [open]). */   /* each row closes with its rule (ST-43) */
+
+/* ---------------------------------------------------------------- footer */
+.x12 .footer { padding-block: var(--section) var(--s-6); border-top: 1px solid var(--line); }   /* an older footer after the last section; footer.closing (below) replaces it */
+.x12 .footer .g12 { row-gap: var(--s-7); }
+.x12 .footer :is(h3, h4):not(.closing__cta *) { font: 500 var(--t-small)/1.4 var(--font-text); letter-spacing: 0; color: var(--muted); margin-bottom: var(--s-4); }
+.x12 .footer ul { display: grid; gap: var(--s-3); font-size: var(--t-small); }
+.x12 .footer ul a:hover { color: var(--action); }
+.x12 .footer__legal { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-6); justify-content: space-between;
+                 margin-top: var(--s-8); padding-top: var(--s-5); border-top: 1px solid var(--line);
+                 font-size: var(--t-label); color: var(--muted); }
+.x12 .socials { display: flex; gap: var(--s-2); }
+.x12 .socials a { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); }
+.x12 .socials a:hover { border-color: var(--line-strong); }
+.x12 .socials svg, .x12 .socials img, .x12 .socials .icon-mono { width: var(--icon); height: var(--icon); }
+/* a brand mark in the text colour (icons.mjs --mono prints these): the SVG is a mask, so it
+   follows currentColor on every ground. The mask image is set in the tag's style attribute. */
+.x12 .icon-mono { display: inline-block; flex: none; width: var(--icon); height: var(--icon); background: currentColor;
+             -webkit-mask: center / contain no-repeat; mask: center / contain no-repeat; }
+
+/* the company block's one line, set in the display face (footer-columns) */
+.x12 .footer__lede { font: var(--display-weight) var(--t-h3)/1.25 var(--font-display); letter-spacing: var(--display-tracking); max-width: 22ch; }
+/* the legal row's end: the socials sit right of the copyright line */
+.x12 .footer__legal .socials a { width: 32px; height: 32px; }
+
+/* footer types (dealt, sections.md).
+   .footer--dark (Figma, x.ai): a dark ground (with .ground-inverse), the name set large top left, the
+   link columns on the right. On a dark page it stays dark: a step darker than the page, a hairline
+   on top (system.js sets <html data-tone="dark">), never a light slab under a dark page. */
+.x12 .footer--dark { border-top: 0; padding-block: var(--section-band) var(--s-6); }   /* a change of ground: the gap a band gets */
+.x12[data-tone="dark"] .footer--dark {
+  --bg: color-mix(in oklab, var(--p-bg) 72%, #000); --surface: var(--p-surface); --ink: var(--p-ink); --muted: var(--p-muted);
+  --accent: var(--p-accent); --accent-ink: var(--p-accent-ink); --action: var(--p-action); --action-ink: var(--p-action-ink);
+  border-top: 1px solid var(--line);
+}
+.x12 .footer__mark { display: inline-flex; align-items: center; font: var(--display-weight) var(--t-h2)/1 var(--font-display); letter-spacing: var(--display-tracking); }
+/* .footer--visit (a place): the address set large with the way there, the hours beside it, then
+   one row of the nav's words; no third ask for the main action */
+.x12 .footer__address { font: var(--display-weight) var(--t-h2)/1.1 var(--font-display); letter-spacing: var(--display-tracking); font-style: normal; }
+.x12 .footer__nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-6); margin-top: var(--s-8); padding-top: var(--s-5); border-top: 1px solid var(--line); font-weight: 500; }
+.x12 .footer__nav a:hover { color: var(--action); }
+.x12 .footer__nav .socials { margin-left: auto; }
+/* .footer--statement: the close and the footer in one inset slab on the page's lit ground (sand,
+   sky, sage or painting): one big line, one full-width button, then the columns */
+/* opening hours: <dl class="hours" data-tz="Europe/Berlin">, one dt (its days: "Mon to Fri", "Sat and
+   Sun", or data-days="mon-fri") and one dd a row. system.js marks today's row .is-today in the venue's
+   time zone (never the visitor's clock); the labels are read, so they stay in ink */
+/* the visit block (a place, sections.md), on the container's lines. Open by default: the words on the page ground,
+   no box (a box as wide as the section on a ground of its own reads as a band to the rhythm check, and a phone's
+   padding moves its words off the left line). .visit--card is the panel on --g-alt for the full page, where it
+   stands in a split column beside the client's photograph: from 1024px up only, at most half the container,
+   48px inside; under 1024 it is open type again. .visit--cols is the short page's: address, hours and access as
+   three columns, then the menu as .rows under it in the same section.
+   Its head is the label "Visit" left and the open-now line right; under it the address column and the hours column 24
+   apart; under both at most two 44px rows (access, a guesthouse's check-in, "By appointment").
+   <section class="section" data-place="visit" aria-label="Visit"><div class="wrap"><div class="visit">
+     <div class="visit__head"><p class="t-label muted">Visit</p><p class="t-small" data-open-now></p></div>
+     <div class="visit__cols">
+       <div class="visit__col stack-4"><address class="visit__address">Street<br>District</address>
+         <a class="link" href="https://www.openstreetmap.org/search?query=..">Get directions</a></div>
+       <div class="visit__col"><dl class="hours" data-tz="Europe/Berlin"><dt>Mon to Fri</dt><dd>8 to 18</dd></dl></div>
+     </div>
+     <ul class="visit__rows"><li><span>Access</span><span>Step-free at the front door</span></li></ul>
+   </div></div></section> */
+.x12 .visit__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; }
+.x12 .visit__head > * { margin: 0; }
+.x12 .visit__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-5); row-gap: var(--s-5); }   /* the columns stretch to one height (row-lines) */
+.x12 .visit--cols .visit__cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.x12 .visit__col { min-width: 0; }
+.x12 .visit__col > .t-label { margin-bottom: var(--s-3); color: var(--muted); }
+.x12 .visit__address { font: 400 20px/30px var(--font-text); font-style: normal; }
+.x12 .visit__rows { display: grid; margin: 0; padding: 0; list-style: none; }
+.x12 .visit__rows > li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-5); min-height: 44px; border-top: 1px solid var(--line); }
+.x12 .visit__rows > li > :first-child { color: var(--muted); }
+.x12 .visit__rows > li > :last-child { text-align: right; }
+/* photo credits: one short line that opens the full list (copy.md), at the end of the legal row:
+   <details class="credits"><summary>Photographs via Unsplash and Wikimedia Commons</summary>
+   <p>one line a photograph, as photos.mjs credits prints them</p></details> */
+.x12 .credits { flex-basis: 100%; font-size: var(--t-label); color: var(--muted); }
+.x12 .credits > summary { display: inline; cursor: pointer; list-style: none; }
+.x12 .credits > summary::-webkit-details-marker { display: none; }
+.x12 .credits > summary::after { content: "Credits"; margin-left: var(--s-2); color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.x12 .credits[open] > summary::after { content: "Hide"; }
+.x12 .credits > :not(summary) { margin-top: var(--s-2); max-width: 110ch; }
+.x12 .credits a { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+
+/* ---------------------------------------------------------------- footer.closing: the close and the footer, one screen
+   The page ends on one more section: <footer class="footer closing [footer--dark | footer--statement |
+   footer--visit]"> whose .wrap holds exactly two children, the close (.closing__cta, row 1, the
+   rest of the screen) and the links (.closing__links, row 2: the columns, then the legal row). The
+   close sits on the footer's own ground, so it is never a slab flush on a footer under it. Its three
+   looks (dealt, sections.md):
+     .close--photo  the h2 and the button on one head row, then the client's photograph across the
+                    .wrap down to the links (never the hero's photograph)
+     .close--type   the h2 and a line, then the big button across the .wrap (Figma's close)
+     .close--word   the name set across the .wrap in the display face under the h2 and the button
+   A phone stacks it in one screen; add .g2m when the links need a screen of their own. */
+.x12 footer.closing { border-top: 0; }
+.x12 footer.closing > .wrap { display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: var(--s-8); }
+.x12 footer.closing.g2 > .wrap { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+.x12 .closing__cta { min-height: 0; display: flex; flex-direction: column; gap: var(--s-6); }
+.x12 .closing__cta > .section-head--split, .x12 .closing__cta > .section-head { margin-bottom: 0; }
+.x12 .closing__cta h2 { max-width: 20ch; }
+/* the 640px button (product, service, place) stays within half the .wrap, so it never stands over half of it off its
+   right line: on a place's 1200px column it is 600 (SR-6) */
+/* the name across the .wrap: sized in layout.js-free CSS from the container (8 letters fill 1280) */
+.x12 .close__word { margin-top: auto; font: var(--display-weight) clamp(64px, 14.5vw, 216px)/.86 var(--font-display); letter-spacing: -0.045em;
+               white-space: nowrap; overflow: clip; color: var(--ink); }
+.x12 .closing__links { display: grid; gap: var(--s-7); }
+.x12 .closing__links > .footer__legal { margin-top: 0; }
+.x12 .closing__links .footer__lede { font-size: var(--t-lead); max-width: 30ch; }
+/* a phone: a close with a photograph takes a screen of its own (the photograph fills what the words
+   leave) and the links the next; a close in type stays one screen with its links */
+/* a phone: every link and control outside a line of running text is a 44px target (the bar's name, the
+   footer's links, its legal row and credits line, a text link, the pill, a small button, the socials);
+   a footer list of links loses its gap, since each row is now its own 44px (a plain row in it, "Two days'
+   notice", is 44px too, so the rows keep one rhythm); a pill that is only a label keeps its 32px */
+
+/* ---------------------------------------------------------------- the big close (closing-type) */
+/* the close starts on the left line like every other heading; the big button runs across the .wrap */
+.x12 .cta-type { display: grid; justify-items: start; gap: var(--s-6); text-align: left; }
+.x12 .cta-type h2 { max-width: 22ch; }
+/* the primary button at its one large size, once a page: 640px wide and centred; .btn--wide runs it
+   across the container (Figma's close), on a software page only (system.md) */
+.x12 .btn--xl { width: min(100%, 640px); height: clamp(64px, 1.4vw + 48px, 72px); font: var(--display-weight) clamp(20px, 0.6vw + 16px, 26px)/1 var(--font-display); letter-spacing: var(--display-tracking); }
+.x12 .btn--xl.btn--wide { width: 100%; height: clamp(64px, 3vw + 40px, 88px); font-size: clamp(22px, 0.95vw + 18px, 32px); justify-content: space-between; padding-inline: var(--s-7); }
+.x12[data-buttons] .btn--xl::after { width: 0.6em; height: 0.6em; }
+/* on a phone it is the page's own button at full width, one step taller, so the pair stays one look */
+
+/* ---------------------------------------------------------------- photographs
+   .photo-band: one photograph (or film) and a few words. Three uses: the older photo hero
+   (.photo-band--hero.photo-band--bleed), one media band mid-page (rhythm media-band) and the close
+   (closing-photo). Nothing is laid over the photograph to make words readable: no scrim, gradient,
+   veil or blurred panel (PH-31, VI-49). From 640 the words stand in a solid box in the section's own
+   colours, lower left on the photograph (.photo-band--left: centred on the left side; --light is the
+   same box, kept for old markup). On a phone, and on a place at every width (a place photograph
+   carries no words), the photograph stands alone and the words go under it on the ground. */
+.x12 .photo-band { position: relative; isolation: isolate; overflow: clip; display: grid; align-items: end;
+              min-height: clamp(440px, 46vw, 720px); border-radius: var(--r-lg); background: var(--surface); }
+.x12 .photo-band--bleed { border-radius: 0; }
+.x12 .photo-band--hero { min-height: calc(100svh - var(--nav-h)); }
+/* the older photo hero first in main (layout/hero-photo.html replaces it): the first screen, under the fixed header */
+.x12 main > .photo-band--hero:first-child { height: 100svh; min-height: 0; }
+.x12 main > .photo-band--hero:first-child > .photo-band__text { padding-top: calc(var(--nav) + var(--hgap)); }
+.x12 .photo-band > :is(img, video, picture) { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.x12 .photo-band > picture > img { width: 100%; height: 100%; object-fit: cover; }
+.x12 .photo-band__text { position: relative; display: grid; gap: var(--s-4); justify-items: start; color: var(--ink); }
+.x12 .photo-band__text > :is(h1, h2, p) { max-width: 18ch; }
+.x12 .photo-band__text > p { max-width: 44ch; font-size: var(--t-lead); }
+/* from 640: a solid box in the section's colours, 32px in from the photograph's lower-left corner;
+   on a full-bleed band it starts on the page's left line */
+.x12[data-type="place"] .photo-band { display: flex; flex-direction: column; min-height: 0; overflow: visible; background: none; border-radius: 0; }
+.x12[data-type="place"] .photo-band > :is(img, video, picture) { position: relative; inset: auto; flex: 1 1 auto; min-height: 0; height: auto; aspect-ratio: 4 / 3; }
+.x12[data-type="place"] .photo-band__text { padding: var(--s-6) 0 0; }
+.x12[data-type="place"] .photo-band--bleed > .photo-band__text { padding-inline: max(var(--gut), (100% - var(--container)) / 2); }
+
+/* .pl-photo: every single in-flow photograph on a place (visit, menu, story, booking, close; PH-80).
+   It keeps its ratio (--pl-r as a number: 1.3333 for 4:3, .8 for 4:5, 1 for 1:1) and its column, and
+   when the screen is short it gets shorter, narrowing from its column's outer edge (.pl-photo--end
+   for a photograph in the right-hand column). Square corners, nothing on it.
+     <figure class="pl-photo" style="--pl-r: .8"><img src=".." alt=".." loading="lazy"></figure> */
+.x12 .pl-photo { container-type: inline-size; margin: 0; min-width: 0; }
+.x12 .pl-photo > img, .x12 .pl-photo > picture > img {
+  display: block; aspect-ratio: var(--pl-r, 1.3333); width: auto; max-width: 100%;
+  height: min(calc(100cqw / var(--pl-r, 1.3333)), var(--pl-cap, calc(var(--pl-room) - var(--pl-head, 0px))));
+  object-fit: cover; object-position: var(--pos, 50% 50%); border-radius: var(--r-lg);
+}
+.x12 .pl-photo--end > img, .x12 .pl-photo--end > picture > img { margin-left: auto; }
+/* the visit screen on a phone ends in its photograph: the .pl-photo after the words (the last in its row of the
+   split) takes what they leave of the screen, from its own ratio to 4:5 at most, so the screen never ends in an
+   empty band (the row becomes a column, its gaps kept) */
+
+/* .tile: an open tile, the picture on top and its words on the page ground under it, no box
+   (a room, a model, a person, a case). One --tile-ratio per row so the pictures line up. */
+.x12 .tile__media { position: relative; overflow: clip; aspect-ratio: var(--tile-ratio, 4 / 3); border-radius: var(--r-lg); background: var(--surface); }
+.x12 .tile__media > img { width: 100%; height: 100%; object-fit: cover; transition: transform 600ms var(--ease); }   /* inside its mask; the tile never grows (motion.css has the same) */
+.x12 .tile--portrait { --tile-ratio: 4 / 5; }
+.x12 .tile--wide { --tile-ratio: 16 / 9; }
+.x12 .tile__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4); }
+.x12 .tile__head > :is(h3, h4) { font: 500 var(--t-card)/1.3 var(--font-text); letter-spacing: -0.01em; }
+.x12 .tile__price { flex: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.x12 .tile__facts { color: var(--muted); font-size: var(--t-small); margin-top: calc(-1 * var(--s-3)); }
+/* an object render or a drawing in a tile (line-up): on the lit ground, the object filling the tile */
+.x12 .tile__media:has(> [data-print], > .drawing) { display: grid; place-items: center; background: var(--ground-bg); }
+.x12 .tile__media > [data-print] { position: absolute; inset: 0; }
+.x12 .tile__media > .drawing { width: min(84%, calc(84% * var(--ar, 1.5))); }
+
+/* .drawing: a product with no photograph and no object of its kind, drawn (sections.md, the weak
+   case): one inline SVG in true proportions, its lines a fixed 1.5px at every size, one part in the
+   accent, dimension lines with their figures as HTML labels placed in percent of the figure.
+   <figure class="drawing" style="--ar: 1.6" role="img" aria-label="..">
+     <svg viewBox="0 0 1600 1000" aria-hidden="true">
+       <g class="part"><path class="fill" d=".."/><path class="ln" d=".."/></g>
+       <g class="dim"><path d="M100 960H1500"/><path d="M100 945v30M1500 945v30"/></g>
+     </svg>
+     <span class="drawing__dim" style="left: 50%; top: 96%">1,400 mm</span>
+   </figure>
+   In a frame it fits the frame whole (--ar: the viewBox's width over its height); a crop for a
+   feature section is the same SVG with the viewBox set round the part. */
+.x12 .drawing { position: relative; margin: 0; flex: none; aspect-ratio: var(--ar, 1.5); color: var(--ink); }
+.x12 .frame > .drawing { width: min(100%, calc(var(--ratio, 50%) * var(--ar, 1.5) * 0.86)); }
+/* a crop (a feature section's close-up of one part): it fills the frame and runs out of its edges,
+   <svg preserveAspectRatio="xMidYMid slice">, no figures on it */
+.x12 .frame > .drawing.drawing--crop { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+.x12 .drawing > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.x12 .drawing :is(.ln, .fill, .acc, .dim) { vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.x12 .drawing .ln { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.x12 .drawing .fill { fill: color-mix(in oklab, var(--ink) 6%, var(--bg)); stroke: currentColor; stroke-width: 1.5; }
+.x12 .drawing .acc { fill: var(--accent); stroke: currentColor; stroke-width: 1.5; }
+/* a dark part (a black steel frame, a rubber foot) solid in ink, its seams .ink-ln */
+.x12 .drawing .ink { fill: var(--ink); stroke: var(--ink); stroke-width: 1.5; }
+.x12 .drawing .ink-ln { fill: none; stroke: color-mix(in oklab, var(--bg) 45%, var(--ink)); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.x12 .drawing .dim, .x12 .drawing .dim * { fill: none; stroke: var(--muted); stroke-width: 1; }
+.x12 .drawing .part { pointer-events: bounding-box; }
+.x12 .drawing .part :is(.ln, .fill, .ink, .acc) { transition: stroke var(--dur) var(--ease), fill var(--dur) var(--ease); }
+.x12 .drawing__dim { position: absolute; transform: translate(-50%, -50%); padding: 2px var(--s-2); border-radius: 999px;
+  background: var(--bg); color: var(--ink); font: 500 var(--t-label)/1.3 var(--font-text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* .peek: a list beside one photograph that changes to the row under the pointer (a place's or a
+   service's one moment: rooms, spaces, classes, services, the menu's kinds). system.js runs it:
+   <div class="grid grid--middle" data-peek>
+     <div class="frame frame--photo frame--portrait span-5">
+       <img class="frame__img" data-peek-for="garden" src=".." alt="..">
+       <img class="frame__img" data-peek-for="kitchen" src=".." alt=".." hidden> ...</div>
+     <ul class="rows span-6 start-7"><li data-peek-to="garden">..</li><li data-peek-to="kitchen">..</li></ul>
+   </div> */
+/* every row's words stay on the left line; the row on show darkens its rule to ink and marks its name
+   with a dot after it. The photograph swaps at once (MO-07). The list runs as tall as the photograph
+   (the row's two boxes match), its rows from the top. */
+.x12 [data-peek-to] { cursor: default; transition: border-color var(--dur) var(--ease); }
+.x12 [data-peek-to].is-on { border-bottom-color: var(--ink); }
+.x12 [data-peek-to] .rows__name::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: var(--s-2); vertical-align: .1em;
+  border-radius: 999px; background: var(--accent); opacity: 0; }
+.x12 [data-peek-to].is-on .rows__name::after { opacity: 1; }
+/* a tablet shows the photograph under the list, full width: 5:4, not a portrait taller than the screen */
+
+/* .rows: a list read across, a name (and a line) left, a value right, hairlines between: a menu, a
+   price list, services with prices, specs, hours. Never cards for these. */   /* each row closes with its own rule; no rule above the first (ST-43) */
+/* no rule above the first row, so no padding either: its words start on the line beside it (a photograph's top) */
+.x12 .rows__name { font-weight: 500; }
+.x12 .rows__value { grid-column: 2; grid-row: 1; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* a narrow phone: a long value ("14 to 22 months") wraps in its own column instead of squeezing the name to a word a line */
+.x12 .rows--spec .rows__name { font-weight: 400; color: var(--muted); }
+
+/* forms (booking-form): fields on the system's control height, one radius, labels above */
+/* a field that fails on submit (system.js, references/system.md Forms): a 2px border and the reason under it in words,
+   so colour is never the only sign; the error colour is a red pulled towards the ink, 4.5:1 on a light or a dark ground */
+.x12 .field__error { font: 500 var(--t-small)/1.4 var(--font-text); color: var(--error); }
+.x12 .field__error[hidden] { display: none; }
+.x12 .field__error::before { content: "!"; display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: var(--s-2);
+  border-radius: 50%; background: var(--error); color: var(--bg); font-size: 12px; line-height: 1; vertical-align: -2px; }
+/* the status line under the button (role="status"): sending, sent or not sent, in words */
+
+/* sections part by a change of ground or by space only: no rule between them (.section--rule is plain) */
+
+/* the phone action bar (a place's directions and booking; other types may use it): fixed at the foot
+   under 640px, one 342x48 button or two of 165, and every section's foot pads for it (--bar).
+   system.js shows it (data-bar="shown") once the hero's main button has scrolled off the top, and hides it
+   (data-bar="hidden", inert) while that button, or a control that does what one of the bar's does, is on the
+   screen: the bar never repeats an action the screen already shows. The hero never pads for it then (the bar
+   is not on the first screen). Without script it is simply always there at the foot, under every section's
+   padding, covering nothing. */
+.x12 .actionbar { display: none; }
+/* with script on, hidden from the first frame until system.js has read the screen, so it never shows over the hero
+   (data-bar="always": system.js could not wire it, so it stays, as without script, and the hero pads for it) */
+
+/* a brand-colour band (product and place may add one, in the page's second half): the accent as the
+   section's ground, its words in the accent's ink */
+.x12 .ground-brand { --bg: var(--p-accent); --surface: color-mix(in oklab, var(--p-accent) 88%, var(--p-accent-ink)); --ink: var(--p-accent-ink);
+  --muted: color-mix(in oklab, var(--p-accent-ink) 82%, var(--p-accent)); --card: var(--surface);
+  --action: var(--p-accent-ink); --action-ink: var(--p-accent); background: var(--bg); color: var(--ink); }
+.x12 .ground-brand { --line: color-mix(in oklab, var(--ink) 16%, transparent); --line-strong: color-mix(in oklab, var(--ink) 30%, transparent); }
+
+/* a [bracketed placeholder] or a "(sample)" tag left in visible text: system.js marks it so it shows
+   in every screenshot; nothing like it ships (copy.md) */
+.x12 [data-placeholder] { outline: 2px dashed #d92d20; outline-offset: 2px; }
+
+/* ---------------------------------------------------------------- highlight + entrance + motion */
+/* data-hl (older markup) is plain ink from the first frame: nothing on the page changes colour on load
+   (MO-62); a heading's second half in .muted is the one highlight */
+/* the hero's words are set on the first frame: no entrance (.enter stays a no-op for old markup) */
+.x12 .enter { animation: none; }
+
+/* ---------------------------------------------------------------- helpers */
+.x12 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* the skip link: the first child of the header's .wrap (starter.html), out of the layout until the first Tab, then
+   a plain button over the logo on the page's ground, on the .wrap's left line of the fixed header, so it never
+   moves the logo off that line */
+.x12 .skip-link { position: absolute; left: max(var(--gut), (100% - var(--container)) / 2); top: 50%; z-index: 2; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; }
+.x12 .skip-link:focus { width: auto; height: var(--btn-h); padding: 0 var(--s-5); clip-path: none; transform: translateY(-50%);
+  display: inline-flex; align-items: center; background: var(--bg); color: var(--ink); border: 1px solid var(--line-strong);
+  border-radius: var(--r-btn); font: 500 var(--t-body)/1 var(--font-text); }
+.x12 .stack-2 > * + * { margin-top: var(--s-2); }
+.x12 .stack-4 > * + * { margin-top: var(--s-4); }
+.x12 .stack-5 > * + * { margin-top: var(--s-5); }
+.x12 .stack-6 > * + * { margin-top: var(--s-6); }
+/*
+   ====== assets/ui/cards.css ======
+*/
+/*
+  taste-skill feature cards - the card, its inset panel and where a fragment sits on it.
+  The rules and their reasons are in references/cards.md. Link after system.css (it refines .card
+  and .panel there) or on its own with these tokens on a ground:
+    --bg (page), --card (one step off the page), --ink, --muted, --accent, --accent-ink,
+    --font-text, --font-mono
+  Fragments in a panel take --fx-* from .stage (set below from the same tokens).
+*/
+/* ---------------------------------------------------------------- the card */
+.x12 .card {
+  --c-r: 20px;                      /* card radius */
+  --c-pad: 28px;                    /* text padding = the panel's side inset */
+  --c-gap: 8px;                     /* an inset panel's margin; its radius is --c-r minus this */
+  --c-border: color-mix(in oklab, var(--ink) 8%, transparent);
+  --c-text: color-mix(in oklab, var(--ink) 84%, var(--card));   /* card text: the ink, a touch softer than titles */
+  --c-hi: oklch(from var(--card) 1 0 0 / clamp(0, calc(0.09 - l * 0.09), 0.07));
+  --c-sh: oklch(from var(--card) 0 0 0 / calc(0.07 - l * 0.04));
+  position: relative; display: flex; flex-direction: column; min-width: 0;
+  padding: var(--c-pad); border-radius: var(--c-r);
+  background: var(--card); color: var(--ink);
+  border: 1px solid var(--c-border);
+  box-shadow: inset 0 1px 0 var(--c-hi), 0 1px 2px var(--c-sh);
+  overflow: clip;
+  gap: 0;
+}
+.x12 .card > h3, .x12 .card__title {
+  margin: 0; font-family: var(--font-text); font-size: 18px; line-height: 26px; font-weight: 560;
+  letter-spacing: -0.012em; color: var(--ink); text-wrap: balance;
+}
+/* the two lines under a title: 16px in the ink (a touch softer than the title), never small grey text */
+.x12 .card > p, .x12 .card__text {
+  margin: 8px 0 0; font-size: 16px; line-height: 24px; color: var(--c-text);
+  max-width: 46ch; text-wrap: pretty;
+}
+/* two muted lines keep one height in a row so the panels line up; only where cards sit side by side
+   (below 1024px a row is one column, and the held line would be an empty gap) */
+.x12 .card__link {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; width: max-content;
+  font-size: 15px; font-weight: 500; line-height: 22px; color: var(--ink); text-decoration: none;
+}
+.x12 .card__link svg { width: 14px; height: 14px; transition: transform 200ms cubic-bezier(.2,.7,.2,1); }
+.x12 .card__link:hover svg { transform: translateX(2px); }
+/* ---------------------------------------------------------------- the inset panel */
+/* Default (x.ai): aligned with the text column and running off the card's bottom edge.
+   The effect canvas mounts on the panel (data-fx) and sits under everything in it. */
+.x12 .panel {
+  --p-r: 12px;
+  display: block; padding: 0;
+  --p-h: clamp(264px, 22vw + 8px, 340px);
+  position: relative; isolation: isolate; overflow: clip;
+  min-height: var(--p-h); flex: 1 0 auto;
+  border-radius: var(--p-r) var(--p-r) 0 0;
+  background: color-mix(in oklab, var(--ink) 4%, var(--card));
+}
+/* a panel with no effect mounted stands on the page's lit ground (system.css --ground-*: sand, sky,
+   sage, painting), never a grey a shade off the white UI on it: flat on kind other (cafes, shops,
+   studios); on a tech page (site-kind tech, software or gaming) a soft mesh of the ground's own tones,
+   the Figma tile, with no grain (grain or texture would be the page's one effect). A [data-fx] panel
+   draws its effect instead. */
+.x12 .card > .panel { margin-top: 32px; margin-bottom: calc(-1 * var(--c-pad) - 1px); }
+/* system.css spaces the text above a panel itself; here the panel carries the 32px */
+.x12 .card > :has(+ .panel) { margin-bottom: 0; }
+/* a crisp 1px edge over the ground and over any fragment it crops */
+.x12 .panel::after {
+  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 7%, transparent), inset 0 1px 0 color-mix(in oklab, var(--ink) 4%, transparent);
+}
+/* the vignette that calms the ground where the fragment sits (--vx, --vy: its centre) */
+.x12 .panel::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; width: auto; padding: 0;
+  background: radial-gradient(ellipse 70% 62% at var(--vx, 50%) var(--vy, 62%),
+    color-mix(in oklab, var(--calm, var(--card)) var(--calm-k, 34%), transparent), transparent 72%);
+}
+/* inset on all sides by --c-gap; nested radius */
+.x12 .card > .panel--inset {
+  margin: 32px calc(var(--c-gap) - var(--c-pad)) calc(var(--c-gap) - var(--c-pad));
+  border-radius: calc(var(--c-r) - var(--c-gap));
+}
+/* runs to the card's side and bottom edges (Figma's image band); the card's corners clip it */
+.x12 .card > .panel--flush {
+  margin: 32px calc(-1 * var(--c-pad) - 1px) calc(-1 * var(--c-pad) - 1px);
+  border-radius: 0;
+}
+.x12 .panel--flush::after { box-shadow: inset 0 1px 0 color-mix(in oklab, var(--ink) 7%, transparent); }
+/* the panel on top, the caption under it (tall cards) */
+/* a device (x.ai's "Computer" card): a status row, then the ground as its screen. The row sits on the
+   card itself, not in a frame of its own, so the card stays two levels deep (card > picture > UI) */
+.x12 .panel__bar {
+  display: flex; align-items: center; gap: 8px; height: 32px; margin-bottom: 12px; padding: 0; flex: none;
+  font: 500 13px/20px var(--font-text); color: var(--ink);
+}
+.x12 .panel__bar .muted { color: var(--muted); font-weight: 400; }
+.x12 .panel__bar .sp { flex: 1; }
+/* the bar's status is quiet ink: the accent belongs to the one status inside the screen */
+.x12 .panel__status {
+  display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 6px;
+  font: 500 var(--t-label)/1 var(--font-text); color: var(--ink);
+  background: color-mix(in oklab, var(--ink) 6%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 8%, transparent);
+}
+.x12 .panel__bar .ui-agent { width: 20px; height: 20px; --u-ink: var(--ink); --u-bg: var(--card); }
+/* a still dot: the bar's status never spins on its own (the moving part is the screen's one loop) */
+.x12 .panel__status i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.7; }
+.x12 .panel__screen {
+  position: relative; isolation: isolate; overflow: clip; flex: 1;
+  margin: 0; border-radius: var(--p-r) var(--p-r) 0 0;
+  background: color-mix(in oklab, var(--ink) 4%, var(--card));
+}
+.x12 .panel__screen::after {
+  content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 7%, transparent);
+}
+.x12 .panel__screen::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(ellipse 70% 62% at var(--vx, 50%) var(--vy, 70%),
+    color-mix(in oklab, var(--calm, #000) var(--calm-k, 30%), transparent), transparent 72%);
+}
+/* ---------------------------------------------------------------- where a fragment sits */
+/* .stage holds the fragment(s) and gives them their palette: the fragment surface is one step
+   lighter than the card on dark grounds and white on light ones */
+.x12 .stage, .x12 .panel > .stage, .x12 .panel__screen > .stage {
+  position: absolute; inset: 0; z-index: 1; max-width: none;
+  --ui-font: var(--font-text); --ui-mono: var(--font-mono); --ui-radius: 12px;
+  /* the fragment surface: white on a light card, one step lighter than a dark card (--frag overrides) */
+  --fx-bg: var(--frag, oklch(from var(--card) clamp(calc(l + 0.05), calc((l - 0.5) * 1000), 1) calc(c * 0.5) h));
+  --fx-surface: var(--card); --fx-ink: var(--ink); --fx-muted: var(--muted);
+  --fx-accent: var(--accent); --fx-accent-ink: var(--accent-ink);
+}
+.x12 .stage > * { position: absolute; max-width: none; }
+/* from 640px a fragment keeps its true width and is cropped by the panel, never squeezed to fit
+   (on a phone it takes the panel's width instead: see the end of this block) */
+/* a fragment cut by the panel's edge dissolves into the ground over its last --fade-h (64px; 40px for a
+   short panel) instead of being sliced through a line of text (edge-fade-dissolve, 14 of 41 sites).
+   The fade only ever covers context: the fragment's point (the row that changes, the number, the
+   button) sits above it. */
+.x12 .stage { --fade-h: 64px; }
+.x12 .stage--fade-b { -webkit-mask: linear-gradient(to bottom, #000 calc(100% - var(--fade-h)), transparent calc(100% - 4px)); mask: linear-gradient(to bottom, #000 calc(100% - var(--fade-h)), transparent calc(100% - 4px)); }
+.x12 .stage--fade-r { -webkit-mask: linear-gradient(to right, #000 calc(100% - 72px), transparent calc(100% - 4px)); mask: linear-gradient(to right, #000 calc(100% - 72px), transparent calc(100% - 4px)); }
+.x12 .stage--fade-br {
+  -webkit-mask: linear-gradient(to bottom, #000 calc(100% - var(--fade-h)), transparent calc(100% - 4px)), linear-gradient(to right, #000 calc(100% - 72px), transparent calc(100% - 4px));
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(to bottom, #000 calc(100% - var(--fade-h)), transparent calc(100% - 4px)), linear-gradient(to right, #000 calc(100% - 72px), transparent calc(100% - 4px));
+  mask-composite: intersect;
+}
+/* anchored at the top-left inset, cut by the right and bottom edges (19 of 41 sites) */
+.x12 .at-corner { left: var(--ax, 32px); top: var(--ay, 32px); }
+/* anchored at the top-right inset, cut by the bottom only: on a narrow panel it narrows to the panel
+   minus both insets rather than run out of the left edge through its text */
+.x12 .at-right { right: var(--ax, 32px); top: var(--ay, 32px); max-width: calc(100% - 2 * var(--ax, 32px)); }
+.x12 .stage > .at-right > :is([data-ui], .ui) { max-width: 100%; }
+/* rising out of the bottom edge (x.ai) */
+.x12 .at-rise { left: var(--ax, 18%); top: var(--ay, 48px); }
+/* .to-edge: the wrapper reaches --cut (72px) past the panel's bottom edge whatever the panel's height,
+   so a fragment that fills its wrapper (stat with opts.fill, a long list) is always cut on purpose and
+   never by a few accidental px */
+.x12 .stage > .to-edge { bottom: calc(-1 * var(--cut, 72px)); }
+.x12 .stage > .to-edge > :is([data-ui], .ui) { height: 100%; }
+/* .fit: the fragment takes the panel's width minus --ax on both sides instead of its own, for a narrow
+   panel where a few px of overhang would cut its text (contain it, or cut it by 48px or more).
+   --fit-max (its true width, e.g. 400px for chat) keeps it at that width on a wide panel, centred
+   between the insets (x.ai's window rising out of the bottom edge), so it only narrows where the
+   panel is too small: never a 1-23px sliver, a cut at 1024, or uneven ground at the sides */
+.x12 .stage > .fit { right: var(--ax, 32px); }
+.x12 .stage > .fit > :is([data-ui], .ui) { width: 100%; max-width: var(--fit-max, 100%); margin-inline: auto; }
+/* .wide: a fluid fragment (files, calendar) set wider than the panel (--w), so it is cut by the right
+   edge like a window, not centred with even ground round it; pair with .stage--fade-br. Whatever the
+   panel's width it runs at least 64px past the right edge */
+.x12 .stage > .wide { width: max(var(--w, 680px), 100% - var(--ax, 32px) + 64px); }
+.x12 .stage > .wide > :is([data-ui], .ui) { width: 100%; max-width: none; }
+/* a small control in the calm middle of a focal ground (Figma's Texture tile): never a window or a
+   dialog. It never runs past the panel: at most the panel less 24px a side */
+.x12 .at-center { left: 50%; top: 50%; translate: -50% -50%; max-width: calc(100% - 48px); }
+.x12 .stage > .at-center > :is([data-ui], .ui) { max-width: 100%; }
+/* a second fragment laid over the first one's edge */
+.x12 .at-over { right: var(--bx, 24px); bottom: var(--by, 24px); z-index: 2; }
+.x12 .at-over-l { left: var(--bx, 24px); bottom: var(--by, 24px); z-index: 2; }
+/* phone: a fragment takes the panel's width minus the inset on both sides (its own width stays the upper
+   bound), so it is only ever cut at the bottom, never through a line of text at the side. The desktop
+   --ax and --ay are ignored here; --ay-sm sets the top. */
+/* ---------------------------------------------------------------- variants */
+/* text beside the panel */
+.x12 .card--split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: stretch; }
+.x12 .card--split > .card__body { display: flex; flex-direction: column; justify-content: center; padding: 16px 0; }
+.x12 .card--split > .panel { margin: calc(var(--c-gap) - var(--c-pad)) calc(var(--c-gap) - var(--c-pad)) calc(var(--c-gap) - var(--c-pad)) 0; border-radius: calc(var(--c-r) - var(--c-gap)); min-height: 420px; }
+.x12 .card__points { display: grid; gap: 0; margin: 24px 0 0; padding: 0; list-style: none; }
+.x12 .card__points li { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--c-border); font-size: 16px; line-height: 24px; color: var(--c-text); }
+.x12 .card__points li b { color: var(--ink); font-weight: 500; }
+.x12 .card__points svg { width: 18px; height: 18px; margin-top: 3px; flex: none; color: var(--ink); }
+/* the big number: filled with an effect through a blend knock-out (see cards.md) */
+.x12 .knock { position: relative; isolation: isolate; display: inline-block; line-height: 0.92; }
+.x12 .knock__text {
+  position: relative; z-index: 1; display: block;
+  font: 600 var(--knock-size, 128px)/0.92 var(--font-display, var(--font-text)); letter-spacing: -0.05em;
+  background: var(--card); color: #fff; mix-blend-mode: darken; padding: 0.04em 0.06em 0.08em 0;
+}
+.x12 .knock--light .knock__text { color: #000; mix-blend-mode: lighten; }
+/* a plain big number beside a knocked-out one: the same size and the same box, so the rows under both
+   start level */
+.x12 .stat__num {
+  display: block; font: 600 var(--knock-size, 128px)/0.92 var(--font-display, var(--font-text)); letter-spacing: -0.05em;
+  padding: 0.04em 0.06em 0.08em 0; color: var(--ink); white-space: nowrap;
+}
+.x12 .stat__unit { font-size: 0.32em; letter-spacing: -0.01em; color: var(--muted); font-weight: 500; margin-left: 0.2em; }
+.x12 .stat__label { font-size: 16px; line-height: 24px; color: var(--c-text); }
+.x12 .stat__label b { color: var(--ink); font-weight: 500; }
+/* testimonial: the quote and who said it, beside one result told as a number and two bars */
+.x12 .person { display: flex; align-items: center; gap: 12px; margin-top: 28px; }
+.x12 .person__logo { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 10px; color: var(--ink); background: color-mix(in oklab, var(--ink) 5%, var(--card)); box-shadow: inset 0 0 0 1px var(--c-border); }
+.x12 .person__logo svg { width: 22px; height: 22px; }
+.x12 .person__name { display: block; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--ink); }
+.x12 .person__role { display: block; font-size: 16px; line-height: 24px; color: var(--c-text); }
+.x12 .result { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding-left: 40px; border-left: 1px solid var(--c-border); }
+.x12 .result__fig { font: 600 clamp(64px, 3.4vw + 24px, 88px)/0.95 var(--font-display, var(--font-text)); letter-spacing: -0.05em; color: var(--ink); }
+.x12 .result__cap { margin: 12px 0 0; max-width: 28ch; font-size: 16px; line-height: 24px; color: var(--c-text); }
+.x12 .result__bars { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.x12 .result__bars li { display: grid; grid-template-columns: 124px minmax(0, 1fr) auto; align-items: center; gap: 12px; font-size: 16px; line-height: 24px; color: var(--c-text); }
+.x12 .result__bars i { display: block; height: 8px; width: var(--w); border-radius: 4px; background: color-mix(in oklab, var(--ink) 16%, var(--card)); }
+.x12 .result__bars li:last-child i { background: var(--accent); }
+.x12 .result__bars b { font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+/* pricing */
+/* every plan's name row is the badge's height, so prices, buttons and lists sit level across the row */
+.x12 .plan__name { height: 24px; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.x12 .plan__price { display: flex; align-items: baseline; gap: 6px; margin-top: 20px; font: 600 44px/1 var(--font-display, var(--font-text)); letter-spacing: -0.04em; }
+.x12 .plan__price small { font: 400 14px/20px var(--font-text); letter-spacing: 0; color: var(--muted); }
+.x12 .plan__for { margin-top: 12px; font-size: 16px; line-height: 24px; color: var(--c-text); min-height: 2lh; }
+.x12 .plan__btn {
+  display: inline-flex; align-items: center; justify-content: center; height: 40px; margin-top: 24px; border-radius: 10px;
+  font: 500 14px/1 var(--font-text); text-decoration: none; color: var(--ink);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 16%, transparent);
+}
+.x12 .plan__btn--primary { background: var(--ink); color: var(--card); box-shadow: inset 0 1px 0 color-mix(in oklab, var(--card) 18%, transparent); }
+.x12 .plan__list { display: grid; gap: 10px; margin: 24px 0 0; padding: 20px 0 0; list-style: none; border-top: 1px solid var(--c-border); font-size: 16px; line-height: 24px; color: var(--c-text); }
+.x12 .plan__list li { display: flex; gap: 10px; }
+.x12 .plan__list li::before {
+  content: ""; flex: none; width: 16px; height: 16px; margin-top: 4px; background: var(--ink); opacity: 0.85;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3.5 8.4 2.8 2.8 6.2-6.4' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3.5 8.4 2.8 2.8 6.2-6.4' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 16px no-repeat;
+}
+/* the featured plan: the same --card fill as its neighbours and a quiet accent hairline, its one accent
+   touch (so the badge is quiet ink). On hover or focus a light runs once round the edge: an edge-glow
+   canvas (fill 1, wash 0) mounted for that lap only, which paints the same fill under a lit border and
+   then fades. Never a light that runs because the plan scrolled into view, never a comet left on one edge */
+/* on a phone a fragment fits the panel's width (see the placements), so it is only cut at the bottom:
+   the side fades go, the bottom fade stays */
+/* a phone: the card's link and the plan's button are 44px targets (the link keeps its look, its box grows round it) */
+/*
+   ====== assets/motion/motion.css ======
+*/
+/*
+  taste-skill motion.css - the micro-interactions a company site has (figma.com, x.ai): one small
+  opt-in layer over system.css and ui/cards.css. Link it after them (data-motion on <html> is optional);
+  load motion.js once (it adds the tab indicator, the number tick and the card loops).
+  The layer is ON as soon as this file is linked: no attribute is needed (a hover shot of a linked card or photo
+  shows the 2px lift and the 1.03 zoom). <html data-motion="off"> switches the whole layer off; data-motion="live"
+  is the number tick in a headless shot (motion.js).
+  references/motion.md says what moves and how fast. Everything here answers the pointer, the
+  keyboard or a number coming into view once, plus the hero's one entrance on load (the end of this
+  file); nothing moves because the page scrolled (that is a dealt moment's job, assets/moments).
+
+  Hover moves sit under (hover: hover) and (pointer: fine): a phone never keeps a stuck hover.
+  Hover out runs 120ms against 150ms in (motion.md, tokens).
+  Under prefers-reduced-motion colours still change and a press still shows; nothing moves or scales.
+*/
+/* ---------------------------------------------------------------- buttons */
+.x12:not([data-motion="off"]) .btn {
+  position: relative;
+  transition: background-color var(--m-out) var(--m-ease), color var(--m-out) var(--m-ease),
+              border-color var(--m-out) var(--m-ease), box-shadow var(--m-out) var(--m-ease),
+              transform var(--m-press) var(--m-ease);
+}
+/* the tone moves toward the ground: a black button greys a little on white, a white one on black */
+.x12:not([data-motion="off"]) .btn--primary:hover { background: color-mix(in oklab, var(--action) 84%, var(--bg)); }
+.x12:not([data-motion="off"]) .btn--secondary:hover {
+  background: color-mix(in oklab, var(--bg) 92%, var(--ink));
+  border-color: color-mix(in oklab, var(--ink) 32%, transparent);
+}
+.x12:not([data-motion="off"]) .btn:hover { transition-duration: var(--m-in), var(--m-in), var(--m-in), var(--m-in), var(--m-press); }
+.x12:not([data-motion="off"]) .btn:active { transform: translateY(1px) scale(.985); }
+/* the step: a button rises 1px on hover (2px on the large size) and presses 1px down with a 1.5% shrink on
+   click; pointer only. The text-link secondary (arrow and block looks) keeps its underline and does not step.
+   Reduced motion keeps the colour change only (see the end of this file). */
+/* the arrow: the text arrow (.btn--arrow, .link) nudges 3px; the drawn arrow (.m-arrow) grows its
+   stem and moves its head 3px, the way a good product site's "Learn more" does. The pointer's move
+   only for a fine pointer; keyboard focus shows it anywhere */
+.x12:not([data-motion="off"]) :is(.btn--arrow, .link)::after { transition: transform var(--m-out) var(--m-ease); }
+.x12:not([data-motion="off"]) :is(.btn--arrow, .link):focus-visible::after { transform: translateX(3px); transition-duration: var(--m-in); }
+.x12 .m-arrow { width: 12px; height: 12px; flex: none; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6;
+           stroke-linecap: round; stroke-linejoin: round; }
+.x12 .m-arrow__stem { opacity: 0; transform: scaleX(.2); transform-origin: 1px 50%; transform-box: fill-box;
+                 transition: opacity var(--m-out) var(--m-ease), transform var(--m-out) var(--m-ease); }
+.x12 .m-arrow__head { transition: transform var(--m-out) var(--m-ease); }
+.x12 :is(a, button):focus-visible > .m-arrow .m-arrow__stem { opacity: 1; transform: none; transition-duration: var(--m-in); }
+.x12 :is(a, button):focus-visible > .m-arrow .m-arrow__head { transform: translateX(3px); transition-duration: var(--m-in); }
+/* a pill that is a link (the line above a hero headline) */
+.x12:not([data-motion="off"]) a.pill { transition: background-color var(--m-out) var(--m-ease), border-color var(--m-out) var(--m-ease); }
+.x12:not([data-motion="off"]) a.pill:hover { background: color-mix(in oklab, var(--card) 90%, var(--ink)); border-color: var(--line-strong); transition-duration: var(--m-in); }
+/* ---------------------------------------------------------------- links: an underline that draws */
+/* .link and links in running text: a rest line, and the ink line draws left to right on hover and
+   leaves to the right. A link in a sentence rests on its own colour at 45% (about 3.3:1 on its
+   ground), so it reads as a link even when it is the same colour as the text (WCAG 1.4.1); .link
+   and .m-link carry an arrow or sit alone and rest on the faint hairline */
+.x12:not([data-motion="off"]) :is(.link, .m-link, p a:not([class]), .footer ul a, .footer .link) {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor), linear-gradient(var(--m-rest, var(--line-strong)), var(--m-rest, var(--line-strong)));
+  background-repeat: no-repeat; background-size: 0% 1px, 100% 1px;
+  background-position: right 0 bottom 0, 0 100%;
+  transition: background-size var(--m-out) var(--m-ease), color var(--m-out) var(--m-ease);
+  padding-bottom: 2px;
+}
+/* set on its own rule: the shared rule above is (0,3,1) through :is(.footer .link) and would win */
+.x12:not([data-motion="off"]) p a:not([class]) { --m-rest: color-mix(in oklab, currentColor 45%, transparent); }
+.x12:not([data-motion="off"]) :is(.footer ul a, .m-link--bare):not(:hover, :focus-visible) { background-size: 0% 1px, 0% 1px; }
+.x12:not([data-motion="off"]) :is(.link, .m-link, p a:not([class]), .footer ul a, .footer .link):is(:hover, :focus-visible) {
+  background-size: 100% 1px, 100% 1px; background-position: left 0 bottom 0, 0 100%; transition-duration: var(--m-in);
+}
+/* the link's arrow is not underlined: the line runs under the words only */
+.x12:not([data-motion="off"]) .link { background-size: 0% 1px, calc(100% - 1em - var(--s-2)) 1px; }
+.x12:not([data-motion="off"]) .link:is(:hover, :focus-visible) { background-size: calc(100% - 1em - var(--s-2)) 1px, calc(100% - 1em - var(--s-2)) 1px; }
+.x12:not([data-motion="off"]) .link, .x12:not([data-motion="off"]) .link:is(:hover, :focus-visible) { background-position: 0 100%, 0 100%; }
+.x12:not([data-motion="off"]) .footer ul a:hover { color: var(--ink); }
+/* ---------------------------------------------------------------- navigation */
+/* the nav words take no pill (ST-08, ST-11): system.css draws the underline under a word from the left on hover and focus, and
+   takes it away to the right; the page you are on keeps its still bar (system.css draws it, at the same inset) */
+/* the phone sheet slides in 8px and fades (system.js opens it) */
+/* ---------------------------------------------------------------- tabs: the indicator slides */
+.x12:not([data-motion="off"]) .tabs.m-has-ind { position: relative; isolation: isolate; }
+.x12:not([data-motion="off"]) .tabs.m-has-ind .tab { position: relative; z-index: 1; }
+.x12:not([data-motion="off"]) .tabs.m-has-ind .tab[aria-selected="true"] { background: transparent; border-color: transparent; }
+/* the pill takes its new size at once and travels by transform alone (motion.js: it starts scaled to
+   the old tab's size at the old place and settles to scale 1 at the new one), so nothing is laid out
+   again while it moves and its corners are true at rest */
+.x12 .m-tab-ind {
+  position: absolute; left: 0; top: 0; z-index: 0; width: var(--w, 0px); height: var(--h, 0px);
+  border-radius: var(--r-btn); background: var(--ink); pointer-events: none;
+  transform: translate(var(--x, 0px), var(--y, 0px)) scale(var(--sx, 1), var(--sy, 1)); transform-origin: 0 0;
+  transition: transform var(--m-slide) var(--m-ease-io);
+}
+.x12 .m-tab-ind.is-jump { transition: none; }
+.x12:not([data-motion="off"]) .tab { transition: color var(--m-slide) var(--m-ease), border-color var(--m-out) var(--m-ease), background-color var(--m-out) var(--m-ease); }
+/* ---------------------------------------------------------------- focus */
+/* the ring (system.css) is drawn in full in the frame the focus lands; no transition */
+/* ---------------------------------------------------------------- cards: a 2px lift */
+/* the card rises 2px, its border and shadow deepen; a card without its own box (.card--open) lifts
+   its panel. Never tilts, flips or follows the pointer */
+.x12:not([data-motion="off"]) .card:not(.card--open, .card--plan) {
+  transition: transform var(--m-out) var(--m-ease), border-color var(--m-out) var(--m-ease), box-shadow var(--m-out) var(--m-ease);
+}
+.x12:not([data-motion="off"]) .card--open > .panel { transition: transform var(--m-out) var(--m-ease), box-shadow var(--m-out) var(--m-ease); }
+/* ---------------------------------------------------------------- photographs: 1.03 inside the mask */
+/* a photograph in a link or a linked card grows 3% inside its own mask (the frame, the tile, a .m-zoom wrapper);
+   the mask clips it, so the box never moves. .m-zoom is the hook for any other photograph: wrap it. */
+.x12 .m-zoom { overflow: clip; }
+.x12:not([data-motion="off"]) :is(.frame__img, .tile__media > img, .m-zoom img, .m-zoom > video) {
+  transition: transform var(--m-image-out) var(--m-ease);
+}
+/* ---------------------------------------------------------------- inputs, switches, checks */
+.x12 .m-input {
+  transition: border-color var(--m-out) var(--m-ease), box-shadow var(--m-out) var(--m-ease), background-color var(--m-out) var(--m-ease);
+}
+.x12 .m-input:hover { border-color: color-mix(in oklab, var(--ink) 48%, transparent); }
+.x12 .m-input:focus {
+  /* the field's own ring in place of the outline: a 2px line in --action (3:1 on the ground) and a soft halo,
+     there at once like every focus ring (the hover's fade does not apply to focus) */
+  outline: none; border-color: var(--action);
+  box-shadow: 0 0 0 1px var(--action), 0 0 0 4px color-mix(in oklab, var(--action) 20%, transparent); transition-duration: 0s;
+}
+/* a switch: <button class="m-switch" role="switch" aria-checked="false" aria-label="..."></button>
+   (motion.js flips aria-checked on click unless the page handles it). The knob slides in 180ms and
+   stretches 4px while pressed, both by transform (a scaleX from its left edge; on, the 12px shift
+   keeps its right edge where it rests). The off track is ink at 48% (3.3:1 or more against the knob
+   and the ground, the 3:1 a control needs) */
+/* a check box: <input type="checkbox" class="m-check">, the tick fades in as it grows from 70% to full size, 160ms */
+/* ---------------------------------------------------------------- FAQ
+   Every answer stays open (ST-47, system.css): nothing here opens, closes or animates its height. */
+/* ---------------------------------------------------------------- numbers that tick once */
+.x12 [data-m-count] { font-variant-numeric: tabular-nums; }
+/* ---------------------------------------------------------------- loops inside a card's panel */
+/* a CSS loop the page writes inside [data-m-loop] runs one cycle in --m-cycle (2.5-4 s) and repeats
+   while on screen; motion.js pauses it off screen and restarts it on hover (motion.md) */
+.x12 [data-m-loop] { --m-cycle: 3.2s; --m-still: 0.6; --m-safe: 48px; }
+/* the pause button (a 32px disc 12px in from the bottom-right corner) gets a clear band: content in
+   the flow ends --m-safe (48px) above the bottom edge, and a fading stage dissolves above that band,
+   never under the button. Size the panel so the loop's subject sits above the fade */
+.x12 [data-m-loop]:not(:has(> .stage)) { padding-bottom: var(--m-safe); }
+.x12 [data-m-loop] > .stage:is(.stage--fade-b, .stage--fade-br) { bottom: var(--m-safe); }
+/* on a phone (as ui.js does) and under reduced motion a loop holds its finished picture: the frame at
+   --m-still (0-1) of the cycle, set on the loop where the picture is complete */
+.x12 [data-m-loop].is-m-off *, .x12 [data-m-loop].is-m-paused * { animation-play-state: paused !important; }
+/* ---------------------------------------------------------------- the hero's entrance */
+/* Once on load the hero enters (motion.js enter(), motion.md): the h1 line by line out of word masks,
+   then its lead, each button and its facts 60ms apart, the picture settling; about 1.1 s.
+   Markup: data-enter on the hero <section> and the one head line that sets html.m-enter before the
+   first paint (with its 700ms safety mark, m-enter-done). Only the words wait, and only in that window
+   until motion.js takes over (.is-entering): no script, reduced motion, print and data-motion="off"
+   show the hero as written; a script later than the mark finds the words fading in here.
+   The pictures (a photograph, a window, the collage) are never hidden, so nothing blinks or flashes
+   the hero's ground: a photograph waits at 1.05 and a window or collage at .98, by the scale property
+   (it composes with any transform of their own), and they settle by transition as soon as the
+   entrance starts or the mark passes. */
+/* while it runs: each word of the h1 in its own mask (the masks go when the h1 gets its own nodes back) */
+.x12 .hero[data-enter] .m-w { display: inline-block; overflow: clip; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.x12 .hero[data-enter] .m-w__in { display: inline-block; }
+/* ---------------------------------------------------------------- reduced motion */
+/*
+   ====== assets/layout/layout.css ======
+*/
+/*
+  taste-skill layout.css - layout v4 (references/layout-v4.md): one section per screen, equal left and
+  right edges, the ten hero types (heroes.json) and the display tokens a font pairing sets (fonts.json).
+  Link it after system.css, ui/cards.css and backgrounds/backgrounds.css; load layout.js after system.js.
+
+  Section   system.css sets the rhythm: every main > section exactly one or two screens (--h), its h2
+            first, --padt under its top; this file adds the heroes and the display tokens.
+  Hero      <section class="hero hero--<type>"><div class="wrap"><div class="hero-text ..">..</div></div>
+            first in main: exactly the first screen, the fixed header over its top.
+  Edges     one container; no one-sided bleed (a block stands on the lines or runs edge to edge).
+  Type      start.mjs deals the pairing (VI-02) and prints --font-*, --display-weight (400; 400 to 500
+            on tech) and --display-tracking; a page may add --display-stretch, --display-axes and
+            --ly-scale (the face's optical size against the default grotesk, 1 when unsure).
+  Place     a place's hero is never dealt: always hero--place (Recipe 3: the photograph under the
+            header, the words under it on the ground). Nothing is laid over a photograph to make
+            words readable, on any type: no scrim, gradient or veil (PH-31, VI-49).
+
+  Every number here is in references/layout-v4.md with what it was measured on; change it there first.
+*/
+/* ---------------------------------------------------------------- tokens */
+/* the pairing's display axes (fonts.json): width through font-stretch, the rest as settings */
+.x12 .hero h1, .x12 :is(.section, .closing, .nav__menu, .card, .frame) h2, .x12 :is(.card, .closing, .menu-col, .ui, .footer) h3, .x12 .ly-display { font-stretch: var(--display-stretch, 100%); font-variation-settings: var(--display-axes, normal); }
+.x12 .card h3, .x12 .card h4 { font-stretch: 100%; font-variation-settings: normal; }
+/* ---------------------------------------------------------------- one section per screen
+   system.css makes every main > section exactly one or two screens (--h) with its h2 first; nothing
+   here centres a section's content (a short block centred in a tall screen hides that it is short) */
+.x12 main > .section .section-head { margin-bottom: var(--ly-head-gap); }
+/* a visual sized to what one screen leaves after its heading (--ly-head, about 160px for a two-line
+   h2 and a sub-line): or put .fill on it inside the section's .wrap */
+.x12 .fit-screen { height: clamp(280px, calc(var(--ly-fit) - var(--ly-head, 160px) - var(--ly-head-gap)), 720px); }
+/* ---------------------------------------------------------------- edges */
+/* no one-sided bleed: a block either stands on the container's lines or runs edge to edge (a
+   full-bleed photograph or ground). layout-check.js flags a block that touches one viewport edge. */
+/* ---------------------------------------------------------------- the hero (every type) */
+/* the box (exactly the first screen, padded under the fixed header) is system.css's; .hero-text fills
+   what is left, and a type that grows a picture down to the fold lets it take the rest */
+.x12 .hero { position: relative; isolation: isolate; }
+.x12 .hero > .wrap > .hero-text { height: 100%; }
+.x12 .hero__in { display: flex; flex-direction: column; }
+.x12 .hero h1 { font-size: var(--ly-h1); line-height: 1.02; letter-spacing: var(--display-tracking-xl, var(--display-tracking)); text-wrap: balance; }
+.x12 .hero .hero__lead { font-size: var(--ly-lead); line-height: 1.5; max-width: 42ch; text-wrap: pretty; color: var(--ink); }
+.x12 .hero .hero__lead .muted, .x12 .hero__lead.muted { color: var(--muted); }
+.x12 .hero__kicker { display: flex; align-items: center; gap: var(--s-2); font-size: var(--t-small); color: var(--muted); }
+.x12 .hero__kicker .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+.x12 .hero__text > * + * { margin-top: var(--s-5); }
+.x12 .hero__text > .btn-row { margin-top: var(--s-6); }
+.x12 .hero__text > .hero__kicker + h1 { margin-top: var(--s-4); }
+.x12 .hero__grid { align-items: center; align-content: center; }
+/* a hero grid with a picture as tall as the hero (split, collage, triptych): one row, the whole height */
+.x12 .hero-text.hero__grid { grid-template-rows: minmax(0, 1fr); align-content: stretch; }
+.x12 .hero__head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--s-5); align-items: end; }
+.x12 .hero__head > :first-child { grid-column: 1 / span 7; }
+.x12 .hero__head > :first-child > * + * { margin-top: var(--s-4); }
+.x12 .hero__head > .btn-row { grid-column: 9 / -1; justify-content: flex-end; }
+.x12 .hero__foot { margin-top: var(--s-6); align-items: end; }
+.x12 .hero__foot > .btn-row { justify-content: flex-end; }
+.x12 .hero__fill { flex: 1 1 auto; position: relative; min-height: 0; }
+/* facts docked to the hero's foot: a hairline and four short facts on the column lines */
+/* a proof strip (logos, a rating) docked to the hero's foot instead of a section of its own */
+.x12 .hero__dock { margin-top: auto; padding-top: var(--s-7); }
+/* a small card laid on a hero picture, 24px in from a corner (the opening hours, today's bake,
+   an order's state): one, opaque, in the page's colours */
+.x12 .ly-float {
+  position: absolute; z-index: 2; left: var(--s-5); bottom: var(--s-5); width: min(300px, calc(100% - 2 * var(--s-5)));
+  display: grid; gap: var(--s-1); padding: var(--s-4); border-radius: var(--r-md);
+  background: var(--bg); color: var(--ink); border: 1px solid var(--line);   /* flat: no shadow at rest (ST-97) */
+}
+.x12 .ly-float--tr { left: auto; bottom: auto; right: var(--s-5); top: var(--s-5); }
+.x12 .ly-float__row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); font-size: var(--t-small); color: var(--muted); }
+.x12 .ly-float__title { font-weight: 500; font-size: var(--t-body); }
+.x12 .ly-live { display: inline-flex; align-items: center; gap: 6px; font-size: var(--t-label); color: var(--ink); }
+.x12 .ly-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 50%, transparent); animation: x12-ly-pulse 2.4s ease-out infinite; }
+/* kind other (a cafe, a shop, a studio) and a place: nothing moves by itself (MO-07) */
+.x12:is([data-type="place"], :has(meta[name="site-kind"][content="other"])) .ly-live::before { animation: none; }
+/* 1. hero--split: text on span-5, the picture on span-6 start-7, ending on the right line (never out
+      to the viewport edge: the page's two edges stay equal), as tall as the screen less the hero's
+      padding: 628 x 740 at 1440x900. A phone stacks text then picture, and the picture takes what the
+      first screen leaves (at least 240px), so the hero is still one screen */
+.x12 .hero--collage .hero__text { align-self: start; }
+/* the words' first line on the picture's top line: an h1 first in its column starts at its capitals */
+/* 2. hero--photo (product, service, software): the photograph over the whole first screen and the
+      words on its calm side, in a solid box in the page's own colours (the default), or with
+      data-box="none" straight on a calm part of the photograph that is dark (data-tone="dark") or
+      light (data-tone="light") and empty at the desktop crop. Nothing is laid over the photograph:
+      no scrim, gradient or veil (PH-31, VI-49). From 1023 down the photograph is a layer under the
+      header (--photo) and the words sit under it on the ground. On a place see hero--place. */
+/* the facts are small words: on the photograph only on a calm part (data-box="none"), never beside a box */
+/* six of the twelve columns: 628 at 1440 */
+/* the page's own button pair (never a third style) */
+/* a tablet and a phone: no calm part survives every crop, so the photograph is a layer under the
+   header (--photo) and the words sit --hgap under it on the page ground, in the page's own colours */
+/* 0. hero--place: the only place hero, never dealt (local-business Recipe 3; ST-53, PH-47, PH-81).
+      The client's photograph full-bleed under the header (--photo: 480 at 1440x900, y 72-552, at most
+      53% of the screen; on a phone a 4:3 crop, 390x292, or with data-phone-fill grown to what the words leave, up to
+      4:5), nothing on it. On the ground below, --hgap
+      (40, 24 on a phone) under it: the h1 on columns 1-6 (48/53, 32/37 on a phone), and from the
+      split line the sub-line (the kind of place, where, today's hours) and one filled 48px button.
+      html[data-type="place"] .hero--photo is drawn the same way (the older markup).
+      <section class="hero hero--place"><img class="hero__bg" src=".." alt=".." fetchpriority="high">
+        <div class="wrap"><div class="hero-text"><div class="hero__text">
+          <h1>..</h1><p class="hero__lead">..</p><div class="btn-row"><a class="btn btn--primary">..</a></div>
+        </div></div></div></section> */
+/* the hero as photos.mjs fetch prints it: <picture class="hero__bg"><source media="(max-width: 639px)" ..><img ..></picture>.
+   The picture is the layer (placed as img.hero__bg above, out of the flow beside the .wrap); its img fills it */
+/* a tablet held upright (820x1180): a 56vw photograph would leave a third of the screen empty under
+   the button, so the photograph grows to a little over half the screen (656 at 820x1180) */
+/* 3. hero--product: the head row (h1 and line left, the buttons right on the line's baseline), then
+      one object on a stage that fills the rest of the screen. The lit, rounded stage below is for a print
+      or a scene (tech, games); the product itself (a render, a cut-out, a photograph) takes 3b: no box */
+/* 3b. the product itself on the stage, never boxed (in testing: a render at 44% of a rounded lit box
+      read as "small and boxed"). The lit box above stays for a print or a world scene (tech, games).
+      - a render (a [data-product] frame) or a cut-out (img.is-cutout): no box, no gradient, no radius;
+        the page's own ground. The stage runs across the wrap and down to --s-5 above the fold, the
+        head row's gap is --s-6, and a render's frame reaches 7% past the stage's top and bottom, so
+        the product's long side fills the stage's height (the place's 0.86-0.88 margin taken back):
+        a wide product's widest view (a bike's side) spans 80% or more of the wrap at 1440.
+      - a product photograph (any other img): edge to edge across the screen, square corners, no ground;
+        crop it (--ly-pos) so the product spans 80% or more of the wrap.
+      <div class="hero__stage"><div class="frame" data-product="…/specs/<id>.json" data-product-place="stage"
+        data-product-view="side"></div></div> (.ly-spot hotspots only when the brief asks for them) */
+/* the head row gives the product its height: the h1 on cols 1-7 (two lines), the lead and the buttons
+   stacked on cols 9-12, their foot on the h1's foot (the head ends at y 278 at 1440x900, against y 373
+   with the lead under the h1); the stage takes the rest: 1280x566 at y 310 */
+/* a small laptop (1024-1279): h1 on cols 1-6, the lead and the buttons on cols 7-12, so the two
+   buttons stay on one line and the lead on three */
+/* every product render frame is the product on its section's ground: never a grey panel (sections.md
+   Product, rule 1); the frame keeps its size and clips a close-up at its edges */
+.x12 .frame[data-product] { background: none; border: 0; padding: 0; }
+/* a hotspot on the product: a disc that opens one short spec card on hover, focus or tap */
+.x12 .ly-spot__card {
+  position: absolute; left: calc(100% + 12px); top: 50%; width: 230px; padding: var(--s-3) var(--s-4); border-radius: var(--r-md);
+  background: var(--p-bg, #fff); color: var(--p-ink, #111); font-size: var(--t-small); line-height: 1.45;
+  box-shadow: 0 16px 36px -16px rgb(0 0 0 / .45); opacity: 0; visibility: hidden; transform: translate(-6px, -50%);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), visibility 0s linear var(--dur);
+}
+.x12 .ly-spot__card strong { display: block; font-size: var(--t-body); font-weight: 500; margin-bottom: 2px; }
+.x12 .ly-spot--left .ly-spot__card { left: auto; right: calc(100% + 12px); transform: translate(6px, -50%); }
+/* a phone: the card opens under its disc, centred on it and nudged by layout.js (--dx) so it stays
+   16px inside the stage; never beside the disc, where the stage would cut it */
+/* 4. hero--editorial: the headline IS the picture. Three lines of big left-aligned type (128px at
+      1440, 52 at 390) across the whole container, with one or two photographs set in the line as
+      pills (.ly-pic, 0.8em tall, 1.9em wide), whole on the first frame (no opening, no settle: the
+      h1 never reflows after load, MO-62); the lead and the buttons dock to the foot under a
+      hairline. No frame under it: the type fills the screen. */
+.x12 .ly-pic--sq { border-radius: .16em; }
+/* 5. hero--collage: text on span-5, a UI collage from column 7 out through the right viewport edge;
+      the main window starts 56px in from its left and top and runs out through the right and bottom */
+.x12 .hero--collage h1 { font-size: var(--ly-h1-col); }
+.x12 .hero__art {
+  position: relative; overflow: hidden; height: 100%; min-height: 0;
+  border-radius: var(--r-lg); background: var(--ground-bg, #d9ccb7);
+  --fx-bg: var(--ground-bg); --fx-surface: var(--ground-surface); --fx-ink: var(--ground-ink); --fx-accent: var(--ground-accent);
+}
+/* the frame stands on the container's right line; the window inside is cut by the frame's right and
+   bottom edges, never by the viewport. It runs --ly-cut (28px) past the right edge and keeps that much
+   plus 20px of its own empty margin at its right (--ly-cut-room, on its content), so the cut falls
+   after the last column a visitor reads (the status chip), never through it. A window's widest
+   columns (times, ids) are left out or hidden (.ly-cut-hide). */
+.x12 .hero__art > .ly-piece { position: absolute; }
+.x12 .hero__art { --ly-cut: 28px; --ly-cut-room: calc(var(--ly-cut) + 20px); }
+.x12 .hero__art > .ly-piece--main { left: var(--s-8); top: var(--s-8); width: calc(100% - var(--s-8) + var(--ly-cut)); }
+.x12 .hero__art .ly-cut-hide { display: none; }
+/* a phone: the window alone, its side bar hidden, 16px in; the small card waits for a wider screen
+   (a 300px card over a 340px frame covers the window and leaves a sliver of cut rows) */
+/* 6. hero--word: an oversized headline (144px) across the container with one live word last, then a
+      foot row: the line and the buttons on span-6, the four facts as a column on span-5 start-8
+      (the right half has a job: the prices and promises a visitor checks first) */
+/* facts as a column: one row each, the label left and the value right, hairlines between */
+.x12 .hero__facts--col > div { grid-column: auto; display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4);
+                          padding-block: var(--s-3); border-top: 1px solid var(--line); }
+.x12 .hero__facts--col > div:last-child { border-bottom: 1px solid var(--line); }
+.x12 .hero__facts--col dd { text-align: right; }
+/* the live word: one slot in the headline as wide as its widest word (the grid's one cell holds them
+   all), so a change never moves another word or breaks a line; each word carries its own underline in
+   the accent and brings it with it */
+/* letters that answer the pointer: each letter's weight (and width, on a face with a wdth axis). The
+   headline's lines are locked first (layout.js puts a break where each line ends at rest and stops
+   wrapping), so a heavier, wider letter never sends a word to the next line */
+/* 7. hero--film: a cinema frame. The film's poster fills one rounded frame on the container's lines,
+      the whole first screen less 16px (1280 x 804 at 1440x900); the headline, the line and the
+      buttons stand in a solid box of the page's inverse ground at the frame's lower left, the play
+      control and its label (a solid pill) at its right foot (x.ai's film card). Nothing is laid
+      over the film to make words readable: no scrim or gradient (PH-31). */
+.x12 .hero__over { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--s-6); padding: var(--s-6); }
+.x12 .hero__over > :first-child {
+  justify-self: start; max-width: 600px; padding: var(--s-7); border-radius: var(--r-md);
+  background: var(--p-inv-bg); color: var(--p-inv-ink);
+  --bg: var(--p-inv-bg); --ink: var(--p-inv-ink); --muted: var(--p-inv-muted); --action: var(--p-inv-action); --action-ink: var(--p-inv-action-ink);
+  --line: color-mix(in oklab, var(--p-inv-ink) 14%, transparent); --line-strong: color-mix(in oklab, var(--p-inv-ink) 30%, transparent);
+}
+.x12 .hero__over h1 { max-width: 15ch; }
+.x12 .hero__over .hero__lead { color: var(--p-inv-ink); margin-top: var(--s-4); }
+.x12 .hero__over .btn-row { margin-top: var(--s-6); }
+/* the running time under the play label (before the media block below, which hides it on a phone) */
+.x12 .ly-play__label small { display: block; margin-top: 2px; font-size: var(--t-small); color: var(--p-inv-muted); font-weight: 400; }
+.x12 .ly-play__disc { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #fff; color: #111; flex: none;
+                 transition: transform var(--dur) var(--ease); }
+.x12 .ly-play__disc svg { width: 18px; height: 18px; margin-left: 3px; }
+/* 8. hero--statement: a quiet statement over a ground (assets/backgrounds), facts docked at the foot */
+/* the h1 top-aligned at y 120 (layout-v4.md section 3), the facts docked at the foot */
+/* on a phone the facts of a photo or statement hero are a desktop line: the hero stays one screen and the
+   ground's foot (a horizon's rim, the photograph) stays clear; the next section carries them */
+/* 9. hero--triptych: the headline on span-3, a collage of three to five pieces on span-6 start-4
+      that changes set every 2.8 s, one large button on span-3 at the right line (Figma's hero).
+      Every set has one piece (a photograph or a piece with a quiet corner) that ends at 96% of the
+      collage's width and height, so the pause disc sits on that piece's corner, never in empty ground;
+      no piece covers a line of another piece's text */
+/* 1024 to 1279: three columns get too narrow, so it becomes a split: the headline and the button on
+   span-4, the collage on span-7 start-6 to the right line */
+/* the crossfade only once the sets start to cycle (.is-cycling, layout.js): a set that changes as the
+   page's styles arrive takes its place at once, never fades across the first paint */
+.x12 .ly-collage__set { position: absolute; inset: 0; }
+.x12 .ly-collage__set:not(.is-on) { opacity: 0; pointer-events: none; }
+/* a copy of the markup that lost its .is-on: the first set shows rather than an empty hole */
+/* 10. hero--centred: news pill, centred headline and two buttons, one product window rising out of
+       a lit frame that takes the rest of the screen and fades at the hero's foot (x.ai's hero). The
+       window's story (the question, the work, the answer, its actions) sits in its top 260px, so it
+       stands whole above the fade, which starts at 82% of the frame */
+/* ---------------------------------------------------------------- micro-interactions the heroes share */
+/* buttons keep the page's one hover (system.css, motion.css: the fill steps, the arrow moves 3px, the
+   press sinks 1px; no shadow on a button, ST-105); a text link draws its underline from the left */
+.x12 .ly-link { position: relative; font-weight: 500; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .28s var(--ease); }
+.x12 .ly-link:hover, .x12 .ly-link:focus-visible { background-size: 100% 1px; }
+/* steps inside a piece of UI (layout.js [data-ly-steps]): each arrives in place, nothing travels */
+.x12 [data-ly-steps] [data-step] { transition: opacity .35s var(--ease, ease), transform .35s var(--ease, ease); }
+.x12 [data-ly-steps] [data-step].is-off { opacity: 0; transform: translateY(6px); }
+/* ---------------------------------------------------------------- no entrance
+   the hero is set on its first frame on every kind: no entrance fade, rise or opening (MO-62) */
+/* a short phone (320x640: under 700px tall): the first screen still ends whole with the hero's button on it.
+   The photograph over the words takes less of it, the facts under the words go (the lead carries the hard
+   fact), and a collage keeps less height */
+/*
+   ====== assets/ui/base.css ======
+*/
+/*
+  taste-skill UI fragment kit - shared base.
+  Small pieces of real product UI, set on an effect ground inside a card's inset panel.
+  The standard (references/cards.md): true product scale (13px text, 12px meta, never under 11px).
+  A fragment is a picture of a product's screen, so the page's 13px floor (VI-05) does not apply
+  inside .ui; every word the page itself says (titles, lines, labels, captions) keeps 13px or more.
+  The rest:
+  real-looking data, crisp 1px borders, radius 10-12, a soft layered shadow, one accent touch
+  (the agent's mark is the ink, so the accent stays free for that one touch).
+
+  Styled only by custom properties set by the page:
+    --ui-font, --ui-mono, --ui-radius
+    --fx-bg (the fragment's own surface), --fx-surface, --fx-ink, --fx-muted, --fx-accent, --fx-accent-ink
+  Light or dark is read from --fx-bg itself (relative colour), so a fragment needs no theme class.
+  Every size sits on a 4px grid. Loops stop under prefers-reduced-motion (the JS shows a still state).
+*/
+.x12 :where(.ui) {
+  --u-bg: var(--fx-bg, #ffffff);
+  --u-surface: var(--fx-surface, #f4f4f3);
+  --u-ink: var(--fx-ink, #111111);
+  --u-muted: var(--fx-muted, #6b6b6b);
+  --u-accent: var(--fx-accent, #e8571f);
+  --u-accent-ink: var(--fx-accent-ink, #ffffff);
+  --u-r: var(--ui-radius, 12px);
+  --u-r2: max(4px, calc(var(--u-r) - 4px));
+  --u-r3: max(4px, calc(var(--u-r) - 6px));
+
+  /* lines and fills, all mixed from the palette */
+  --u-line: color-mix(in oklab, var(--u-ink) 9%, transparent);
+  --u-line-2: color-mix(in oklab, var(--u-ink) 15%, transparent);
+  --u-border: color-mix(in oklab, var(--u-ink) 12%, transparent);
+  --u-fill: color-mix(in oklab, var(--u-ink) 3.5%, var(--u-bg));
+  --u-fill-2: color-mix(in oklab, var(--u-ink) 7%, var(--u-bg));
+  --u-fill-3: color-mix(in oklab, var(--u-ink) 11%, var(--u-bg));
+  --u-text-2: color-mix(in oklab, var(--u-ink) 80%, var(--u-bg));
+  --u-soft: color-mix(in oklab, var(--u-muted) 80%, var(--u-bg));
+  --u-tint: color-mix(in oklab, var(--u-accent) 13%, var(--u-bg));
+  --u-tint-2: color-mix(in oklab, var(--u-accent) 24%, var(--u-bg));
+  --u-accent-text: color-mix(in oklab, var(--u-accent) 74%, var(--u-ink));
+  --u-skel: color-mix(in oklab, var(--u-ink) 10%, var(--u-bg));
+  /* a brand tile is light on every surface, so a logo keeps its own colours (references/icons.md) */
+  --u-tile: #ffffff;
+  --u-tile-edge: inset 0 0 0 1px rgb(0 0 0 / 0.09), 0 1px 2px rgb(0 0 0 / 0.12);
+
+  /* depth: shadows grow and a top highlight appears as the fragment surface gets darker */
+  --u-sh: rgb(0 0 0 / 0.14);
+  --u-sh: oklch(from var(--u-bg) 0 0 0 / calc(0.5 - l * 0.38));
+  --u-hi: transparent;
+  --u-hi: oklch(from var(--u-bg) 1 0 0 / clamp(0, calc(0.11 - l * 0.11), 0.09));
+  --u-shadow:
+    inset 0 1px 0 var(--u-hi),
+    0 1px 1px color-mix(in oklab, var(--u-sh) 40%, transparent),
+    0 2px 4px -1px color-mix(in oklab, var(--u-sh) 45%, transparent),
+    0 12px 24px -8px color-mix(in oklab, var(--u-sh) 80%, transparent),
+    0 32px 64px -24px var(--u-sh);
+  --u-shadow-sm:
+    inset 0 1px 0 var(--u-hi),
+    0 1px 2px color-mix(in oklab, var(--u-sh) 55%, transparent),
+    0 6px 16px -6px color-mix(in oklab, var(--u-sh) 80%, transparent);
+  --u-ease: var(--ease, cubic-bezier(.2, .8, .2, 1));   /* the page's one UI ease-out (system.css --ease) */
+  /* the name is older than the rule: a strong ease-out that lands softly and never passes its mark (no overshoot, motion.md) */
+  --u-spring: cubic-bezier(.22, 1, .36, 1);
+
+  font-family: var(--ui-font, system-ui, -apple-system, "Segoe UI", sans-serif);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  color: var(--u-ink);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: "tnum" 1, "cv11" 1;
+  text-align: left;
+  letter-spacing: -0.003em;
+  box-sizing: border-box;
+}
+.x12 :where(.ui) *, .x12 :where(.ui) *::before, .x12 :where(.ui) *::after { box-sizing: border-box; }
+/* a fragment never runs out of its panel on its own: on a narrow panel it narrows; a placement that
+   crops it on purpose (cards.css, from 640px: every placement but .at-center) lifts this */
+.x12 [data-ui] { max-width: 100%; }
+/* fragments use div and span for text so page rules like `.card p` cannot reach them */
+.x12 .ui :where(ul, ol, li, figure, blockquote, article, aside, nav) { margin: 0; padding: 0; list-style: none; }
+.x12 .ui :where(mark) { background: none; color: inherit; }
+.x12 :where(.ui) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: default; }
+.x12 :where(.ui) svg { display: block; flex: none; }
+/* ---------------------------------------------------------------- the window every fragment sits in */
+.x12 .ui-panel {
+  position: relative;
+  background: var(--u-bg);
+  border: 1px solid var(--u-border);
+  border-radius: var(--u-r);
+  box-shadow: var(--u-shadow);
+  max-width: 100%;
+}
+.x12 .ui-head {
+  display: flex; align-items: center; gap: 8px;
+  height: 44px; padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--u-line);
+}
+.x12 .ui-title { font-size: 13px; font-weight: 500; line-height: 20px; white-space: nowrap; }
+.x12 .ui-meta { font-size: 13px; line-height: 16px; color: var(--u-muted); white-space: nowrap; }
+.x12 .ui-spacer { flex: 1; }
+.x12 .ui-sep { width: 1px; height: 16px; background: var(--u-line-2); flex: none; }
+/* window chrome: three quiet dots and a centred title */
+.x12 .ui-dots { display: flex; gap: 6px; flex: none; }
+.x12 .ui-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--u-fill-3); box-shadow: inset 0 0 0 0.5px var(--u-line); }
+/* ---------------------------------------------------------------- controls */
+/* the primary button is the ink (as on figma.com and x.ai); the accent is kept for one touch */
+.x12 .ui-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none;
+  height: 28px; padding: 0 10px; border-radius: max(6px, var(--u-r3));
+  font-size: 13px; font-weight: 500; line-height: 1; white-space: nowrap;
+  background: var(--u-ink); color: var(--u-bg);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--u-bg) 14%, transparent), 0 1px 2px color-mix(in oklab, var(--u-sh) 60%, transparent);
+  transition: transform 160ms var(--u-ease), background-color 200ms var(--u-ease), color 200ms var(--u-ease);
+}
+.x12 .ui-btn--accent { background: var(--u-accent); color: var(--u-accent-ink); }
+.x12 .ui-btn--ghost { background: var(--u-bg); color: var(--u-ink); box-shadow: inset 0 0 0 1px var(--u-line-2), 0 1px 2px color-mix(in oklab, var(--u-sh) 30%, transparent); }
+.x12 .ui-btn--quiet { background: transparent; color: var(--u-muted); box-shadow: none; }
+.x12 .ui-btn--sm { height: 24px; padding: 0 8px; font-size: 13px; }
+.x12 .ui-btn .ui-icon { width: 14px; height: 14px; }
+.x12 .ui-btn.is-pressed { transform: scale(0.96); }
+/* status: a dot and a word; quiet by default, the accent only where something is happening */
+.x12 .ui-chip {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  height: 22px; padding: 0 8px; border-radius: 6px;
+  font-size: 13px; font-weight: 500; line-height: 1; white-space: nowrap;
+  background: var(--u-fill); color: var(--u-muted); box-shadow: inset 0 0 0 1px var(--u-line);
+}
+.x12 .ui-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.55; flex: none; }
+.x12 .ui-chip--plain::before { display: none; }
+.x12 .ui-chip--accent { background: var(--u-tint); color: var(--u-accent-text); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--u-accent) 22%, transparent); }
+.x12 .ui-chip--accent::before { background: var(--u-accent); opacity: 1; }
+.x12 .ui-chip--ink { color: var(--u-ink); }
+.x12 .ui-chip--ink::before { opacity: 1; }
+.x12 .ui-chip--live::before { animation: x12-ui-live 1.6s var(--u-ease) infinite; }
+.x12 .ui-chip svg { width: 12px; height: 12px; margin: 0 -1px 0 -2px; }
+.x12 .ui-chip:has(svg)::before { display: none; }
+.x12 .ui-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--u-accent); flex: none; }
+.x12 .ui-kbd {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 5px;
+  font: 500 13px/1 var(--ui-font, inherit); color: var(--u-muted);
+  background: var(--u-bg); box-shadow: inset 0 0 0 1px var(--u-line-2), inset 0 -1px 0 var(--u-line);
+}
+.x12 .ui-icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+/* people: initials on a quiet tone, five tones that never reach violet */
+.x12 .ui-avatar {
+  --h: 60;
+  display: grid; place-items: center; flex: none;
+  width: 24px; height: 24px; border-radius: 50%;
+  font-size: 13px; font-weight: 600; line-height: 1; letter-spacing: -0.02em;
+  background: color-mix(in oklab, oklch(0.74 0.08 var(--h)) 34%, var(--u-bg));
+  color: color-mix(in oklab, oklch(0.5 0.09 var(--h)) 70%, var(--u-ink));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, oklch(0.6 0.08 var(--h)) 22%, transparent);
+}
+.x12 .ui-avatar[data-tone="1"] { --h: 40; }
+.x12 .ui-avatar[data-tone="2"] { --h: 85; }
+.x12 .ui-avatar[data-tone="3"] { --h: 150; }
+.x12 .ui-avatar[data-tone="4"] { --h: 220; }
+.x12 .ui-avatar[data-tone="5"] { --h: 20; }
+.x12 .ui-avatar--md { width: 32px; height: 32px; font-size: 13px; }
+.x12 .ui-avatar--accent { background: var(--u-accent); color: var(--u-accent-ink); box-shadow: none; }
+/* the product's own mark (an assistant, a bot): an ink disc with a four-point spark. It is the ink,
+   not the accent, so a fragment's one accent touch stays free for its status */
+.x12 .ui-agent {
+  position: relative; display: block; flex: none; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--u-ink);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--u-bg) 12%, transparent), inset 0 1px 0 color-mix(in oklab, #fff 16%, transparent);
+}
+.x12 .ui-agent::after {
+  content: ""; position: absolute; inset: 26%; background: var(--u-bg);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 .8c.5 4.3 2.9 6.7 7.2 7.2-4.3.5-6.7 2.9-7.2 7.2C7.5 10.9 5.1 8.5.8 8 5.1 7.5 7.5 5.1 8 .8z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 .8c.5 4.3 2.9 6.7 7.2 7.2-4.3.5-6.7 2.9-7.2 7.2C7.5 10.9 5.1 8.5.8 8 5.1 7.5 7.5 5.1 8 .8z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+/* skeleton lines for the parts of a window that are only context */
+.x12 .ui-skel { display: block; height: 6px; border-radius: 3px; background: var(--u-skel); }
+/* ---------------------------------------------------------------- brand marks */
+/* Real brand icons are local files (icons/, written by scripts/icons.mjs fetch; icons-credits.json lists them): no page calls
+   a CDN for an icon. A mark on a tile (.ui-logo, .ui-file__icon, .ui-field__tile, .ui-diff__tool, .ui-pipe__tool) is a colour
+   file as <img src="icons/notion.svg" alt="">, the path as printed by fetch for the page that holds it. A small mark inline beside
+   text stays in the ink: the one-colour inline <svg class="ui-brand" aria-hidden="true"> that fetch --mono prints. */
+.x12 .ui-brand { display: block; flex: none; width: 18px; height: 18px; }
+.x12 svg.ui-brand { fill: currentColor; color: var(--u-ink); }
+.x12 .ui-brand--ink { color: var(--u-ink); }
+/* a brand logo on a small tile: the tile is light on every surface and the logo in its own colours */
+.x12 .ui-logo {
+  display: grid; place-items: center; flex: none;
+  width: 40px; height: 40px; border-radius: var(--u-r2);
+  background: var(--u-tile); box-shadow: var(--u-tile-edge);
+}
+.x12 .ui-logo img, .x12 .ui-file__icon img, .x12 .ui-field__tile img, .x12 .ui-diff__tool img, .x12 .ui-pipe__tool img { display: block; flex: none; object-fit: contain; }
+.x12 .ui-logo :is(svg, img, .ui-brand) { width: 20px; height: 20px; }
+.x12 .ui-logo--sm { width: 32px; height: 32px; border-radius: max(6px, var(--u-r3)); }
+.x12 .ui-logo--sm :is(svg, img, .ui-brand) { width: 16px; height: 16px; }
+.x12 .ui-logo--lg { width: 56px; height: 56px; border-radius: var(--u-r); }
+.x12 .ui-logo--lg :is(svg, img, .ui-brand) { width: 28px; height: 28px; }
+/* ---------------------------------------------------------------- the pointer */
+.x12 .ui-pointer {
+  position: absolute; left: 0; top: 0; z-index: 5;
+  width: 20px; height: 20px; pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.25)) drop-shadow(0 3px 6px rgb(0 0 0 / 0.2));
+  will-change: transform;
+}
+.x12 .ui-pointer svg { width: 20px; height: 20px; }
+/* a named pointer (a person or the agent working in the product) */
+.x12 .ui-pointer__name {
+  position: absolute; left: 14px; top: 18px; height: 20px; padding: 0 7px; border-radius: 6px 10px 10px 10px;
+  font: 500 13px/20px var(--ui-font, inherit); white-space: nowrap;
+  background: var(--u-accent); color: var(--u-accent-ink);
+}
+.x12 .ui-ring {
+  position: absolute; left: 0; top: 0; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%;
+  border: 1.5px solid var(--u-accent); opacity: 0; pointer-events: none; z-index: 4;
+}
+.x12 .ui-ring.is-on { animation: x12-ui-ring 520ms var(--u-ease) forwards; }
+.x12 .ui-spin {
+  display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none;
+  border: 1.5px solid color-mix(in oklab, currentColor 30%, transparent); border-top-color: currentColor;
+  animation: x12-ui-spin 700ms linear infinite;
+}
+/* ---------------------------------------------------------------- held, paused */
+/* a fragment held on its finished picture (data-ui-still, its cycles done) shows nothing that moves:
+   no caret, spinner or pulse runs on in a still picture */
+.x12 .is-ui-held, .x12 .is-ui-held *, .x12 .is-ui-held *::before, .x12 .is-ui-held *::after { animation: none !important; }
+.x12 .is-ui-paused, .x12 .is-ui-paused *, .x12 .is-ui-paused *::before, .x12 .is-ui-paused *::after { animation-play-state: paused !important; }
+/* the pause button ui.loop puts by a looping fragment (and an object from assets/objects, as
+   .loop-pause): a solid disc in the page colours (never a see-through blur), 32px in a 44px hit area,
+   the same as components' .cx-pause and system.css. In a card it sits beside the title (ui.js sets its
+   top and right; the title keeps 44px clear), in a panel outside a card 12px in from the bottom-right
+   corner, and with no panel under the fragment, in 44px kept free below it. */
+.x12 button.ui-pause.ui-pause, .x12 button.loop-pause {
+  position: absolute; right: 12px; bottom: 12px; z-index: 6; display: grid; place-items: center;
+  width: 32px; height: 32px; margin: 0; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 1px solid color-mix(in oklab, var(--ink, #111) 16%, transparent);
+  background: var(--bg, #fff); color: var(--ink, #111);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 4px 12px -4px rgb(0 0 0 / 0.28);
+  opacity: 0.88; transition: opacity 200ms ease, border-color 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.x12 button.ui-pause.ui-pause--title { bottom: auto; box-shadow: none; opacity: 1; }
+.x12 button.ui-pause.ui-pause--below { right: 0; bottom: 6px; box-shadow: none; }
+.x12 .ui-pause-beside { padding-right: 44px; }
+.x12 button:is(.ui-pause, .loop-pause)::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+.x12 button:is(.ui-pause, .loop-pause):is(:hover, :focus-visible) { opacity: 1; border-color: color-mix(in oklab, var(--ink, #111) 32%, transparent); }
+.x12 button:is(.ui-pause, .loop-pause):focus-visible { outline: 2px solid var(--ink, #111); outline-offset: 2px; }
+.x12 button:is(.ui-pause, .loop-pause) svg { display: block; width: 14px; height: 14px; fill: currentColor; }
+.x12 button:is(.ui-pause, .loop-pause).is-paused svg, .x12 button.loop-pause[aria-pressed="true"] svg { margin-left: 1px; }
+/*
+   ====== assets/ui/window/fragment.css ======
+*/
+/* window: a helpdesk queue (sidebar, list); the assistant works down the open rows */
+.x12 .ui-win { width: 600px; overflow: hidden; }
+.x12 .ui-win__bar { display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 12px 0 14px; border-bottom: 1px solid var(--u-line); background: var(--u-fill); min-width: 0; }
+/* the breadcrumb gives way first (an ellipsis), so the search box at the right is never pushed out or cut */
+.x12 .ui-win__crumb { display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex: 0 1 auto; overflow: hidden; font-size: 13px; line-height: 16px; color: var(--u-muted); white-space: nowrap; }
+.x12 .ui-win__crumb b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.x12 .ui-win__crumb .ui-brand, .x12 .ui-win__crumb i { flex: none; }
+.x12 .ui-win__crumb .ui-brand { width: 14px; height: 14px; }
+.x12 .ui-win__crumb i { font-style: normal; color: var(--u-muted); }
+.x12 .ui-win__crumb b { font-weight: 500; color: var(--u-ink); }
+.x12 .ui-win__search { display: inline-flex; flex: none; align-items: center; gap: 8px; height: 28px; width: 168px; padding: 0 4px 0 8px; border-radius: 7px; background: var(--u-bg); box-shadow: inset 0 0 0 1px var(--u-line-2); font-size: 13px; color: var(--u-soft); }
+.x12 .ui-win__search .ui-icon { width: 14px; height: 14px; color: var(--u-muted); }
+.x12 .ui-win__search .ui-kbd { margin-left: auto; min-width: 20px; height: 20px; font-size: 13px; }
+.x12 .ui-win__body { display: grid; grid-template-columns: 152px 1fr; min-height: 312px; }
+.x12 .ui-win__side { display: grid; align-content: start; gap: 1px; padding: 8px; border-right: 1px solid var(--u-line); }
+.x12 .ui-win__nav {
+  display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 8px; border-radius: 6px;
+  font-size: 13px; line-height: 16px; color: var(--u-muted);
+}
+.x12 .ui-win__nav .ui-icon { width: 14px; height: 14px; }
+.x12 .ui-win__nav em { margin-left: auto; font-style: normal; font-size: 13px; color: var(--u-soft); }
+.x12 .ui-win__nav.is-on { background: var(--u-fill-2); color: var(--u-ink); font-weight: 500; }
+.x12 .ui-win__nav.is-on em { color: var(--u-muted); }
+.x12 .ui-win__label { margin: 12px 8px 4px; font-size: 13px; line-height: 16px; color: var(--u-soft); }
+.x12 .ui-win__hash { width: 14px; text-align: center; color: var(--u-soft); }
+.x12 .ui-win__main { min-width: 0; }
+.x12 .ui-win__cols, .x12 .ui-win__row { display: grid; grid-template-columns: 24px 92px minmax(0, 1fr) 96px 28px; align-items: center; gap: 0 12px; padding: 0 16px; }
+.x12 .ui-win__cols { height: 32px; border-bottom: 1px solid var(--u-line); font-size: 13px; line-height: 16px; color: var(--u-soft); }
+.x12 .ui-win__cols span:first-child { grid-column: 1 / 3; }
+.x12 .ui-win__row { height: 44px; font-size: 13px; line-height: 16px; transition: background-color 260ms var(--u-ease); }
+.x12 .ui-win__row + .ui-win__row { box-shadow: inset 0 1px 0 var(--u-line); }
+.x12 .ui-win__row.is-sel { background: color-mix(in oklab, var(--u-ink) 4%, var(--u-bg)); }
+.x12 .ui-win__row .ui-avatar { width: 24px; height: 24px; }
+.x12 .ui-win__who { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.x12 .ui-win__sub { color: var(--u-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.x12 .ui-win__age { color: var(--u-soft); text-align: right; font-size: 13px; }
+.x12 .ui-win__st {
+  display: inline-flex; align-items: center; gap: 6px; justify-self: start; height: 22px; padding: 0 8px; border-radius: 6px;
+  font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--u-muted); box-shadow: inset 0 0 0 1px var(--u-line-2);
+  transition: color 240ms var(--u-ease), background-color 240ms var(--u-ease), box-shadow 240ms var(--u-ease);
+}
+.x12 .ui-win__st::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.6; flex: none; }
+/* the row being worked on is the window's one accent touch */
+.x12 .ui-win__st.is-work { color: var(--u-accent-text); background: var(--u-tint); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--u-accent) 22%, transparent); }
+.x12 .ui-win__st.is-work::before { width: 8px; height: 8px; background: none; border: 1.5px solid color-mix(in oklab, currentColor 30%, transparent); border-top-color: currentColor; opacity: 1; animation: x12-ui-spin 800ms linear infinite; }
+.x12 .ui-win__st.is-done { color: var(--u-soft); box-shadow: inset 0 0 0 1px var(--u-line); }
+.x12 .ui-win__st.is-you { color: var(--u-ink); box-shadow: inset 0 0 0 1px var(--u-line-2); background: var(--u-fill-2); }
+.x12 .ui-win__st.is-you::before { background: var(--u-ink); opacity: 1; }
+/* compact (opts.compact): a narrower window whose rows stack name over subject, for a card panel
+   where the whole width must show; the status stays in view */
+.x12 .ui-win--compact { width: 456px; }
+.x12 .ui-win--compact .ui-win__body { grid-template-columns: 128px 1fr; }
+.x12 .ui-win--compact .ui-win__search { width: 112px; }
+.x12 .ui-win--compact .ui-win__cols { display: none; }
+.x12 .ui-win--compact .ui-win__row { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-rows: 18px 16px; align-content: center; height: 56px; row-gap: 1px; padding: 0 14px; }
+.x12 .ui-win--compact .ui-win__row .ui-avatar { grid-row: 1 / 3; }
+.x12 .ui-win--compact .ui-win__who { grid-column: 2; grid-row: 1; line-height: 18px; }
+.x12 .ui-win--compact .ui-win__sub { grid-column: 2; grid-row: 2; font-size: 13px; }
+.x12 .ui-win--compact .ui-win__st { grid-column: 3; grid-row: 1 / 3; align-self: center; }
+.x12 .ui-win--compact .ui-win__age { display: none; }
+/* narrow: the window's own width decides its layout (a container query), so a .fit wrapper, a small
+   card at 1024 or a phone panel never slices its columns:
+   - under 540px the rows stack name over subject, the column heads and the age go (the compact rows);
+   - under 420px the sidebar goes too and the search shrinks to its icon. */
+.x12 .ui-win { container: ui-win / inline-size; }
+/* very narrow: the window dots go too, the crumb keeps its last word */
+/* phone: the window takes the panel's width (cards.css); the queries above lay it out */
+}
